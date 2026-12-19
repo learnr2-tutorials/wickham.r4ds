@@ -2,6 +2,9 @@
 
 ## wickham.r4ds (development version)
 
+- Added the tutorial for Chapter 4, *Workflow: Code Style*
+  (`workflow-code- style`).
+
 - Added the tutorial for Chapter 2, *Workflow: Basics*
   (`workflow-basics`). DESCRIPTION now requires ggthemes 8.0.0 or later.
 

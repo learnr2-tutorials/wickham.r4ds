@@ -146,6 +146,15 @@ Mark a known gap that is not yet fixed *not yet done*.
   (guide §7, *Its data*). `workflow-basics` uses `penguins` from Chapter
   1, since Chapter 2 has no dataset of its own. The project guide’s rule
   on Workflow chapters allows this.
+- **Named intermediate objects in `workflow-code-style`** (style rules
+  §4, one pipe over intermediate variables). Chapter 4 teaches naming a
+  result after summarizing and breaking up long pipes, so `plane_delays`
+  and `dest_speeds` are named.
+- **An R Terminal command beyond `show_file()` in
+  `workflow-code-style`** (guide §2). Students run
+  `styler::style_file("analysis.qmd")`, since **styler** is the
+  chapter’s tool. It is in `Suggests` for that reason, though no chunk
+  of ours calls it.
 - **Our own alt text for a book figure** (guide §6, *Alt text*, which
   keeps the book’s). The book’s alt text often refers to its surrounding
   text, such as “following the steps outlined above”, which the tutorial

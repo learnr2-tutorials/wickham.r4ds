@@ -26,6 +26,10 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   arrange, count, mutate, select, the pipe, group_by and summarize, .by,
   slice_max, aggregates and sample size
 
+- **Workflow: Code Style** (workflow-code-style): Chapter 4 — names,
+  spaces, pipes, the styler package, ggplot2 code style, long pipes,
+  sectioning comments
+
 - **Data Tidying** (data-tidying): Chapter 5 — tidy data, pivoting
   longer, many variables in column names, pivoting wider
 

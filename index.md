@@ -86,6 +86,13 @@ Each is listed here when it is added.
   that one recorded air time must be wrong; the second summarizes
   flights by month and by day, then shows that the best career batting
   averages belong to players who barely batted.
+- *Workflow: Code Style* (“workflow-code-style”). Chapter 4: the
+  tidyverse style guide’s rules for names, spaces, pipes, and
+  **ggplot2** code, and the **styler** package, practiced on `flights`.
+  The first topic finds that the planes with the most extreme average
+  delays are the ones that flew the fewest flights; the second finds
+  that average speed rises with distance and then levels off, with
+  Caribbean flights faster than California flights.
 - *Data Tidying* (“data-tidying”). Chapter 5: what makes a dataset tidy,
   and pivoting longer and wider with **tidyr**. The Billboard chart,
   made longer, shows that songs ranked below 50 leave after exactly 20
