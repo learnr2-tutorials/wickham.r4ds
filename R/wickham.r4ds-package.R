@@ -36,6 +36,7 @@
 #'   \item \strong{Web Scraping} (web-scraping): Chapter 24 --- scraping ethics, HTML elements and attributes, CSS selectors (tag, class, id, descendant), html_element and html_elements, text and attributes, building a tibble from a page
 #'   \item \strong{Functions} (functions): Chapter 25 --- vector functions, summary functions, data frame functions, embracing and tidy evaluation, data-masking, plot functions, labeling with rlang::englue()
 #'   \item \strong{Iteration} (iteration): Chapter 26 --- across() with .cols, .fns and .names, anonymous functions, if_any(), where(), list.files(), map() and list_rbind(), data in the file name, group_nest(), walk2() with write_csv() and ggsave()
+#'   \item \strong{A Field Guide to Base R} (base-r): Chapter 27 --- subsetting with [, [[ and $, tibbles versus data frames, sapply(), vapply(), tapply(), for loops, base plots
 #' }
 #'
 #' @section Running Tutorials:

@@ -1,0 +1,1080 @@
+---
+title: "A Field Guide to Base R"
+subtitle: "Selecting elements with square brackets, double brackets, and the dollar sign, the apply family, for loops, and base plots, and why a diamond's price per carat jumps at round weights."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 27
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 27: A field guide to base R](https://r4ds.hadley.nz/base-R.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how base R selects elements with `[`, `[[`, and `$`, how its apply family and `for` loops repeat a task, and how its own plotting functions draw a quick exploratory plot.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `base-r`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"A Field Guide to Base R"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named base-r. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"A Field Guide to Base R\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+This is a good place to remind you that the tidyverse is not the only way to solve data science problems.
+In this chapter, we'll focus on four big topics: subsetting with `[`, subsetting with `[[` and `$`, the apply family of functions, and `for` loops.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)**, with `#| message: false` so the startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse, with #| message: false so the startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+```
+
+###
+
+It's not possible to use the tidyverse without using base R, so we've actually already taught you a **lot** of base R functions: from `library()` to load packages, to `sum()` and `mean()` for numeric summaries, to the factor, date, and POSIXct data types, and of course all the basic operators like `+`, `-`, `/`, `*`, `|`, `&`, and `!`.
+The tutorial's data, `diamonds`, comes with **[ggplot2](https://ggplot2.tidyverse.org/)**, which the tidyverse loads.
+
+## Selecting elements
+
+`[`, which selects many elements, is paired with `[[` and `$`, which extract a single element.
+This topic uses all three to find the biggest diamonds in `diamonds`, and how clear they are.
+
+### Exercise 1
+
+Add a chunk that prints `diamonds`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: selecting-elements-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that prints diamonds. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: selecting-elements-1-answer
+#| echo: true
+diamonds
+```
+
+###
+
+`[` is used to extract sub-components from vectors and data frames, and is called like `x[i]` or `x[i, j]`.
+`diamonds` has 53,940 rows, one for each diamond, and 10 columns, including its weight in carats, its `clarity`, and its `price` in US dollars.
+
+### Exercise 2
+
+Replace the code in that chunk so that it uses square brackets, not dplyr, to keep only the `carat`, `clarity`, and `price` columns of `diamonds`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: selecting-elements-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it uses square brackets, not dplyr, to keep only the carat, clarity, and price columns of diamonds. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: selecting-elements-2-answer
+#| echo: true
+diamonds[, c("carat", "clarity", "price")]
+```
+
+###
+
+For example, `df[rows, ]` and `df[, cols]` select just rows or just columns, using the empty subset to preserve the other dimension.
+Here the rows are left empty, so all 53,940 diamonds stay, and the columns are a character vector of their names.
+
+### Exercise 3
+
+Also keep only the diamonds that weigh 3 carats or more, still with square brackets. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: selecting-elements-3
+#| echo: false
+learnr2::question(
+  "Also keep only the diamonds that weigh 3 carats or more, still with square brackets. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: selecting-elements-3-answer
+#| echo: true
+diamonds[diamonds$carat >= 3, c("carat", "clarity", "price")]
+```
+
+###
+
+Subsetting with a logical vector keeps all values corresponding to a `TRUE` value.
+The condition must say `diamonds$carat`, not just `carat`, and it is `TRUE` for only 40 of the 53,940 diamonds.
+
+### Exercise 4
+
+Save those 40 diamonds as `big_diamonds`. Then sort them from heaviest to lightest, still with square brackets. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: selecting-elements-4
+#| echo: false
+learnr2::question(
+  "Save those 40 diamonds as big_diamonds. Then sort them from heaviest to lightest, still with square brackets. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: selecting-elements-4-answer
+#| echo: true
+big_diamonds <- diamonds[diamonds$carat >= 3, c("carat", "clarity", "price")]
+big_diamonds[order(big_diamonds$carat, decreasing = TRUE), ]
+```
+
+###
+
+You can use `order(decreasing = TRUE)` to sort all columns in descending order or `-rank(col)` to sort columns in decreasing order individually.
+The heaviest diamond, at 5.01 carats, costs \$18,018, less than the 4.5-carat diamond below it, at \$18,531.
+
+### Exercise 5
+
+Replace the code in that chunk with code that makes the same table of the 40 heaviest diamonds with dplyr verbs instead of square brackets. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: selecting-elements-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with code that makes the same table of the 40 heaviest diamonds with dplyr verbs instead of square brackets. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: selecting-elements-5-answer
+#| echo: true
+diamonds |>
+  filter(carat >= 3) |>
+  select(carat, clarity, price) |>
+  arrange(desc(carat))
+```
+
+###
+
+Unlike `filter()`, `NA` indices will be included in the output as `NA`s.
+`diamonds` has no missing values, so the two tables match row for row.
+
+### Exercise 6
+
+In the R Terminal, run `?ggplot2::diamonds`. Copy and paste the entries for `price` and `clarity` from the Format section.
+
+```{r}
+#| label: selecting-elements-6
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?ggplot2::diamonds. Copy and paste the entries for price and clarity from the Format section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+     price price in US dollars ($326-$18,823)
+
+     clarity a measurement of how clear the diamond is (I1 (worst),
+          SI2, SI1, VS2, VS1, VVS2, VVS1, IF (best))
+```
+
+###
+
+No diamond in the data costs more than \$18,823, and clarity runs from I1, the worst, to IF, the best.
+The page gives each variable's range, but it does not say how these diamonds were chosen.
+
+### Exercise 7
+
+Replace the code in that chunk so that it saves the 40 diamonds of 3 carats or more as `big_diamonds`, with square brackets, as before, and then counts the diamonds of each clarity among them. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: selecting-elements-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it saves the 40 diamonds of 3 carats or more as big_diamonds, with square brackets, as before, and then counts the diamonds of each clarity among them. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: selecting-elements-7-answer
+#| echo: true
+big_diamonds <- diamonds[diamonds$carat >= 3, c("carat", "clarity", "price")]
+big_diamonds |>
+  count(clarity)
+```
+
+###
+
+It's 100% okay to write code that uses a mix of approaches, and don't let anyone tell you otherwise!
+Square brackets picked the 40 big diamonds and dplyr counted them: 24 have the worst clarity, I1, 15 the next worst, SI2, and just one, VS2, is any clearer.
+
+### Exercise 8
+
+Replace the code in that chunk with code that uses `$` to find the highest price of any diamond. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: selecting-elements-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with code that uses $ to find the highest price of any diamond. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: selecting-elements-8-answer
+#| echo: true
+max(diamonds$price)
+```
+
+###
+
+Using `$` directly is convenient when performing quick summaries.
+The top price, \$18,823, matches the help page, and it is more than any of the 40 biggest diamonds costs.
+
+### Exercise 9
+
+Turn `diamonds` into a plain data frame, not a tibble, and find the highest price again, but this time write the column name as just `pri`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: selecting-elements-9
+#| echo: false
+learnr2::question(
+  "Turn diamonds into a plain data frame, not a tibble, and find the highest price again, but this time write the column name as just pri. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: selecting-elements-9-answer
+#| echo: true
+max(as.data.frame(diamonds)$pri)
+```
+
+###
+
+There are a couple of important differences between tibbles and base `data.frame`s when it comes to `$`.
+A `data.frame` finds the `price` column from just its first three letters, which is called *partial matching*.
+
+### Exercise 10
+
+Do the same with `diamonds` itself, a tibble, still writing the column name as `pri`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: selecting-elements-10
+#| echo: false
+learnr2::question(
+  "Do the same with diamonds itself, a tibble, still writing the column name as pri. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: selecting-elements-10-answer
+#| echo: true
+max(diamonds$pri)
+```
+
+###
+
+For this reason we sometimes joke that tibbles are lazy and surly: they do less and complain more.
+The tibble found no column named `pri`, warned you, and gave `max()` nothing, so the answer, `-Inf`, is the maximum of no numbers at all.
+
+### Exercise 11
+
+Replace the code in that chunk with code that shows the structure of `diamonds["price"]`, the `price` column taken with single brackets. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: selecting-elements-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with code that shows the structure of diamonds[\"price\"], the price column taken with single brackets. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: selecting-elements-11-answer
+#| echo: true
+str(diamonds["price"])
+```
+
+###
+
+The difference between `[` and `[[` is particularly important for lists because `[[` drills down into the list while `[` returns a new, smaller list.
+A tibble is a list of columns, so `diamonds["price"]` is a new, smaller tibble, with one column and all 53,940 rows.
+
+### Exercise 12
+
+Change the code so that it shows the structure of `diamonds[["price"]]`, with double brackets. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: selecting-elements-12
+#| echo: false
+learnr2::question(
+  "Change the code so that it shows the structure of diamonds[[\"price\"]], with double brackets. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: selecting-elements-12-answer
+#| echo: true
+str(diamonds[["price"]])
+```
+
+###
+
+![](images/fig-pepper.png){width=90% fig-alt="Three photos. On the left, a glass pepper shaker that holds several packets of pepper instead of loose pepper. In the middle, the same shaker holding a single packet. On the right, a single packet of pepper on its own."}
+
+If this pepper shaker is your list `pepper`, then, `pepper[1]` is a pepper shaker containing a single pepper packet.
+`pepper[[1]]` would extract the pepper packet itself.
+
+### Exercise 13
+
+Replace the code in that chunk with a bar chart that has one bar for each weight band, under 0.5 carats, 0.5 to 1, 1 to 1.5, 1.5 to 2, 2 to 3, and 3 carats or more, in which every bar is the same height and is filled by clarity, so that it shows each clarity's share of the band's diamonds. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: selecting-elements-13
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a bar chart that has one bar for each weight band, under 0.5 carats, 0.5 to 1, 1 to 1.5, 1.5 to 2, 2 to 3, and 3 carats or more, in which every bar is the same height and is filled by clarity, so that it shows each clarity's share of the band's diamonds. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: selecting-elements-13-answer
+#| echo: true
+#| fig-alt: "Stacked bar chart with one bar for each weight band, labeled from [0,0.5) to [3,Inf), each scaled to a height of 1 and filled by clarity, from dark purple for I1 to yellow for IF. The dark I1 and SI2 sections grow from a thin sliver of the lightest band to almost the whole bar of the heaviest, while the green and yellow sections of the best clarities shrink to nothing. The y-axis is labeled count."
+diamonds |>
+  mutate(weight = cut(carat, breaks = c(0, 0.5, 1, 1.5, 2, 3, Inf), right = FALSE)) |>
+  ggplot(aes(x = weight, fill = clarity)) +
+  geom_bar(position = "fill")
+```
+
+###
+
+Under 0.5 carats, the two lowest clarities, I1 and SI2, make up 6% of the diamonds, and the three best, VVS2, VVS1, and IF, make up 35%.
+From 2 to 3 carats, I1 and SI2 make up 55% of the diamonds, and the three best clarities less than 1%.
+
+### Exercise 14
+
+Improve the plot. Label the weight bands the way a person says them, and show the shares as percentages. Add a title, axis labels, a legend titled "Clarity", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: selecting-elements-14
+#| echo: false
+learnr2::question(
+  "Improve the plot. Label the weight bands the way a person says them, and show the shares as percentages. Add a title, axis labels, a legend titled \"Clarity\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: selecting-elements-14-answer
+#| echo: true
+#| fig-alt: "Stacked bar chart of the share of diamonds of each clarity, from I1 to IF, in six weight bands from under 0.5 carats to 3 carats or more. Heavy diamonds have low clarity: I1 and SI2 make up 6% of diamonds under 0.5 carats but almost all of those of 3 carats or more."
+diamonds |>
+  mutate(
+    weight = cut(
+      carat,
+      breaks = c(0, 0.5, 1, 1.5, 2, 3, Inf),
+      labels = c("Under 0.5", "0.5 to 1", "1 to 1.5", "1.5 to 2", "2 to 3", "3 or more"),
+      right = FALSE
+    )
+  ) |>
+  ggplot(aes(x = weight, fill = clarity)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Clarity of Diamonds, by Weight",
+    subtitle = "Heavy diamonds have low clarity: I1 and SI2 make up 6% of diamonds\nunder 0.5 carats, but 39 of the 40 diamonds of 3 carats or more",
+    x = "Weight (carats)",
+    y = "Share of diamonds",
+    fill = "Clarity",
+    caption = "Source: diamonds data in the ggplot2 package"
+  )
+```
+
+###
+
+The median I1 diamond weighs 1.12 carats, three times the 0.35 carats of the median IF diamond.
+The help page gives \$18,823 as the highest price in the data, so a big diamond of the best clarity, which would cost more, may simply be missing.
+
+### Exercise 15
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Plot clarity by weight
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: selecting-elements-15
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Plot clarity by weight In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+5c1e7a2 (HEAD -> main, origin/main) Plot clarity by weight
+a93d04b Create analysis.qmd
+e27f18c Initial commit
+```
+
+###
+
+Read <https://adv-r.hadley.nz/subsetting.html#subset-multiple> to see how you can also subset a data frame like it is a 1d object and how you can subset it with a matrix.
+That chapter of *Advanced R*, by Hadley Wickham, also covers what `[[` and `$` do with missing and out-of-bounds indices.
+
+## Iteration and plots
+
+The **apply family** and `for` loops are base R's ways of repeating a task, which the tidyverse does with `across()` and the map functions.
+This topic uses them to compare the price per carat of diamonds just below and just above round weights, then plots it with base R and with **ggplot2**.
+
+### Exercise 1
+
+Start a new chunk that uses base R's apply family to find which columns of `diamonds` are numeric, as one `TRUE` or `FALSE` for each column. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: iteration-and-plots-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that uses base R's apply family to find which columns of diamonds are numeric, as one TRUE or FALSE for each column. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: iteration-and-plots-1-answer
+#| echo: true
+sapply(diamonds, is.numeric)
+```
+
+###
+
+Our answer uses `sapply()`, which applies `is.numeric()` to each column of `diamonds` in turn.
+It's similar to `lapply()` but it always tries to simplify the result, hence the `s` in its name, here producing a logical vector instead of a list.
+
+### Exercise 2
+
+Do the same with the stricter member of the apply family, the one you tell what type of result to expect: one `TRUE` or `FALSE` for each column. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: iteration-and-plots-2
+#| echo: false
+learnr2::question(
+  "Do the same with the stricter member of the apply family, the one you tell what type of result to expect: one TRUE or FALSE for each column. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: iteration-and-plots-2-answer
+#| echo: true
+vapply(diamonds, is.numeric, logical(1))
+```
+
+###
+
+Base R provides a stricter version of `sapply()` called `vapply()`, short for **v**ector apply.
+The distinction between `sapply()` and `vapply()` is really important when they're inside a function (because it makes a big difference to the function's robustness to unusual inputs), but it doesn't usually matter in data analysis.
+
+### Exercise 3
+
+Replace the code in that chunk with code that finds the median of every numeric column of `diamonds`, using square brackets to keep the numeric columns and the apply family to take the median of each. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: iteration-and-plots-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with code that finds the median of every numeric column of diamonds, using square brackets to keep the numeric columns and the apply family to take the median of each. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: iteration-and-plots-3-answer
+#| echo: true
+sapply(diamonds[, sapply(diamonds, is.numeric)], median)
+```
+
+###
+
+There's no exact base R equivalent to `across()` but you can get close by using `[` with `lapply()`.
+The median diamond weighs 0.7 carats and costs \$2,401, and `sapply()` simplified the seven medians into one named vector.
+
+### Exercise 4
+
+Replace the code in that chunk with code that uses `$` to add a column, `price_per_carat`, to `diamonds`: each diamond's price divided by its weight in carats. Then show the `carat`, `price`, and `price_per_carat` columns. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: iteration-and-plots-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with code that uses $ to add a column, price_per_carat, to diamonds: each diamond's price divided by its weight in carats. Then show the carat, price, and price_per_carat columns. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: iteration-and-plots-4-answer
+#| echo: true
+diamonds$price_per_carat <- diamonds$price / diamonds$carat
+diamonds[, c("carat", "price", "price_per_carat")]
+```
+
+###
+
+Assigning to `diamonds$price_per_carat` is the base R equivalent of `mutate()`, and it changes your own copy of `diamonds`, not the one in **ggplot2**.
+Price per carat compares diamonds of different sizes: the first diamond, 0.23 carats for \$326, costs \$1,417 per carat.
+
+### Exercise 5
+
+Keep the line that adds `price_per_carat`. Replace the line after it with one grouped summary, made with base R's apply family rather than dplyr: the median price per carat of the diamonds in each tenth of a carat, from 0.2 to 0.29 carats, 0.3 to 0.39 carats, and so on. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: iteration-and-plots-5
+#| echo: false
+learnr2::question(
+  "Keep the line that adds price_per_carat. Replace the line after it with one grouped summary, made with base R's apply family rather than dplyr: the median price per carat of the diamonds in each tenth of a carat, from 0.2 to 0.29 carats, 0.3 to 0.39 carats, and so on. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: iteration-and-plots-5-answer
+#| echo: true
+diamonds$price_per_carat <- diamonds$price / diamonds$carat
+tapply(diamonds$price_per_carat, floor(diamonds$carat * 10) / 10, median)
+```
+
+###
+
+Unfortunately `tapply()` returns its results in a named vector which requires some gymnastics if you want to collect multiple summaries and grouping variables into a data frame (it's certainly possible to not do this and just work with free floating vectors, but in our experience that just delays the work).
+The biggest jump in this vector, 33%, is from \$2,344 per carat for diamonds of 0.4 to 0.49 carats to \$3,122 for diamonds of 0.5 to 0.59 carats.
+
+### Exercise 6
+
+Keep the line that adds `price_per_carat`. Replace the summary with a `for` loop that goes through the weights 0.5, 1, 1.5, and 2 carats and, for each one, prints the median price per carat of the diamonds that weigh at least that much but less than 0.1 carat more. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: iteration-and-plots-6
+#| echo: false
+learnr2::question(
+  "Keep the line that adds price_per_carat. Replace the summary with a for loop that goes through the weights 0.5, 1, 1.5, and 2 carats and, for each one, prints the median price per carat of the diamonds that weigh at least that much but less than 0.1 carat more. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: iteration-and-plots-6-answer
+#| echo: true
+diamonds$price_per_carat <- diamonds$price / diamonds$carat
+for (weight in c(0.5, 1, 1.5, 2)) {
+  in_range <- diamonds$carat >= weight & diamonds$carat < weight + 0.1
+  print(median(diamonds$price_per_carat[in_range]))
+}
+```
+
+###
+
+`for` loops are the fundamental building block of iteration that both the apply and map families use under the hood.
+This loop only prints, so it saves nothing: its four medians climb from \$3,122 per carat at 0.5 carats to \$7,457 at 2 carats.
+
+### Exercise 7
+
+Change the loop so that it saves its results instead of printing them. Before the loop, make an empty list, `jumps`, with one element for each weight. In the loop, go through the positions of the weights, and store in `jumps` a one-row tibble with the weight, the median price per carat of the diamonds in the 0.1 carat just below that weight, and the median of those in the 0.1 carat starting at it. After the loop, print `jumps`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: iteration-and-plots-7
+#| echo: false
+learnr2::question(
+  "Change the loop so that it saves its results instead of printing them. Before the loop, make an empty list, jumps, with one element for each weight. In the loop, go through the positions of the weights, and store in jumps a one-row tibble with the weight, the median price per carat of the diamonds in the 0.1 carat just below that weight, and the median of those in the 0.1 carat starting at it. After the loop, print jumps. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: iteration-and-plots-7-answer
+#| echo: true
+diamonds$price_per_carat <- diamonds$price / diamonds$carat
+weights <- c(0.5, 1, 1.5, 2)
+jumps <- vector("list", length(weights))
+for (i in seq_along(weights)) {
+  below <- diamonds[diamonds$carat >= weights[[i]] - 0.1 & diamonds$carat < weights[[i]], ]
+  above <- diamonds[diamonds$carat >= weights[[i]] & diamonds$carat < weights[[i]] + 0.1, ]
+  jumps[[i]] <- tibble(
+    weight = weights[[i]],
+    below = median(below$price_per_carat),
+    above = median(above$price_per_carat)
+  )
+}
+jumps
+```
+
+###
+
+There are a few different techniques that you can use, but we recommend being explicit about what the output is going to look like upfront.
+Going through the positions 1 to 4, rather than the weights themselves, lets the loop put the result for `weights[[i]]` in `jumps[[i]]`.
+
+### Exercise 8
+
+Combine the list of one-row tibbles into a single tibble, with base R. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: iteration-and-plots-8
+#| echo: false
+learnr2::question(
+  "Combine the list of one-row tibbles into a single tibble, with base R. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: iteration-and-plots-8-answer
+#| echo: true
+diamonds$price_per_carat <- diamonds$price / diamonds$carat
+weights <- c(0.5, 1, 1.5, 2)
+jumps <- vector("list", length(weights))
+for (i in seq_along(weights)) {
+  below <- diamonds[diamonds$carat >= weights[[i]] - 0.1 & diamonds$carat < weights[[i]], ]
+  above <- diamonds[diamonds$carat >= weights[[i]] & diamonds$carat < weights[[i]] + 0.1, ]
+  jumps[[i]] <- tibble(
+    weight = weights[[i]],
+    below = median(below$price_per_carat),
+    above = median(above$price_per_carat)
+  )
+}
+do.call(rbind, jumps)
+```
+
+###
+
+At every one of the four weights, a carat costs more just above it than just below: 33% more at 0.5 carats, 16% at 1 carat, 14% at 1.5 carats, and 7% at 2 carats.
+Growing a tibble one row at a time inside the loop would also work, but it gets slower as the tibble grows, which is why the loop fills a list made in advance.
+
+### Exercise 9
+
+Keep the line that adds `price_per_carat`. Replace the rest of the code in that chunk with a histogram of `carat`, drawn with base R's plotting functions, not ggplot2. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: iteration-and-plots-9
+#| echo: false
+learnr2::question(
+  "Keep the line that adds price_per_carat. Replace the rest of the code in that chunk with a histogram of carat, drawn with base R's plotting functions, not ggplot2. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: iteration-and-plots-9-answer
+#| echo: true
+#| fig-alt: "Histogram titled Histogram of diamonds$carat, with Frequency on the y-axis and bars 0.5 carats wide from 0 to 5.5 carats. The first bar holds almost 19,000 diamonds, and the bars fall steadily to the right, with almost no diamonds above 2.5 carats."
+diamonds$price_per_carat <- diamonds$price / diamonds$carat
+hist(diamonds$carat)
+```
+
+###
+
+There are two main types of base plot you'll see in the wild: scatterplots and histograms, produced with `plot()` and `hist()` respectively.
+The bars of this histogram, 0.5 carats wide, are too wide to show the spikes at round weights, but they do show that 48,498 of the 53,940 diamonds weigh 1.5 carats or less.
+
+### Exercise 10
+
+Replace the histogram with a base R scatterplot of price per carat against carat. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: iteration-and-plots-10
+#| echo: false
+learnr2::question(
+  "Replace the histogram with a base R scatterplot of price per carat against carat. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: iteration-and-plots-10-answer
+#| echo: true
+#| fig-alt: "Scatterplot of diamonds$price_per_carat, from about 1,000 to 18,000, against diamonds$carat, from 0 to 5. The points form dense vertical bands, whose left edges rise sharply at 1, 1.5, and 2 carats, and only a few points lie beyond 3 carats."
+diamonds$price_per_carat <- diamonds$price / diamonds$carat
+plot(diamonds$carat, diamonds$price_per_carat)
+```
+
+###
+
+Note that base plotting functions work with vectors, so you need to pull columns out of the data frame using `$` or some other technique.
+The dense bands of points start abruptly at 1, 1.5, and 2 carats, where the price per carat leaps up.
+
+### Exercise 11
+
+Replace the base plot with a ggplot2 scatterplot of the median price per carat at each weight, for the diamonds under 2.5 carats. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: iteration-and-plots-11
+#| echo: false
+learnr2::question(
+  "Replace the base plot with a ggplot2 scatterplot of the median price per carat at each weight, for the diamonds under 2.5 carats. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: iteration-and-plots-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of the median price_per_carat, from about 1,800 to 9,000, against carat, from 0.2 to 2.5, with one point for each weight. The points climb in steps, flat or falling between round weights and jumping up at 0.5, 0.7, 0.9, 1, and 1.5 carats, and they scatter more widely above 1.5 carats."
+diamonds$price_per_carat <- diamonds$price / diamonds$carat
+diamonds |>
+  filter(carat < 2.5) |>
+  summarize(price_per_carat = median(price_per_carat), .by = carat) |>
+  ggplot(aes(x = carat, y = price_per_carat)) +
+  geom_point()
+```
+
+###
+
+Many R users who don't otherwise use the tidyverse prefer ggplot2 for plotting due to helpful features like sensible defaults, automatic legends, and a modern look.
+Each of the 230 points is one weight, and the points climb in steps: flat or falling between round weights, then jumping at 0.5, 0.7, 0.9, 1, and 1.5 carats.
+
+### Exercise 12
+
+Improve the plot. Make the size of each point show how many diamonds have that weight. Add a title, axis labels with units, a legend titled "Diamonds", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the prices in dollars, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: iteration-and-plots-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Make the size of each point show how many diamonds have that weight. Add a title, axis labels with units, a legend titled \"Diamonds\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the prices in dollars, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: iteration-and-plots-12-answer
+#| echo: true
+#| fig-alt: "Scatterplot of the median price per carat, in dollars, against weight, in carats, for diamonds under 2.5 carats, with each point sized by the number of diamonds of that weight. The price per carat climbs in steps, jumping at 0.5, 0.7, 0.9, 1, and 1.5 carats. The largest points are below 1 carat, and the points above 1.5 carats are small and scattered."
+diamonds$price_per_carat <- diamonds$price / diamonds$carat
+diamonds |>
+  filter(carat < 2.5) |>
+  summarize(price_per_carat = median(price_per_carat), n = n(), .by = carat) |>
+  ggplot(aes(x = carat, y = price_per_carat)) +
+  geom_point(aes(size = n)) +
+  scale_y_continuous(labels = scales::label_dollar()) +
+  theme_minimal() +
+  labs(
+    title = "Median Price per Carat of Diamonds, by Weight",
+    subtitle = "Price per carat jumps at round weights: 0.5, 0.7, 0.9, 1, and 1.5 carats",
+    x = "Weight (carats)",
+    y = "Median price per carat",
+    size = "Diamonds",
+    caption = "Source: diamonds data in the ggplot2 package"
+  )
+```
+
+###
+
+Only 23 diamonds weigh 0.99 carats, against 1,558 at exactly 1 carat, and this jump in price per carat shows why a cutter would aim for the round weight.
+Above 1.5 carats, each weight holds fewer diamonds, so its median moves around more from one weight to the next.
+
+## Summary
+
+This tutorial covered [Chapter 27: A field guide to base R](https://r4ds.hadley.nz/base-R.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how base R selects elements with `[`, `[[`, and `$`, how its apply family and `for` loops repeat a task, and how its own plotting functions draw a quick exploratory plot.
+
+For everything that `[`, `[[`, and `$` can do, read the [Subsetting](https://adv-r.hadley.nz/subsetting.html) chapter of *Advanced R* by Hadley Wickham, which the chapter cites. For the apply family and the map functions side by side, read its [Functionals](https://adv-r.hadley.nz/functionals.html) chapter.
+
+Many sentences in this tutorial, and its figure, come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/base-r/blob/main/analysis.qmd
+```
+
+###
+
+Compared to approaches discussed elsewhere in the book, these functions tend to have more of a "vector" flavor than a "data frame" flavor because base R functions tend to take individual vectors, rather than a data frame and some column specification.
+This often makes life easier for programming and so becomes more important as you write more functions and begin to write your own packages.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/base-r/
+```
+
+###
+
+The final member of the apply family is the titular `apply()`, which works with matrices and arrays.
+This rarely comes up in data science because we usually work with data frames and not matrices.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "base-r")
+```
