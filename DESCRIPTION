@@ -28,6 +28,7 @@ Imports:
     learnr2
 Suggests:
     ggthemes (>= 8.0.0),
+    janitor,
     knitr,
     Lahman,
     mgcv,
