@@ -1,5 +1,7 @@
 # wickham.r4ds (development version)
 
+* Added the tutorial for Chapter 18, *Missing Values* (`missing-values`).
+
 * Added the tutorial for Chapter 20, *Spreadsheets* (`spreadsheets`), with the
   book's `students.xlsx` and `penguins.xlsx` in its `data/`.
 

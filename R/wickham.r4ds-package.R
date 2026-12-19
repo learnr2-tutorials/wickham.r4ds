@@ -28,6 +28,7 @@
 #'   \item \strong{Regular Expressions} (regular-expressions): Chapter 15 --- pattern basics, str_detect() and str_count(), case sensitivity and flags, quantifiers, character classes, back references, anchors, precedence, testing a pattern
 #'   \item \strong{Factors} (factors): Chapter 16 --- factor levels, ordering by frequency and by another variable, recoding, lumping, and collapsing levels, ordered factors
 #'   \item \strong{Dates and Times} (dates-and-times): Chapter 17 --- date-times from components, rounding, day-of-week and minute components, periods and durations, time zones
+#'   \item \strong{Missing Values} (missing-values): Chapter 18 --- last observation carried forward, NaN, fixed values, implicit missing values made explicit by pivoting and complete(), anti-joins, empty groups with .drop = FALSE
 #'   \item \strong{Joins} (joins): Chapter 19 --- primary and foreign keys, mutating and filtering joins, join_by(), cross, inequality, rolling, and overlap joins
 #'   \item \strong{Spreadsheets} (spreadsheets): Chapter 20 --- readxl, column names, missing values and types, cell ranges, writexl, worksheets, googlesheets4
 #'   \item \strong{Hierarchical Data} (hierarchical-data): Chapter 23 --- lists, list-columns, unnest_longer() and unnest_wider(), names_sep, relational tables from nested data, JSON and jsonlite
