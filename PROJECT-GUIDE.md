@@ -126,5 +126,3 @@ gap that is not yet fixed *not yet done*.
   The book's alt text often refers to its surrounding text, such as "following the
   steps outlined above", which the tutorial does not show, and the license forbids
   adapting it. So we write our own.
-- **Density plots along the way keep their y-axis** (style rules §6). The rule is for
-  finished plots. A rough plot a student builds on keeps the default axis.
