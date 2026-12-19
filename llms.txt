@@ -239,6 +239,15 @@ Each is listed here when it is added.
   second wraps dplyr verbs and ggplot2 plots in functions to find Jabba
   the Hutt, whose 1,358 kg hides the link between height and mass
   (correlation 0.13 with him, 0.75 without).
+- *Iteration* (“iteration”). Chapter 26: doing the same thing to many
+  columns with `across()` and to many files with **purrr**’s `map()`,
+  `list_rbind()` and `walk2()`. The first topic summarizes all of the
+  penguin measurements at once and finds that males are larger than
+  females in every measurement of every species, most of all in body
+  mass (12% to 20% heavier); the second reads the 12 yearly gapminder
+  spreadsheets into one data frame, writes a CSV file and a plot for
+  each continent, and shows that Africa’s median life expectancy stopped
+  rising after 1987, when 18 of its 52 countries began a decline.
 
 # 
 

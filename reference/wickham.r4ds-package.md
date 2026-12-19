@@ -111,6 +111,11 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   functions, data frame functions, embracing and tidy evaluation,
   data-masking, plot functions, labeling with rlang::englue()
 
+- **Iteration** (iteration): Chapter 26 — across() with .cols, .fns and
+  .names, anonymous functions, if_any(), where(), list.files(), map()
+  and list_rbind(), data in the file name, group_nest(), walk2() with
+  write_csv() and ggsave()
+
 ## Running Tutorials
 
 To run a tutorial, use:
