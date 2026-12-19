@@ -82,6 +82,10 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   components, rounding, day-of-week and minute components, periods and
   durations, time zones
 
+- **Joins** (joins): Chapter 19 — primary and foreign keys, mutating and
+  filtering joins, join_by(), cross, inequality, rolling, and overlap
+  joins
+
 ## Running Tutorials
 
 To run a tutorial, use:

@@ -184,3 +184,10 @@ Each is listed here when it is added.
   first topic finds that Saturdays had the fewest flights; the second,
   that Phoenix’s clock-based flight times jump by an hour on the days
   daylight saving time starts and ends, because Arizona does not use it.
+- *Joins* (“joins”). Chapter 19: keys, mutating and filtering joins, and
+  non-equi joins with dplyr. The first topic checks the keys of
+  nycflights13’s five tables and finds that almost all of Envoy Air’s
+  flights and most of American Airlines’ have no record in `planes`,
+  because those airlines report fleet numbers; the second uses cross,
+  inequality, rolling and overlap joins to give each of 100 employees a
+  quarterly birthday party, including two born before the first party.
