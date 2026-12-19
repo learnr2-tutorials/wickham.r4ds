@@ -2,6 +2,11 @@
 
 ## wickham.r4ds (development version)
 
+- Added the tutorial for Chapter 24, *Web Scraping* (`web-scraping`),
+  which reads saved copies of two rvest web pages from its `data/`, so
+  it renders with no network. `.gitignore` and `.Rbuildignore` now let a
+  tutorial’s `data/*.html` through.
+
 - Added the tutorial for Chapter 21, *Databases* (`databases`), which
   builds an in-memory duckdb database at render.
 

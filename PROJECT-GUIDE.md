@@ -151,7 +151,12 @@ Each chapter’s tutorial:
       small extract, a sheet’s contents, or a page’s HTML in `data/`,
       record in `data/README.txt` how it was made, and have the student
       read that copy. Show the book’s own request in a knowledge drop or
-      as displayed code.
+      as displayed code. A saved web page is an `.html` file, which the
+      package otherwise ignores as a rendered tutorial: `.gitignore`
+      re-includes `inst/tutorials/*/data/*.html`, and `.Rbuildignore`
+      ignores only `.html` files directly in a tutorial’s folder
+      (web-scraping). Ship only pages whose license allows it, and
+      record it in `inst/COPYRIGHTS`.
 
 ## Departures from the guide
 

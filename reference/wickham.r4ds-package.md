@@ -102,6 +102,11 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   list-columns, unnest_longer() and unnest_wider(), names_sep,
   relational tables from nested data, JSON and jsonlite
 
+- **Web Scraping** (web-scraping): Chapter 24 — scraping ethics, HTML
+  elements and attributes, CSS selectors (tag, class, id, descendant),
+  html_element and html_elements, text and attributes, building a tibble
+  from a page
+
 ## Running Tutorials
 
 To run a tutorial, use:

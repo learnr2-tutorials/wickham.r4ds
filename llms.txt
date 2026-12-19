@@ -224,6 +224,13 @@ Each is listed here when it is added.
   characters, titles and books from `got_chars`, reads the JSON it came
   from, and shows that the fifth book has twice as many point-of-view
   characters as the first.
+- *Web Scraping* (“web-scraping”). Chapter 24: reading saved web pages
+  with **rvest**, finding elements with CSS selectors, and pulling out
+  their text and attributes. The first topic takes apart the home page
+  of rvest’s website and finds that 198 of its 200 `<span>` elements
+  exist only to color its code; the second scrapes rvest’s Star Wars
+  page into a tibble and finds that the films came out of order,
+  Episodes 4 to 6 first and Episodes 1 to 3 sixteen years later.
 
 # 
 
