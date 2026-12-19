@@ -1,5 +1,8 @@
 # wickham.r4ds (development version)
 
+* Added the tutorial for Chapter 21, *Databases* (`databases`), which builds
+  an in-memory duckdb database at render.
+
 * Added the tutorial for Chapter 18, *Missing Values* (`missing-values`).
 
 * Added the tutorial for Chapter 20, *Spreadsheets* (`spreadsheets`), with the

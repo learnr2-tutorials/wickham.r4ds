@@ -1,0 +1,1103 @@
+---
+title: "Databases"
+subtitle: "Querying a database from R with DBI, SQL, and dbplyr, a price ceiling that flattens the cost of diamonds above 2 carats, and helicopters that, by their tail numbers, flew out of New York at 426 mph."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 21
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(DBI)
+library(dbplyr)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 21: Databases](https://r4ds.hadley.nz/databases.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to connect to a database from R, load data into it, and query it, both in SQL and with **[dplyr](https://dplyr.tidyverse.org/)** code that the **[dbplyr](https://dbplyr.tidyverse.org/)** package translates to SQL.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `databases`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Databases"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named databases. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Databases\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+A huge amount of data lives in databases, so it's essential that you know how to access it.
+Sometimes you can ask someone to download a snapshot into a `.csv` for you, but this gets painful quickly: every time you need to make a change you'll have to communicate with another human.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)**, **[DBI](https://dbi.r-dbi.org/)**, and **dbplyr**, with `#| message: false` so the startup messages stay out of the rendered page. Install any of the three that you do not have, and also **[duckdb](https://r.duckdb.org/)** and **[nycflights13](https://github.com/hadley/nycflights13)**, which later chunks use without loading them. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse, DBI, and dbplyr, with #| message: false so the startup messages stay out of the rendered page. Install any of the three that you do not have, and also duckdb and nycflights13, which later chunks use without loading them. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(DBI)
+library(dbplyr)
+```
+
+###
+
+DBI is a low-level interface that connects to databases and executes SQL; dbplyr is a high-level interface that translates your dplyr code to SQL queries then executes them with DBI.
+**duckdb** is the database itself, and it runs inside your R session, so there is no server to set up.
+
+## Connecting to a database
+
+This topic loads two datasets from **[ggplot2](https://ggplot2.tidyverse.org/)** into a new database and reads the diamonds back three ways: with **DBI**, with SQL, and with **dplyr** code.
+It ends by asking the database how the price of a diamond changes with its weight.
+
+### Exercise 1
+
+Add a chunk that connects to a new, temporary **duckdb** database, saves the connection as `con`, and lists the tables in the database. Add `#| message: false` to the chunk, so that **duckdb**'s message about where it keeps its files stays out of the page. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: connecting-to-a-database-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that connects to a new, temporary duckdb database, saves the connection as con, and lists the tables in the database. Add #| message: false to the chunk, so that duckdb's message about where it keeps its files stays out of the page. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: connecting-to-a-database-1-answer
+#| echo: true
+#| message: false
+con <- DBI::dbConnect(duckdb::duckdb())
+dbListTables(con)
+```
+
+###
+
+Connecting to duckdb is particularly simple because the defaults create a temporary database that is deleted when you quit R.
+`character(0)` is an empty list of names: the new database has no tables yet.
+
+### Exercise 2
+
+Copy `mpg` and `diamonds`, two datasets from **ggplot2**, into the database, as tables with the same names. Keep the list of tables at the end of the chunk. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: connecting-to-a-database-2
+#| echo: false
+learnr2::question(
+  "Copy mpg and diamonds, two datasets from ggplot2, into the database, as tables with the same names. Keep the list of tables at the end of the chunk. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: connecting-to-a-database-2-answer
+#| echo: true
+#| message: false
+con <- DBI::dbConnect(duckdb::duckdb())
+dbWriteTable(con, "mpg", ggplot2::mpg)
+dbWriteTable(con, "diamonds", ggplot2::diamonds)
+dbListTables(con)
+```
+
+###
+
+The simplest usage of `dbWriteTable()` needs three arguments: a database connection, the name of the table to create in the database, and a data frame of data.
+At the simplest level, you can think about a database as a collection of data frames, called **tables** in database terminology.
+
+### Exercise 3
+
+Start a new chunk that reads the whole `diamonds` table from the database into R and prints it as a tibble. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: connecting-to-a-database-3
+#| echo: false
+learnr2::question(
+  "Start a new chunk that reads the whole diamonds table from the database into R and prints it as a tibble. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: connecting-to-a-database-3-answer
+#| echo: true
+con |>
+  dbReadTable("diamonds") |>
+  as_tibble()
+```
+
+###
+
+`dbReadTable()` returns a `data.frame` so we use `as_tibble()` to convert it into a tibble so that it prints nicely.
+All 53,940 diamonds came back from the database, with the same 10 columns that went in.
+
+### Exercise 4
+
+Replace the code in that chunk with a SQL query, sent to the database with **DBI**, that returns the carat, cut, clarity, color, and price of every diamond that costs more than \$15,000. Show the result as a tibble. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: connecting-to-a-database-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a SQL query, sent to the database with DBI, that returns the carat, cut, clarity, color, and price of every diamond that costs more than $15,000. Show the result as a tibble. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: connecting-to-a-database-4-answer
+#| echo: true
+dbGetQuery(con, "
+  SELECT carat, cut, clarity, color, price
+  FROM diamonds
+  WHERE price > 15000
+") |>
+  as_tibble()
+```
+
+###
+
+**SQL**, short for **s**tructured **q**uery **l**anguage, is the lingua franca of databases, and is an important language for all data scientists to learn.
+The database sent back only the 1,655 diamonds that cost more than \$15,000, and only the five columns the query named.
+
+### Exercise 5
+
+Replace the code in that chunk with a **dbplyr** table that stands for the `diamonds` table in the database, and print it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: connecting-to-a-database-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a dbplyr table that stands for the diamonds table in the database, and print it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: connecting-to-a-database-5-answer
+#| echo: true
+tbl(con, "diamonds")
+```
+
+###
+
+dbplyr is a dplyr **backend**, which means that you keep writing dplyr code but the backend executes it differently.
+In this, dbplyr translates to SQL; other backends include [dtplyr](https://dtplyr.tidyverse.org) which translates to [data.table](https://r-datatable.com), and [multidplyr](https://multidplyr.tidyverse.org) which executes your code on multiple cores.
+
+### Exercise 6
+
+Using **dplyr** verbs on that table, not SQL, keep only the diamonds that cost more than \$15,000, and only the columns from `carat` through `clarity`, plus `price`. Print the result. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: connecting-to-a-database-6
+#| echo: false
+learnr2::question(
+  "Using dplyr verbs on that table, not SQL, keep only the diamonds that cost more than $15,000, and only the columns from carat through clarity, plus price. Print the result. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: connecting-to-a-database-6-answer
+#| echo: true
+tbl(con, "diamonds") |>
+  filter(price > 15000) |>
+  select(carat:clarity, price)
+```
+
+###
+
+This object is **lazy**; when you use dplyr verbs on it, dplyr doesn't do any work: it just records the sequence of operations that you want to perform and only performs them when needed.
+You can tell this object represents a database query because it prints the DBMS name at the top, and while it tells you the number of columns, it typically doesn't know the number of rows.
+
+### Exercise 7
+
+Show the SQL that **dbplyr** writes for that pipeline, in place of its result. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: connecting-to-a-database-7
+#| echo: false
+learnr2::question(
+  "Show the SQL that dbplyr writes for that pipeline, in place of its result. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: connecting-to-a-database-7-answer
+#| echo: true
+tbl(con, "diamonds") |>
+  filter(price > 15000) |>
+  select(carat:clarity, price) |>
+  show_query()
+```
+
+###
+
+If you know dplyr, this is a great way to learn SQL!
+**dbplyr**'s query asks for the same diamonds as your query in Exercise 4, though it lists `color` before `clarity` and writes 15,000 as `15000.0`.
+
+### Exercise 8
+
+Bring the result into R as an ordinary tibble, in place of the SQL. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: connecting-to-a-database-8
+#| echo: false
+learnr2::question(
+  "Bring the result into R as an ordinary tibble, in place of the SQL. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: connecting-to-a-database-8-answer
+#| echo: true
+tbl(con, "diamonds") |>
+  filter(price > 15000) |>
+  select(carat:clarity, price) |>
+  collect()
+```
+
+###
+
+To get all the data back into R, you call `collect()`.
+Now the tibble knows that it has 1,655 rows, the same 1,655 diamonds that your SQL query returned.
+
+### Exercise 9
+
+Replace the code in that chunk so that the database rounds each diamond's weight to the nearest tenth of a carat and then, for each rounded weight, counts the diamonds and finds their median price. Bring the result into R, sorted by weight. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: connecting-to-a-database-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that the database rounds each diamond's weight to the nearest tenth of a carat and then, for each rounded weight, counts the diamonds and finds their median price. Bring the result into R, sorted by weight. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: connecting-to-a-database-9-answer
+#| echo: true
+tbl(con, "diamonds") |>
+  mutate(carat = round(carat, 1)) |>
+  summarize(
+    diamonds = n(),
+    median_price = median(price, na.rm = TRUE),
+    .by = carat
+  ) |>
+  arrange(carat) |>
+  collect()
+```
+
+###
+
+Database tables are stored on disk and can be arbitrarily large.
+Summarizing inside the database sent back 38 rows, one for each tenth of a carat, instead of all 53,940 diamonds.
+
+### Exercise 10
+
+Plot the median price against the weight, with one point for each rounded weight. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: connecting-to-a-database-10
+#| echo: false
+learnr2::question(
+  "Plot the median price against the weight, with one point for each rounded weight. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: connecting-to-a-database-10-answer
+#| echo: true
+#| fig-alt: "Scatterplot of median_price against carat, with one point for each tenth of a carat. The median price climbs steeply from near 0 at 0.2 carats to about 15,000 at 2 carats, then stays between about 15,000 and 17,000 up to 3 carats. Beyond 3 carats a few points scatter between about 10,000 and 18,500."
+tbl(con, "diamonds") |>
+  mutate(carat = round(carat, 1)) |>
+  summarize(
+    diamonds = n(),
+    median_price = median(price, na.rm = TRUE),
+    .by = carat
+  ) |>
+  arrange(carat) |>
+  collect() |>
+  ggplot(aes(x = carat, y = median_price)) +
+  geom_point()
+```
+
+###
+
+The median price climbs from \$504 at 0.2 carats to \$15,067 at 2 carats, then stays between \$15,030 and \$17,027 up to 3 carats.
+Beyond 3 carats, each point stands for just 1 to 3 diamonds, which is why those points scatter.
+
+### Exercise 11
+
+Add the highest price for each rounded weight to the summary, and draw it as a line, with a legend that says which is the median and which is the highest price. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: connecting-to-a-database-11
+#| echo: false
+learnr2::question(
+  "Add the highest price for each rounded weight to the summary, and draw it as a line, with a legend that says which is the median and which is the highest price. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: connecting-to-a-database-11-answer
+#| echo: true
+#| fig-alt: "Plot against carat of the median price of diamonds, as points, and the highest price, as a line. The line rises to about 18,500 at 1 carat and then stays flat, just below 19,000, out to 3 carats, while the median points climb to about 15,000 at 2 carats and level off below the line. Beyond 3 carats the line and the points jump around together."
+tbl(con, "diamonds") |>
+  mutate(carat = round(carat, 1)) |>
+  summarize(
+    median_price = median(price, na.rm = TRUE),
+    highest_price = max(price, na.rm = TRUE),
+    .by = carat
+  ) |>
+  collect() |>
+  ggplot(aes(x = carat)) +
+  geom_point(aes(y = median_price, color = "Median")) +
+  geom_line(aes(y = highest_price, color = "Highest"))
+```
+
+###
+
+From 1 carat to 3 carats, the most expensive diamond of every weight costs between \$17,353 and \$18,823.
+The help page, `?ggplot2::diamonds`, gives \$18,823 as the highest price in the data, so the line runs along the ceiling of the data.
+
+### Exercise 12
+
+Improve the plot. Add a title, axis labels with units, a legend titled "Price", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the prices in dollars, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: connecting-to-a-database-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, a legend titled \"Price\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the prices in dollars, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: connecting-to-a-database-12-answer
+#| echo: true
+#| fig-alt: "Plot against weight, in carats, of the median price of diamonds, as points, and the highest price, as a line, in dollars. Above 2 carats the median price stops rising, and the highest price stays flat just below 19,000 dollars, since no diamond costs more than 18,823 dollars."
+tbl(con, "diamonds") |>
+  mutate(carat = round(carat, 1)) |>
+  summarize(
+    median_price = median(price, na.rm = TRUE),
+    highest_price = max(price, na.rm = TRUE),
+    .by = carat
+  ) |>
+  collect() |>
+  ggplot(aes(x = carat)) +
+  geom_point(aes(y = median_price, color = "Median")) +
+  geom_line(aes(y = highest_price, color = "Highest")) +
+  scale_y_continuous(labels = scales::label_dollar()) +
+  theme_minimal() +
+  labs(
+    title = "Median and Highest Price of Diamonds, by Weight",
+    subtitle = "Above 2 carats, the median price stops rising,\nand no diamond costs more than $18,823",
+    x = "Weight (carats)",
+    y = "Price",
+    color = "Price",
+    caption = "Source: ggplot2 package"
+  )
+```
+
+###
+
+Of the 2,154 diamonds that weigh 2 carats or more, 56% have one of the two worst clarities, I1 or SI2, against 17% of lighter diamonds.
+Only 17 have one of the three best clarities, and all of them cost between \$15,076 and \$18,594, just under the ceiling.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Summarize diamond prices in a database
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: connecting-to-a-database-13
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Summarize diamond prices in a database In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+4c1e7a2 (HEAD -> main, origin/main) Summarize diamond prices in a database
+a93d0b5 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+If you want to use duckdb for a real data analysis project, you'll also need to supply the `dbdir` argument to make a persistent database and tell duckdb where to save it.
+Your database is temporary, so every render builds it again from **ggplot2**'s data, and nothing about it needs to be committed.
+
+## SQL
+
+We'll explore the relationship between dplyr and SQL using a couple of old friends from the nycflights13 package: `flights` and `planes`.
+This topic reads the SQL that **dbplyr** writes for each **dplyr** verb, then joins the two tables and finds flights that the `planes` table says were flown by helicopters.
+
+### Exercise 1
+
+Start a new chunk that copies the **nycflights13** tables into your database, makes **dbplyr** tables named `flights` and `planes` from two of them, and prints `planes`. Add `#| message: false` to the chunk, so that the messages about each table it creates stay out of the page. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sql-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that copies the nycflights13 tables into your database, makes dbplyr tables named flights and planes from two of them, and prints planes. Add #| message: false to the chunk, so that the messages about each table it creates stay out of the page. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sql-1-answer
+#| echo: true
+#| message: false
+dbplyr::copy_nycflights13(con)
+flights <- tbl(con, "flights")
+planes <- tbl(con, "planes")
+planes
+```
+
+###
+
+The database now holds all five tables of **nycflights13**, `airlines`, `airports`, `flights`, `planes`, and `weather`, beside `diamonds` and `mpg`.
+`planes` has one row for each aircraft, with its tail number, the year it was built, its type, maker, and model, and its number of seats.
+
+### Exercise 2
+
+Start a new chunk that shows the SQL query that **dbplyr** writes for `planes`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sql-2
+#| echo: false
+learnr2::question(
+  "Start a new chunk that shows the SQL query that dbplyr writes for planes. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sql-2-answer
+#| echo: true
+planes |>
+  show_query()
+```
+
+###
+
+A query is made up of **clauses**.
+`SELECT *` asks for every column, and `FROM planes` names the table to take them from.
+
+### Exercise 3
+
+Change the pipeline so that it keeps only the tail number, type, manufacturer, model, and year of each plane, and renames the year to `year_built`. Keep showing the SQL. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sql-3
+#| echo: false
+learnr2::question(
+  "Change the pipeline so that it keeps only the tail number, type, manufacturer, model, and year of each plane, and renames the year to year_built. Keep showing the SQL. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sql-3-answer
+#| echo: true
+planes |>
+  select(tailnum, type, manufacturer, model, year) |>
+  rename(year_built = year) |>
+  show_query()
+```
+
+###
+
+In SQL terminology renaming is called **aliasing** and is done with `AS`.
+**dbplyr** also put `"type"` and `"year"` in double quotes, because both are reserved words in **duckdb**, words that SQL itself uses.
+
+### Exercise 4
+
+Replace the code in that chunk so that it counts the planes of each type, sorted from most to fewest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sql-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it counts the planes of each type, sorted from most to fewest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sql-4-answer
+#| echo: true
+planes |>
+  count(type, sort = TRUE)
+```
+
+###
+
+Besides 3,292 multi-engine planes, `planes` lists 25 single-engine planes and 5 `Rotorcraft`, which are helicopters.
+In SQL, the count became a `GROUP BY` clause, and the sorting an `ORDER BY` clause.
+
+### Exercise 5
+
+Replace the code in that chunk so that it adds to `flights` the average speed of each flight, in miles per hour, from its distance and its air time in minutes, and shows the SQL. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sql-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it adds to flights the average speed of each flight, in miles per hour, from its distance and its air time in minutes, and shows the SQL. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sql-5-answer
+#| echo: true
+flights |>
+  mutate(speed = distance / (air_time / 60)) |>
+  show_query()
+```
+
+###
+
+The new column became one more expression in the `SELECT` clause, `"distance" / (air_time / 60.0) AS speed`, after `*` for every existing column.
+In SQL, case doesn't matter: you can write `select`, `SELECT`, or even `SeLeCt`.
+
+### Exercise 6
+
+Join each flight, with its speed, to the type and number of seats of its plane, matching on the tail number and keeping every flight. Keep showing the SQL. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sql-6
+#| echo: false
+learnr2::question(
+  "Join each flight, with its speed, to the type and number of seats of its plane, matching on the tail number and keeping every flight. Keep showing the SQL. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sql-6-answer
+#| echo: true
+flights |>
+  mutate(speed = distance / (air_time / 60)) |>
+  left_join(planes |> select(tailnum, type, seats), join_by(tailnum)) |>
+  show_query()
+```
+
+###
+
+The main thing to notice here is the syntax: SQL joins use sub-clauses of the `FROM` clause to bring in additional tables, using `ON` to define how the tables are related.
+A **subquery** is just a query used as a data source in the `FROM` clause, instead of the usual table.
+
+### Exercise 7
+
+Replace the SQL with a summary that, for each type of plane, counts the flights and finds their average speed. Do not tell the average to remove missing values. Render, and read the warning under the result.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sql-7
+#| echo: false
+learnr2::question(
+  "Replace the SQL with a summary that, for each type of plane, counts the flights and finds their average speed. Do not tell the average to remove missing values. Render, and read the warning under the result. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sql-7-answer
+#| echo: true
+flights |>
+  mutate(speed = distance / (air_time / 60)) |>
+  left_join(planes |> select(tailnum, type, seats), join_by(tailnum)) |>
+  summarize(flights = n(), speed = mean(speed), .by = type)
+```
+
+###
+
+SQL uses `NULL` instead of `NA`.
+The main difference is that while they're "infectious" in comparisons and arithmetic, they are silently dropped when summarizing.
+
+### Exercise 8
+
+Tell the average to remove missing values, so that the warning goes away, and sort the types from fastest to slowest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sql-8
+#| echo: false
+learnr2::question(
+  "Tell the average to remove missing values, so that the warning goes away, and sort the types from fastest to slowest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sql-8-answer
+#| echo: true
+flights |>
+  mutate(speed = distance / (air_time / 60)) |>
+  left_join(planes |> select(tailnum, type, seats), join_by(tailnum)) |>
+  summarize(flights = n(), speed = mean(speed, na.rm = TRUE), .by = type) |>
+  arrange(desc(speed))
+```
+
+###
+
+According to `planes`, helicopters flew 410 flights out of New York at an average of 426 mph, faster than the 395 mph of the multi-engine planes.
+No helicopter flies that fast, so the tail numbers of those 410 flights must point to the wrong aircraft.
+
+### Exercise 9
+
+Replace the code in that chunk so that it counts, for each airline, the flights whose plane has fewer than 20 seats, sorted from most to fewest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sql-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it counts, for each airline, the flights whose plane has fewer than 20 seats, sorted from most to fewest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sql-9-answer
+#| echo: true
+flights |>
+  left_join(planes |> select(tailnum, seats), join_by(tailnum)) |>
+  filter(seats < 20) |>
+  count(carrier, sort = TRUE)
+```
+
+###
+
+American (`AA`), JetBlue (`B6`), and Envoy (`MQ`) flew 2,414 of the 2,421 flights matched to a plane with fewer than 20 seats.
+JetBlue's 829 went to just three tail numbers, which `planes` gives to a Cirrus SR22, a two-seat Zodiac 601HDS, and a Robinson R66 helicopter.
+
+### Exercise 10
+
+In the R Terminal, run `?nycflights13::planes`. Copy and paste the Description section.
+
+```{r}
+#| label: sql-10
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?nycflights13::planes. Copy and paste the Description section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Description:
+
+     Plane metadata for all plane tailnumbers found in the FAA aircraft
+     registry. American Airways (AA) and Envoy Air (MQ) report fleet
+     numbers rather than tail numbers so can't be matched.
+```
+
+###
+
+The help page says that American and Envoy fleet numbers "can't be matched", yet 1,585 of their flights matched planes with fewer than 20 seats.
+The FAA registry, the help page's Source, lists the civil aircraft registered in the United States, private planes and helicopters included, not just airliners.
+
+### Exercise 11
+
+Replace the code in that chunk so that, for each plane in `planes`, it finds the plane's type, its number of seats, how many flights it flew, and their average speed, keeping only flights whose tail number is in `planes`. Bring the result into R, sorted from fewest seats to most. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sql-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that, for each plane in planes, it finds the plane's type, its number of seats, how many flights it flew, and their average speed, keeping only flights whose tail number is in planes. Bring the result into R, sorted from fewest seats to most. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sql-11-answer
+#| echo: true
+flights |>
+  mutate(speed = distance / (air_time / 60)) |>
+  inner_join(planes |> select(tailnum, type, seats), join_by(tailnum)) |>
+  summarize(
+    flights = n(),
+    speed = mean(speed, na.rm = TRUE),
+    .by = c(tailnum, type, seats)
+  ) |>
+  arrange(seats) |>
+  collect()
+```
+
+###
+
+An inner join keeps only the flights whose tail number is also in `planes`, so the 52,606 flights with no match are gone, and each of the 3,322 planes has one row.
+The first 16 rows are planes with just 2 seats, and all but one of them averaged between 373 and 450 mph.
+
+### Exercise 12
+
+Plot the average speed of each plane against its number of seats. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sql-12
+#| echo: false
+learnr2::question(
+  "Plot the average speed of each plane against its number of seats. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sql-12-answer
+#| echo: true
+#| fig-alt: "Scatterplot of speed against seats, with one point for each plane. Planes with as few as 2 seats sit at about 400 miles per hour, the same height as planes with 100 to 450 seats. Nearly every plane averaged between 260 and 500 miles per hour."
+flights |>
+  mutate(speed = distance / (air_time / 60)) |>
+  inner_join(planes |> select(tailnum, type, seats), join_by(tailnum)) |>
+  summarize(
+    flights = n(),
+    speed = mean(speed, na.rm = TRUE),
+    .by = c(tailnum, type, seats)
+  ) |>
+  collect() |>
+  ggplot(aes(x = seats, y = speed)) +
+  geom_point()
+```
+
+###
+
+The warning's 6 removed rows are planes with no average speed, because each flew a single flight, which has no air time.
+Every other plane, from 2 seats to 450, averaged between 258 and 501 mph, so a small plane's "flights" look just like an airliner's.
+
+### Exercise 13
+
+Improve the plot. Color each point by the type of plane, and put the seats on a log scale, so that the small planes spread out. Add a title, axis labels with units, a legend titled "Type", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Add `#| warning: false` to the chunk, since you know which rows the warning is about. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sql-13
+#| echo: false
+learnr2::question(
+  "Improve the plot. Color each point by the type of plane, and put the seats on a log scale, so that the small planes spread out. Add a title, axis labels with units, a legend titled \"Type\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Add #| warning: false to the chunk, since you know which rows the warning is about. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sql-13-answer
+#| echo: true
+#| fig-alt: "Scatterplot of average speed, in miles per hour, against the number of seats, on a log scale, with one point for each plane, colored by type: fixed wing multi engine, fixed wing single engine, and rotorcraft. Helicopters and single-engine planes with 2 to 16 seats averaged 350 to 450 miles per hour, as fast as airliners, so their tail numbers matched the wrong aircraft."
+#| warning: false
+flights |>
+  mutate(speed = distance / (air_time / 60)) |>
+  inner_join(planes |> select(tailnum, type, seats), join_by(tailnum)) |>
+  summarize(
+    flights = n(),
+    speed = mean(speed, na.rm = TRUE),
+    .by = c(tailnum, type, seats)
+  ) |>
+  collect() |>
+  ggplot(aes(x = seats, y = speed, color = type)) +
+  geom_point() +
+  scale_x_log10() +
+  theme_minimal() +
+  labs(
+    title = "Average Speed of Each Plane, by Number of Seats",
+    subtitle = "Helicopters and planes with 2 seats flew as fast as airliners,\nso their tail numbers matched the wrong aircraft",
+    x = "Seats (log scale)",
+    y = "Average speed (mph)",
+    color = "Type",
+    caption = "Source: nycflights13 package, flights from New York City in 2013"
+  )
+```
+
+###
+
+You're likely to need many joins when working with data from a database.
+A join is only as good as its key, and here a tail number that names the wrong aircraft gives a flight the wrong plane, without any error or warning.
+
+## Summary
+
+This tutorial covered [Chapter 21: Databases](https://r4ds.hadley.nz/databases.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how to connect to a database from R, load data into it, and query it, both in SQL and with **dplyr** code that the **dbplyr** package translates to SQL.
+
+For an introduction to SQL written for data scientists, read [*SQL for Data Scientists*](https://sqlfordatascientists.com) by Renée M. P. Teate. To see which R functions **dbplyr** can translate, read the [dbplyr reference](https://dbplyr.tidyverse.org/reference/).
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/databases/blob/main/analysis.qmd
+```
+
+###
+
+Another important SQL function is `CASE WHEN`.
+It's used as the translation of `if_else()` and `case_when()`, the dplyr function that it directly inspired.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/databases/
+```
+
+###
+
+Note that while SQL is a standard, it is extremely complex and no database follows it exactly.
+Fortunately, dbplyr is designed to handle this problem and generates different translations for different databases.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "databases")
+```

@@ -28,6 +28,9 @@ Imports:
     learnr2
 Suggests:
     babynames,
+    DBI,
+    dbplyr,
+    duckdb,
     ggrepel,
     ggthemes (>= 8.0.0),
     hexbin,
