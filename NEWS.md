@@ -1,5 +1,8 @@
 # wickham.r4ds (development version)
 
+* Added the tutorial for Chapter 26, *Iteration* (`iteration`), which ships
+  the chapter's 12 gapminder spreadsheets in its `data/`.
+
 * Added the tutorial for Chapter 25, *Functions* (`functions`).
 
 * Added the tutorial for Chapter 24, *Web Scraping* (`web-scraping`), which

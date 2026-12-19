@@ -42,6 +42,7 @@ AI, and submit evidence of each step.
 \item \strong{Hierarchical Data} (hierarchical-data): Chapter 23 --- lists, list-columns, unnest_longer() and unnest_wider(), names_sep, relational tables from nested data, JSON and jsonlite
 \item \strong{Web Scraping} (web-scraping): Chapter 24 --- scraping ethics, HTML elements and attributes, CSS selectors (tag, class, id, descendant), html_element and html_elements, text and attributes, building a tibble from a page
 \item \strong{Functions} (functions): Chapter 25 --- vector functions, summary functions, data frame functions, embracing and tidy evaluation, data-masking, plot functions, labeling with rlang::englue()
+\item \strong{Iteration} (iteration): Chapter 26 --- across() with .cols, .fns and .names, anonymous functions, if_any(), where(), list.files(), map() and list_rbind(), data in the file name, group_nest(), walk2() with write_csv() and ggsave()
 }
 }
 

@@ -1,0 +1,1224 @@
+---
+title: "Iteration"
+subtitle: "Doing the same thing to many columns with across() and to many files with map(), how much larger male penguins are than females, and where life expectancy stopped rising."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 26
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(palmerpenguins)
+library(readxl)
+knitr::opts_chunk$set(out.width = "90%")
+
+# The object students save in the second topic, made the way they make it.
+# Our answer chunks never write gapminder.csv or the per-continent files.
+gapminder <- list.files("data", pattern = "[.]xlsx$", full.names = TRUE) |>
+  set_names(basename) |>
+  map(read_excel) |>
+  list_rbind(names_to = "year") |>
+  mutate(year = parse_number(year))
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 26: Iteration](https://r4ds.hadley.nz/iteration.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to do the same thing to many columns at once with **[dplyr](https://dplyr.tidyverse.org/)**, how to read many files into one data frame with **[purrr](https://purrr.tidyverse.org/)**, and how to save many outputs, files and plots, in a few lines of code.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `iteration`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Iteration"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named iteration. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Iteration\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+In this chapter, you'll learn tools for iteration, repeatedly performing the same action on different objects.
+Iteration in R generally tends to look rather different from other programming languages because so much of it is implicit and we get it for free.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)**, **[palmerpenguins](https://allisonhorst.github.io/palmerpenguins/)**, and **[readxl](https://readxl.tidyverse.org/)**, with `#| message: false` so the startup messages stay out of the rendered page. Install any of the three that you do not have. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse, palmerpenguins, and readxl, with #| message: false so the startup messages stay out of the rendered page. Install any of the three that you do not have. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(palmerpenguins)
+library(readxl)
+```
+
+###
+
+In this chapter, we'll focus on tools provided by dplyr and purrr, both core members of the tidyverse.
+You've seen dplyr before, but [purrr](http://purrr.tidyverse.org/) is new.
+
+### Exercise 3
+
+Create a `data` directory at the top level of the `iteration` repo.
+
+In the bash Terminal, run `ls`. CP/CR.
+
+```{r}
+#| label: introduction-3
+#| echo: false
+learnr2::question(
+  "Create a data directory at the top level of the iteration repo. In the bash Terminal, run ls. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis.html  analysis.qmd  analysis_files  data
+```
+
+###
+
+The chapter's 12 spreadsheets live in the book's repo on GitHub, in [a folder named `gapminder`](https://github.com/hadley/r4ds/tree/main/data/gapminder). The copies you will download from this package are identical to them, but go straight into your `data` directory, with no `gapminder` folder.
+
+### Exercise 4
+
+Download the 12 files below into your `data` directory, keeping their names.
+
+```default
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1952.xlsx
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1957.xlsx
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1962.xlsx
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1967.xlsx
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1972.xlsx
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1977.xlsx
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1982.xlsx
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1987.xlsx
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1992.xlsx
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1997.xlsx
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/2002.xlsx
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/2007.xlsx
+```
+
+In the bash Terminal, run `ls data`. CP/CR.
+
+```{r}
+#| label: introduction-4
+#| echo: false
+learnr2::question(
+  "Download the 12 files below into your data directory, keeping their names. https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1952.xlsx https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1957.xlsx https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1962.xlsx https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1967.xlsx https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1972.xlsx https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1977.xlsx https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1982.xlsx https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1987.xlsx https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1992.xlsx https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/1997.xlsx https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/2002.xlsx https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/iteration/data/2007.xlsx In the bash Terminal, run ls data. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+1952.xlsx  1962.xlsx  1972.xlsx  1982.xlsx  1992.xlsx  2002.xlsx
+1957.xlsx  1967.xlsx  1977.xlsx  1987.xlsx  1997.xlsx  2007.xlsx
+```
+
+###
+
+To make our motivating example concrete, this book contains a folder with 12 excel spreadsheets containing data from the gapminder package.
+Each file contains one year's worth of data for 142 countries.
+
+## Modifying multiple columns
+
+This topic does the same thing to many columns of `penguins` at once: finding their medians, counting their missing values, and averaging them. It ends by measuring how much larger male penguins are than females, in four measurements and three species.
+
+### Exercise 1
+
+Add a chunk that computes, in a single row, the number of penguins and the median of each of the four measurements, `bill_length_mm` through `body_mass_g`, without writing out the name of each measurement. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: modifying-multiple-columns-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that computes, in a single row, the number of penguins and the median of each of the four measurements, bill_length_mm through body_mass_g, without writing out the name of each measurement. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: modifying-multiple-columns-1-answer
+#| echo: true
+penguins |>
+  summarize(
+    n = n(),
+    across(bill_length_mm:body_mass_g, median)
+  )
+```
+
+###
+
+You'll use the first two every time you use `across()`: the first argument, `.cols`, specifies which columns you want to iterate over, and the second argument, `.fns`, specifies what to do with each column.
+Every median is `NA`, because each of the four columns is missing a value for 2 of the 344 penguins.
+
+### Exercise 2
+
+Write `median` with parentheses, as `median()`, as if you were calling it. The code fails, which stops the render. Add `#| error: true` to the chunk, so that the page renders and shows the error. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: modifying-multiple-columns-2
+#| echo: false
+learnr2::question(
+  "Write median with parentheses, as median(), as if you were calling it. The code fails, which stops the render. Add #| error: true to the chunk, so that the page renders and shows the error. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: modifying-multiple-columns-2-answer
+#| echo: true
+#| error: true
+penguins |>
+  summarize(
+    n = n(),
+    across(bill_length_mm:body_mass_g, median())
+  )
+```
+
+###
+
+It's important to note that we're passing this function to `across()`, so `across()` can call it; we're not calling it ourselves.
+That means the function name should never be followed by `()`.
+
+### Exercise 3
+
+Remove the parentheses and `#| error: true`. Change the code so that each median leaves out the missing values. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: modifying-multiple-columns-3
+#| echo: false
+learnr2::question(
+  "Remove the parentheses and #| error: true. Change the code so that each median leaves out the missing values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: modifying-multiple-columns-3-answer
+#| echo: true
+penguins |>
+  summarize(
+    n = n(),
+    across(bill_length_mm:body_mass_g, \(x) median(x, na.rm = TRUE))
+  )
+```
+
+###
+
+`\(x) median(x, na.rm = TRUE)` is an *anonymous* function, one that never gets a name, and `across()` calls it once for each of the four columns.
+In older code you might see syntax that looks like `~ .x + 1`.
+
+### Exercise 4
+
+Alongside each median, count the missing values in that column. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: modifying-multiple-columns-4
+#| echo: false
+learnr2::question(
+  "Alongside each median, count the missing values in that column. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: modifying-multiple-columns-4-answer
+#| echo: true
+penguins |>
+  summarize(
+    n = n(),
+    across(
+      bill_length_mm:body_mass_g,
+      list(
+        median = \(x) median(x, na.rm = TRUE),
+        n_miss = \(x) sum(is.na(x))
+      )
+    )
+  )
+```
+
+###
+
+The result of `across()` is named according to the specification provided in the `.names` argument.
+Its default joins each column's name to the function's name, so `body_mass_g_n_miss` counts the 2 penguins with no body mass.
+
+### Exercise 5
+
+Replace the code in that chunk so that it shows every row of `penguins` that is missing a value in any column. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: modifying-multiple-columns-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows every row of penguins that is missing a value in any column. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: modifying-multiple-columns-5-answer
+#| echo: true
+penguins |>
+  filter(if_any(everything(), is.na))
+```
+
+###
+
+`across()` is a great match for `summarize()` and `mutate()` but it's more awkward to use with `filter()`, because you usually combine multiple conditions with either `|` or `&`.
+Nine of these 11 penguins are missing only their `sex`, and the other two, an Adelie and a Gentoo, are missing every measurement as well.
+
+### Exercise 6
+
+Replace the code in that chunk so that it counts the number of distinct values in every column of `penguins`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: modifying-multiple-columns-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it counts the number of distinct values in every column of penguins. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: modifying-multiple-columns-6-answer
+#| echo: true
+penguins |>
+  summarize(across(everything(), n_distinct))
+```
+
+###
+
+There are two additional selection techniques that are particularly useful for `across()`: `everything()` and `where()`.
+`sex` has 3 distinct values, not 2, because `NA` counts as a value of its own.
+
+### Exercise 7
+
+Replace the code in that chunk so that it computes, for each species, the median of every numeric column, leaving out missing values. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: modifying-multiple-columns-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it computes, for each species, the median of every numeric column, leaving out missing values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: modifying-multiple-columns-7-answer
+#| echo: true
+penguins |>
+  summarize(
+    across(where(is.numeric), \(x) median(x, na.rm = TRUE)),
+    .by = species
+  )
+```
+
+###
+
+Selecting columns by type picked up `year`, which is stored as a number, so the table reports a meaningless median year of 2008 for every species.
+Gentoo penguins have the longest flippers and the heaviest bodies, at medians of 216 mm and 5,000 g, but the shallowest bills.
+
+### Exercise 8
+
+Replace the code in that chunk so that it computes the mean of each of the four measurements for each species and sex, leaving out the penguins whose sex is unknown. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: modifying-multiple-columns-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it computes the mean of each of the four measurements for each species and sex, leaving out the penguins whose sex is unknown. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: modifying-multiple-columns-8-answer
+#| echo: true
+penguins |>
+  filter(!is.na(sex)) |>
+  summarize(
+    across(bill_length_mm:body_mass_g, mean),
+    .by = c(species, sex)
+  )
+```
+
+###
+
+Leaving out the 11 penguins with no sex also left out the 2 with no measurements, so the means need no help with missing values.
+In every species, the males' mean is larger than the females' in all four measurements.
+
+### Exercise 9
+
+Reshape the result so that each row holds one species, one sex, one measurement, and its mean. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: modifying-multiple-columns-9
+#| echo: false
+learnr2::question(
+  "Reshape the result so that each row holds one species, one sex, one measurement, and its mean. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: modifying-multiple-columns-9-answer
+#| echo: true
+penguins |>
+  filter(!is.na(sex)) |>
+  summarize(
+    across(bill_length_mm:body_mass_g, mean),
+    .by = c(species, sex)
+  ) |>
+  pivot_longer(
+    bill_length_mm:body_mass_g,
+    names_to = "measurement",
+    values_to = "mean"
+  )
+```
+
+###
+
+In many cases, you perform the same calculations by first pivoting the data and then performing the operations by group rather than by column.
+The 6 rows of four means each have become 24 rows of one mean each.
+
+### Exercise 10
+
+Reshape again, so that the female and male means of each species and measurement sit side by side. Add a column with the proportion by which the male mean exceeds the female mean. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: modifying-multiple-columns-10
+#| echo: false
+learnr2::question(
+  "Reshape again, so that the female and male means of each species and measurement sit side by side. Add a column with the proportion by which the male mean exceeds the female mean. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: modifying-multiple-columns-10-answer
+#| echo: true
+penguins |>
+  filter(!is.na(sex)) |>
+  summarize(
+    across(bill_length_mm:body_mass_g, mean),
+    .by = c(species, sex)
+  ) |>
+  pivot_longer(
+    bill_length_mm:body_mass_g,
+    names_to = "measurement",
+    values_to = "mean"
+  ) |>
+  pivot_wider(names_from = sex, values_from = mean) |>
+  mutate(difference = male / female - 1)
+```
+
+###
+
+This is a useful technique to know about because sometimes you'll hit a problem that's not currently possible to solve with `across()`: when you have groups of columns that you want to compute with simultaneously.
+A `difference` of 0.200 for Adelie body mass means that Adelie males are, on average, 20% heavier than Adelie females.
+
+### Exercise 11
+
+Replace the table with a bar chart of the difference for each measurement, with the bars of the three species side by side. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: modifying-multiple-columns-11
+#| echo: false
+learnr2::question(
+  "Replace the table with a bar chart of the difference for each measurement, with the bars of the three species side by side. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: modifying-multiple-columns-11-answer
+#| echo: true
+#| fig-alt: "Bar chart of difference, from 0 to 0.2, for each of bill_depth_mm, bill_length_mm, body_mass_g, and flipper_length_mm, with side-by-side bars for Adelie, Chinstrap, and Gentoo. The body_mass_g bars are the tallest and the flipper_length_mm bars the shortest."
+penguins |>
+  filter(!is.na(sex)) |>
+  summarize(
+    across(bill_length_mm:body_mass_g, mean),
+    .by = c(species, sex)
+  ) |>
+  pivot_longer(
+    bill_length_mm:body_mass_g,
+    names_to = "measurement",
+    values_to = "mean"
+  ) |>
+  pivot_wider(names_from = sex, values_from = mean) |>
+  mutate(difference = male / female - 1) |>
+  ggplot(aes(x = measurement, y = difference, fill = species)) +
+  geom_col(position = "dodge")
+```
+
+###
+
+Every bar is above zero, so males are larger in every measurement of every species.
+Body mass has the tallest bars, from 0.117 for Chinstrap penguins to 0.200 for Adelie, and flipper length the shortest, from 0.0246 to 0.0426.
+
+### Exercise 12
+
+Improve the plot. Show the differences as percentages, give the measurements readable names, and add a title, axis labels, a legend titled "Species", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: modifying-multiple-columns-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Show the differences as percentages, give the measurements readable names, and add a title, axis labels, a legend titled \"Species\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: modifying-multiple-columns-12-answer
+#| echo: true
+#| fig-alt: "Bar chart of how much larger male penguins are than females, in percent, for bill depth, bill length, body mass, and flipper length, with side-by-side bars for Adelie, Chinstrap, and Gentoo penguins. Males are larger in every measurement, most of all in body mass, by 12% to 20%."
+penguins |>
+  filter(!is.na(sex)) |>
+  summarize(
+    across(bill_length_mm:body_mass_g, mean),
+    .by = c(species, sex)
+  ) |>
+  pivot_longer(
+    bill_length_mm:body_mass_g,
+    names_to = "measurement",
+    values_to = "mean"
+  ) |>
+  pivot_wider(names_from = sex, values_from = mean) |>
+  mutate(difference = male / female - 1) |>
+  ggplot(aes(x = measurement, y = difference, fill = species)) +
+  geom_col(position = "dodge") +
+  scale_x_discrete(
+    labels = c(
+      bill_depth_mm = "Bill depth",
+      bill_length_mm = "Bill length",
+      body_mass_g = "Body mass",
+      flipper_length_mm = "Flipper length"
+    )
+  ) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "How Much Larger Male Palmer Penguins Are Than Females",
+    subtitle = "Males are larger in every measurement, most of all in body mass, by 12% to 20%",
+    x = "Measurement",
+    y = "Male mean above female mean",
+    fill = "Species",
+    caption = "Source: palmerpenguins package, Palmer Station LTER, 2007-2009"
+  )
+```
+
+###
+
+Adelie males are 20% heavier than Adelie females, but their flippers are only 2% longer.
+One pipeline did the same work for four measurements, and it would do it for forty without getting any longer.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Compare male and female penguins
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: modifying-multiple-columns-13
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Compare male and female penguins In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+5c1e9a2 (HEAD -> main, origin/main) Compare male and female penguins
+a83f0d7 Create analysis.qmd
+2e6b41c Initial commit
+```
+
+###
+
+`across()` is particularly useful to program with because it allows you to operate on multiple columns.
+The chapter's `summarize_means()` function, for one, computes the mean of every numeric column of whatever data frame it is given, group by group.
+
+## Multiple files and outputs
+
+This topic reads the chapter's 12 gapminder spreadsheets into one data frame, then writes the data back out, one file and one plot per continent. It ends with a plot of life expectancy on each continent from 1952 to 2007.
+
+### Exercise 1
+
+Start a new chunk that lists the Excel files in your `data` directory, giving the path to each one. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: multiple-files-and-outputs-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that lists the Excel files in your data directory, giving the path to each one. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: multiple-files-and-outputs-1-answer
+#| echo: true
+list.files("data", pattern = "[.]xlsx$", full.names = TRUE)
+```
+
+###
+
+As the name suggests, `list.files()` lists the files in a directory.
+The most common pattern is something like `[.]xlsx$` or `[.]csv$` to find all files with a specified extension.
+
+### Exercise 2
+
+Replace the code in that chunk so that it reads just the file for 1962 and prints it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: multiple-files-and-outputs-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it reads just the file for 1962 and prints it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: multiple-files-and-outputs-2-answer
+#| echo: true
+read_excel("data/1962.xlsx")
+```
+
+###
+
+But putting each sheet into its own variable is going to make it hard to work with them a few steps down the road.
+Instead, they'll be easier to work with if we put them into a single object.
+
+### Exercise 3
+
+Replace the code in that chunk so that it reads all 12 files into a list of data frames, one for each file, and shows how many data frames the list holds. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: multiple-files-and-outputs-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it reads all 12 files into a list of data frames, one for each file, and shows how many data frames the list holds. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: multiple-files-and-outputs-3-answer
+#| echo: true
+list.files("data", pattern = "[.]xlsx$", full.names = TRUE) |>
+  map(read_excel) |>
+  length()
+```
+
+###
+
+The code to collect those data frames in a list "by hand" is basically just as tedious to type as code that reads the files one-by-one.
+`map(x, f)` writes that list for you, calling `f()` on each element of `x` in turn:
+
+```r
+list(
+  f(x[[1]]),
+  f(x[[2]]),
+  ...,
+  f(x[[n]])
+)
+```
+
+### Exercise 4
+
+Instead of counting the data frames, combine them into a single data frame. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: multiple-files-and-outputs-4
+#| echo: false
+learnr2::question(
+  "Instead of counting the data frames, combine them into a single data frame. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: multiple-files-and-outputs-4-answer
+#| echo: true
+list.files("data", pattern = "[.]xlsx$", full.names = TRUE) |>
+  map(read_excel) |>
+  list_rbind()
+```
+
+###
+
+Twelve files of 142 countries each make 1,704 rows, stacked one file on top of the next.
+Unfortunately, sometimes it's not possible to go from `map()` straight to `list_rbind()` because the data frames are so heterogeneous that `list_rbind()` either fails or yields a data frame that's not very useful.
+
+### Exercise 5
+
+Change the code so that it reads only the first row of each file, and combines those 12 rows into one data frame. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: multiple-files-and-outputs-5
+#| echo: false
+learnr2::question(
+  "Change the code so that it reads only the first row of each file, and combines those 12 rows into one data frame. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: multiple-files-and-outputs-5-answer
+#| echo: true
+list.files("data", pattern = "[.]xlsx$", full.names = TRUE) |>
+  map(\(path) read_excel(path, n_max = 1)) |>
+  list_rbind()
+```
+
+###
+
+This makes it clear that something is missing: there's no `year` column because that value is recorded in the path, not in the individual files.
+Afghanistan's life expectancy rises in every row, from 28.8 to 43.8 years, but nothing says which year each row belongs to.
+
+### Exercise 6
+
+Read every file in full again, and add a numeric `year` column taken from each file's name. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: multiple-files-and-outputs-6
+#| echo: false
+learnr2::question(
+  "Read every file in full again, and add a numeric year column taken from each file's name. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: multiple-files-and-outputs-6-answer
+#| echo: true
+list.files("data", pattern = "[.]xlsx$", full.names = TRUE) |>
+  set_names(basename) |>
+  map(read_excel) |>
+  list_rbind(names_to = "year") |>
+  mutate(year = parse_number(year))
+```
+
+###
+
+Sometimes the name of the file is data itself.
+Naming each path after its file, such as `1962.xlsx`, carries that name through to its data frame, and combining the data frames saves the names in a column, from which `year` keeps only the number.
+
+### Exercise 7
+
+Save the result as an object named `gapminder`, and write it to a CSV file, `gapminder.csv`, at the top level of your repo. Render.
+
+In the bash Terminal, run `ls`. CP/CR.
+
+```{r}
+#| label: multiple-files-and-outputs-7
+#| echo: false
+learnr2::question(
+  "Save the result as an object named gapminder, and write it to a CSV file, gapminder.csv, at the top level of your repo. Render. In the bash Terminal, run ls. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+gapminder <- list.files("data", pattern = "[.]xlsx$", full.names = TRUE) |>
+  set_names(basename) |>
+  map(read_excel) |>
+  list_rbind(names_to = "year") |>
+  mutate(year = parse_number(year))
+
+write_csv(gapminder, "gapminder.csv")
+```
+
+```{.output}
+analysis.html  analysis.qmd  analysis_files  data  gapminder.csv
+```
+
+###
+
+Now when you come back to this problem in the future, you can read in a single csv file.
+If you're working in a project, we suggest calling the file that does this sort of data prep work something like `0-cleanup.R`.
+
+### Exercise 8
+
+Start a new chunk that splits `gapminder` into one data frame per continent, each kept in a list-column next to its continent's name. Save the result as `by_continent`, and print it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: multiple-files-and-outputs-8
+#| echo: false
+learnr2::question(
+  "Start a new chunk that splits gapminder into one data frame per continent, each kept in a list-column next to its continent's name. Save the result as by_continent, and print it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: multiple-files-and-outputs-8-answer
+#| echo: true
+by_continent <- gapminder |>
+  group_nest(continent)
+
+by_continent
+```
+
+###
+
+`by_continent` has five rows, one per continent, and its `data` column holds a whole data frame in each row, from Africa's 624 rows to Oceania's 24.
+Oceania is just two countries, Australia and New Zealand, measured in 12 years.
+
+### Exercise 9
+
+Replace the printing with code that writes each continent's data frame to its own CSV file, at the top level of your repo, named after the continent, such as `gapminder-Africa.csv`. Render.
+
+In the bash Terminal, run `ls *.csv`. CP/CR.
+
+```{r}
+#| label: multiple-files-and-outputs-9
+#| echo: false
+learnr2::question(
+  "Replace the printing with code that writes each continent's data frame to its own CSV file, at the top level of your repo, named after the continent, such as gapminder-Africa.csv. Render. In the bash Terminal, run ls *.csv. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+by_continent <- gapminder |>
+  group_nest(continent) |>
+  mutate(path = str_glue("gapminder-{continent}.csv"))
+
+walk2(by_continent$data, by_continent$path, write_csv)
+```
+
+```{.output}
+gapminder-Africa.csv    gapminder-Asia.csv    gapminder-Oceania.csv
+gapminder-Americas.csv  gapminder-Europe.csv  gapminder.csv
+```
+
+###
+
+This is a little different to our previous uses of `map()` because there are two arguments that are changing, not just one.
+Each file needs its own data frame and its own path, and since writing a file returns nothing worth keeping, `walk2()` steps through both vectors together and throws the results away.
+
+### Exercise 10
+
+Start a new chunk that defines a function which takes one continent's data frame and returns a line plot of life expectancy over time, with one line for each country. Use it to draw the plot for Africa, the first continent in `by_continent`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: multiple-files-and-outputs-10
+#| echo: false
+learnr2::question(
+  "Start a new chunk that defines a function which takes one continent's data frame and returns a line plot of life expectancy over time, with one line for each country. Use it to draw the plot for Africa, the first continent in by_continent. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: multiple-files-and-outputs-10-answer
+#| echo: true
+#| fig-alt: "Line chart of lifeExp, from about 24 to 76, against year, from 1952 to 2007, with one line for each African country. Most lines rise, but several climb to about 60 by the late 1980s and then fall steeply, and one line plunges to about 24 in 1992 before recovering."
+life_exp_plot <- function(df) {
+  ggplot(df, aes(x = year, y = lifeExp, group = country)) +
+    geom_line()
+}
+
+life_exp_plot(by_continent$data[[1]])
+```
+
+###
+
+Most of the lines rise, but several climb to about 60 years by the late 1980s and then fall: Zimbabwe's life expectancy dropped from 62.4 years in 1987 to 43.5 in 2007.
+The line that plunges to 23.6 years in 1992 is Rwanda's, which climbed back to 46.2 by 2007.
+
+### Exercise 11
+
+Replace the plot with code that saves each continent's plot to its own PNG file, 6 inches wide and 6 inches high, at the top level of your repo, named after the continent, such as `life-expectancy-Africa.png`. Keep the function. Render.
+
+In the bash Terminal, run `ls *.png`. CP/CR.
+
+```{r}
+#| label: multiple-files-and-outputs-11
+#| echo: false
+learnr2::question(
+  "Replace the plot with code that saves each continent's plot to its own PNG file, 6 inches wide and 6 inches high, at the top level of your repo, named after the continent, such as life-expectancy-Africa.png. Keep the function. Render. In the bash Terminal, run ls *.png. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+life_exp_plot <- function(df) {
+  ggplot(df, aes(x = year, y = lifeExp, group = country)) +
+    geom_line()
+}
+
+by_continent <- by_continent |>
+  mutate(
+    plot = map(data, life_exp_plot),
+    path = str_glue("life-expectancy-{continent}.png")
+  )
+
+walk2(
+  by_continent$path,
+  by_continent$plot,
+  \(path, plot) ggsave(path, plot, width = 6, height = 6)
+)
+```
+
+```{.output}
+life-expectancy-Africa.png    life-expectancy-Europe.png
+life-expectancy-Americas.png  life-expectancy-Oceania.png
+life-expectancy-Asia.png
+```
+
+###
+
+We can take the same basic approach to create many plots.
+Click `life-expectancy-Oceania.png` in the Explorer to open it: its two lines, Australia and New Zealand, rise almost together, from about 69 years in 1952 to more than 80 in 2007.
+
+### Exercise 12
+
+Start a new chunk with a line plot of the median life expectancy of each continent in each year, with one line for each continent. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: multiple-files-and-outputs-12
+#| echo: false
+learnr2::question(
+  "Start a new chunk with a line plot of the median life expectancy of each continent in each year, with one line for each continent. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: multiple-files-and-outputs-12-answer
+#| echo: true
+#| fig-alt: "Line chart of lifeExp against year, from 1952 to 2007, with one line for each of Africa, Americas, Asia, Europe, and Oceania. Every line rises, but the Africa line, the lowest, flattens out after the late 1980s."
+gapminder |>
+  summarize(lifeExp = median(lifeExp), .by = c(continent, year)) |>
+  ggplot(aes(x = year, y = lifeExp, color = continent)) +
+  geom_line()
+```
+
+###
+
+Africa's median life expectancy rose from 38.8 years in 1952 to 51.6 in 1987, then barely moved: it was 51.2 in 2002 and 52.9 in 2007.
+Of Africa's 52 countries, 18 had a lower life expectancy in 2007 than in 1987.
+
+### Exercise 13
+
+Improve the plot. Add a point for each year, a title, axis labels, a legend titled "Continent", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: multiple-files-and-outputs-13
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a point for each year, a title, axis labels, a legend titled \"Continent\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: multiple-files-and-outputs-13-answer
+#| echo: true
+#| fig-alt: "Line chart, with a point for each year, of median life expectancy in years from 1952 to 2007 for Africa, the Americas, Asia, Europe, and Oceania. Africa's median stopped rising after 1987, while the other continents' kept climbing."
+gapminder |>
+  summarize(lifeExp = median(lifeExp), .by = c(continent, year)) |>
+  ggplot(aes(x = year, y = lifeExp, color = continent)) +
+  geom_line() +
+  geom_point() +
+  theme_minimal() +
+  labs(
+    title = "Median Life Expectancy by Continent, 1952-2007",
+    subtitle = "Africa's median stopped rising after 1987, while other continents' kept climbing",
+    x = "Year",
+    y = "Median life expectancy (years)",
+    color = "Continent",
+    caption = "Source: gapminder package, via R for Data Science, 1952-2007"
+  )
+```
+
+###
+
+If you know much about iteration in other languages, you might be surprised that we didn't discuss the `for` loop.
+That's because R's orientation towards data analysis changes how we iterate: in most cases you can rely on an existing idiom to do something to each column or each group.
+
+## Summary
+
+This tutorial covered [Chapter 26: Iteration](https://r4ds.hadley.nz/iteration.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how to do the same thing to many columns at once with **dplyr**, how to read many files into one data frame with **purrr**, and how to save many outputs, files and plots, in a few lines of code.
+
+For much more on functions that take other functions as inputs, read the [Functionals chapter](https://adv-r.hadley.nz/functionals.html) of *Advanced R* by Hadley Wickham. For every tool that **purrr** offers, see the [purrr website](https://purrr.tidyverse.org/).
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/iteration/blob/main/analysis.qmd
+```
+
+###
+
+Sometimes the structure of your data might be sufficiently wild that you can't even read all the files with a single command.
+`map()` will either successfully read all of the files in a directory or fail with an error, reading zero files.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/iteration/
+```
+
+###
+
+Luckily, purrr comes with a helper to tackle this problem: `possibly()`.
+`possibly()` is what's known as a function operator: it takes a function and returns a function with modified behavior.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "iteration")
+```
