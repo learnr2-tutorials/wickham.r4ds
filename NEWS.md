@@ -1,5 +1,9 @@
 # wickham.r4ds (development version)
 
+* Added the tutorial for Chapter 14, *Strings* (`strings`), which builds and
+  separates strings from the babynames data and follows the rise of boys'
+  names ending in n.
+
 * Added the tutorial for Chapter 13, *Numbers* (`numbers`).
 
 * Added the tutorial for Chapter 11, *Communication* (`communication`).

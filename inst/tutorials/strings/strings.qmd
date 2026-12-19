@@ -1,0 +1,1128 @@
+---
+title: "Strings"
+subtitle: "Building strings from data with stringr, separating them again with tidyr, the letters inside a string, and the rise of boys' names that end in n."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 14
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(babynames)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 14: Strings](https://r4ds.hadley.nz/strings.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[stringr](https://stringr.tidyverse.org/)** builds new strings from the values in a data frame, how **[tidyr](https://tidyr.tidyverse.org/)** separates a string into rows or columns, and how to work with the letters inside a string, including letters from languages other than English.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `strings`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Strings"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named strings. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Strings\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+So far, you've used a bunch of strings without learning much about the details.
+Now it's time to dive into them, learn what makes strings tick, and master some of the powerful string manipulation tools you have at your disposal.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)** and **[babynames](https://github.com/hadley/babynames)**, with `#| message: false` so the startup messages stay out of the rendered page. Install **babynames** if you do not have it. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse and babynames, with #| message: false so the startup messages stay out of the rendered page. Install babynames if you do not have it. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(babynames)
+```
+
+###
+
+In this chapter, we'll use functions from the stringr package, which is part of the core tidyverse.
+We'll also use the babynames data since it provides some fun strings to manipulate.
+
+## Combining and separating strings
+
+This topic finds the most popular baby name in the US for each sex in each year, builds new strings from those names, and then takes the strings apart again. It ends with a plot of how long each name stayed at number one.
+
+### Exercise 1
+
+Add a chunk that prints `babynames`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: combining-and-separating-strings-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that prints babynames. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: combining-and-separating-strings-1-answer
+#| echo: true
+babynames
+```
+
+###
+
+`babynames` has 1,924,665 rows, one for each name given to babies of one sex in one year, from 1880 to 2017. The `n` column counts those babies: 7,065 girls named Mary were born in 1880.
+
+### Exercise 2
+
+In the R Terminal, run `?babynames::babynames`. Copy and paste the Description section.
+
+```{r}
+#| label: combining-and-separating-strings-2
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?babynames::babynames. Copy and paste the Description section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Description:
+
+     Full baby name data provided by the SSA. This includes all names
+     with at least 5 uses.
+```
+
+###
+
+The SSA is the US Social Security Administration, which records the name of every baby who gets a Social Security number. A name given to fewer than 5 babies of one sex in a year is missing from that year's data, so the rarest names never appear at all.
+
+### Exercise 3
+
+Replace the code in that chunk so that it keeps only the most popular name for each sex in each year. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: combining-and-separating-strings-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it keeps only the most popular name for each sex in each year. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: combining-and-separating-strings-3-answer
+#| echo: true
+babynames |>
+  slice_max(n, by = c(year, sex))
+```
+
+###
+
+The 276 rows are 138 years times two sexes, so no year had a tie for first place. In 1880, Mary led the girls, with 7,065 babies, and John led the boys, with 9,655.
+
+### Exercise 4
+
+Count the number of years that each name was the most popular, for each sex, with the longest-serving names first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: combining-and-separating-strings-4
+#| echo: false
+learnr2::question(
+  "Count the number of years that each name was the most popular, for each sex, with the longest-serving names first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: combining-and-separating-strings-4-answer
+#| echo: true
+babynames |>
+  slice_max(n, by = c(year, sex)) |>
+  count(sex, name, sort = TRUE)
+```
+
+###
+
+Mary was the top girls' name for 76 of the 138 years, and John and Michael were the top boys' name for 44 years each. In all, only 18 names have ever been number one: 10 for girls and 8 for boys.
+
+### Exercise 5
+
+Add a column, `label`, that joins each name and its count of years into a single string, such as `Mary (76)`. Build it by joining the pieces one after another, not with a template. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: combining-and-separating-strings-5
+#| echo: false
+learnr2::question(
+  "Add a column, label, that joins each name and its count of years into a single string, such as Mary (76). Build it by joining the pieces one after another, not with a template. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: combining-and-separating-strings-5-answer
+#| echo: true
+babynames |>
+  slice_max(n, by = c(year, sex)) |>
+  count(sex, name, sort = TRUE) |>
+  mutate(label = str_c(name, " (", n, ")"))
+```
+
+###
+
+Firstly, you can create a string using either single quotes (`'`) or double quotes (`"`).
+`str_c()` joined four pieces in each row, the name, the fixed string `" ("`, the number of years, and `")"`, and turned the number into text along the way.
+
+### Exercise 6
+
+Build the same `label` column from a template instead, a single string in which the name and the count of years are filled in. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: combining-and-separating-strings-6
+#| echo: false
+learnr2::question(
+  "Build the same label column from a template instead, a single string in which the name and the count of years are filled in. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: combining-and-separating-strings-6-answer
+#| echo: true
+babynames |>
+  slice_max(n, by = c(year, sex)) |>
+  count(sex, name, sort = TRUE) |>
+  mutate(label = str_glue("{name} ({n})"))
+```
+
+###
+
+If you are mixing many fixed and variable strings with `str_c()`, you'll notice that you type a lot of `"`s, making it hard to see the overall goal of the code.
+In `str_glue("{name} ({n})")`, the template looks like the result, and anything inside the braces is evaluated as code.
+
+### Exercise 7
+
+Replace the `label` column with a summary that has one row for each sex, holding all of that sex's number-one names in a single string, separated by commas, from the most years to the fewest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: combining-and-separating-strings-7
+#| echo: false
+learnr2::question(
+  "Replace the label column with a summary that has one row for each sex, holding all of that sex's number-one names in a single string, separated by commas, from the most years to the fewest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: combining-and-separating-strings-7-answer
+#| echo: true
+babynames |>
+  slice_max(n, by = c(year, sex)) |>
+  count(sex, name, sort = TRUE) |>
+  summarize(names = str_flatten(name, ", "), .by = sex)
+```
+
+###
+
+`str_c()` and `str_glue()` work well with `mutate()` because their output is the same length as their inputs.
+`str_flatten()` works with `summarize()` instead, collapsing a whole column into one string, so the girls' 10 names became the single string `"Mary, Jennifer, Emily, Jessica, Lisa, Linda, Emma, Sophia, Ashley, Isabella"`, which the printed tibble cuts short.
+
+### Exercise 8
+
+The `names` column now crams many names into each string. Split it back up, so that there is one row for each name. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: combining-and-separating-strings-8
+#| echo: false
+learnr2::question(
+  "The names column now crams many names into each string. Split it back up, so that there is one row for each name. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: combining-and-separating-strings-8-answer
+#| echo: true
+babynames |>
+  slice_max(n, by = c(year, sex)) |>
+  count(sex, name, sort = TRUE) |>
+  summarize(names = str_flatten(name, ", "), .by = sex) |>
+  separate_longer_delim(names, delim = ", ")
+```
+
+###
+
+Separating a string into rows tends to be most useful when the number of components varies from row to row.
+Here the girls' string held 10 names and the boys' string 8, and splitting each one at every `", "` brought back all 18 names.
+
+### Exercise 9
+
+Instead of rows, split `names` into three columns, `first`, `second`, and `third`. The code fails, which stops the render. Add `#| error: true` to the chunk, so that the page renders and shows the error. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: combining-and-separating-strings-9
+#| echo: false
+learnr2::question(
+  "Instead of rows, split names into three columns, first, second, and third. The code fails, which stops the render. Add #| error: true to the chunk, so that the page renders and shows the error. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: combining-and-separating-strings-9-answer
+#| echo: true
+#| error: true
+babynames |>
+  slice_max(n, by = c(year, sex)) |>
+  count(sex, name, sort = TRUE) |>
+  summarize(names = str_flatten(name, ", "), .by = sex) |>
+  separate_wider_delim(
+    names,
+    delim = ", ",
+    names = c("first", "second", "third")
+  )
+```
+
+###
+
+You'll notice that we get an error, but the error gives us some suggestions on how you might proceed.
+There are two possible problems, too few or too many pieces, so `separate_wider_delim()` provides two arguments to help: `too_few` and `too_many`.
+
+### Exercise 10
+
+Follow the error's suggestion for diagnosing the problem: keep the three columns, and add the columns that show what went wrong. Remove `#| error: true` from the chunk. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: combining-and-separating-strings-10
+#| echo: false
+learnr2::question(
+  "Follow the error's suggestion for diagnosing the problem: keep the three columns, and add the columns that show what went wrong. Remove #| error: true from the chunk. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: combining-and-separating-strings-10-answer
+#| echo: true
+babynames |>
+  slice_max(n, by = c(year, sex)) |>
+  count(sex, name, sort = TRUE) |>
+  summarize(names = str_flatten(name, ", "), .by = sex) |>
+  separate_wider_delim(
+    names,
+    delim = ", ",
+    names = c("first", "second", "third"),
+    too_many = "debug"
+  )
+```
+
+###
+
+When you use the debug mode, you get three extra columns added to the output: `a_ok`, `a_pieces`, and `a_remainder` (if you separate a variable with a different name, you'll get a different prefix).
+Here `names_pieces` shows 10 and 8 pieces where we asked for 3, and `names_remainder` holds the names that did not fit.
+
+### Exercise 11
+
+Replace the code in that chunk with a plot of the most popular names. Put the year on the x-axis and the name on the y-axis, with a point for each year at that year's most popular name, and one panel for each sex. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: combining-and-separating-strings-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a plot of the most popular names. Put the year on the x-axis and the name on the y-axis, with a point for each year at that year's most popular name, and one panel for each sex. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: combining-and-separating-strings-11-answer
+#| echo: true
+#| fig-alt: "Dot plot with year on the x-axis and name on the y-axis, with one panel for F and one for M, and a point for each year at that year's most popular name. In the F panel, Mary's points form a long line from 1880 to the early 1960s, and in the M panel, John's run from 1880 to the 1920s and Michael's from the 1950s to the late 1990s."
+babynames |>
+  slice_max(n, by = c(year, sex)) |>
+  ggplot(aes(x = year, y = name)) +
+  geom_point() +
+  facet_wrap(~sex, scales = "free_y")
+```
+
+###
+
+The points for each year run together into lines, so Mary's reign from 1880 to 1961 shows as one long bar, broken only by Linda from 1947 to 1952.
+The names sit in alphabetical order, from the bottom up, which hides the order in which they reigned.
+
+### Exercise 12
+
+Label each name on the y-axis with its number of years at number one, as in `Mary (76)`, and order the names by the year each first reached number one, with the earliest at the top. Title the panels "Girls" and "Boys". Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: combining-and-separating-strings-12
+#| echo: false
+learnr2::question(
+  "Label each name on the y-axis with its number of years at number one, as in Mary (76), and order the names by the year each first reached number one, with the earliest at the top. Title the panels \"Girls\" and \"Boys\". Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: combining-and-separating-strings-12-answer
+#| echo: true
+#| fig-alt: "Dot plot with year on the x-axis and names labeled with their years at number one on the y-axis, ordered from earliest at the top, with one panel for Boys and one for Girls. In the Girls panel, Mary (76) leads from 1880 to 1961, followed by shorter runs for Linda, Lisa, Jennifer, Jessica, Ashley, Emily, Emma, Isabella, and Sophia. In the Boys panel, John (44), Robert, James, Michael (44), David, Jacob, Noah, and Liam follow one another."
+babynames |>
+  slice_max(n, by = c(year, sex)) |>
+  mutate(
+    years = n(),
+    label = str_glue("{name} ({years})"),
+    .by = c(sex, name)
+  ) |>
+  mutate(sex = if_else(sex == "F", "Girls", "Boys")) |>
+  ggplot(aes(x = year, y = fct_reorder(label, year, .fun = min, .desc = TRUE))) +
+  geom_point() +
+  facet_wrap(~sex, scales = "free_y")
+```
+
+###
+
+The labels come from `str_glue()`, as in your table, and the new order reads like a timeline.
+After Mary's 76 years, no girls' name has led for more than 15, Jennifer's run from 1970 to 1984.
+
+### Exercise 13
+
+Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: combining-and-separating-strings-13
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: combining-and-separating-strings-13-answer
+#| echo: true
+#| fig-alt: "Dot plot of the most popular US baby name in each year from 1880 to 2017, with one panel for boys and one for girls, and each name labeled with its years at number one. Mary led the girls' names for 76 years, and John and Michael led the boys' names for 44 years each."
+babynames |>
+  slice_max(n, by = c(year, sex)) |>
+  mutate(
+    years = n(),
+    label = str_glue("{name} ({years})"),
+    .by = c(sex, name)
+  ) |>
+  mutate(sex = if_else(sex == "F", "Girls", "Boys")) |>
+  ggplot(aes(x = year, y = fct_reorder(label, year, .fun = min, .desc = TRUE))) +
+  geom_point() +
+  facet_wrap(~sex, scales = "free_y") +
+  theme_minimal() +
+  labs(
+    title = "Most Popular US Baby Name in Each Year, 1880-2017",
+    subtitle = "Mary led the girls' names for 76 years,\nand John and Michael led the boys' names for 44 years each",
+    x = "Year",
+    y = "Name (years at number one)",
+    caption = "Source: babynames package, US Social Security Administration, 1880-2017"
+  )
+```
+
+###
+
+Michael's 44 years were interrupted only once, by David in 1960, and Robert's 17 include a lone return to the top in 1953.
+Among boys, Jacob had the longest recent run, 14 straight years from 1999 to 2012.
+
+### Exercise 14
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Plot the most popular baby names
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: combining-and-separating-strings-14
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Plot the most popular baby names In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+5c1e7a9 (HEAD -> main, origin/main) Plot the most popular baby names
+2f8d3b0 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+Separating a string into columns tends to be most useful when there are a fixed number of components in each string, and you want to spread them into columns.
+Our strings held 10 and 8 names, not a fixed 3, which is why the split into three columns failed until we asked to debug it.
+
+## Letters
+
+This topic works with the letters inside each name: how many there are, which come first and last, and which ones the data can hold at all. It ends with a plot of how often names end in the letter n.
+
+### Exercise 1
+
+Start a new chunk that counts the rows of `babynames` for each length of name, in letters. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: letters-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that counts the rows of babynames for each length of name, in letters. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-1-answer
+#| echo: true
+babynames |>
+  count(length = str_length(name))
+```
+
+###
+
+Names run from 2 to 15 letters, and 6 letters is the most common length, with 546,519 rows.
+Each row is one name for one sex in one year, so this counts rows, not babies: a 6-letter name given to 5 babies and a 6-letter name given to 90,000 count the same.
+
+### Exercise 2
+
+Change the count so that it counts babies, not rows. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: letters-2
+#| echo: false
+learnr2::question(
+  "Change the count so that it counts babies, not rows. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-2-answer
+#| echo: true
+babynames |>
+  count(length = str_length(name), wt = n)
+```
+
+###
+
+Weighting each row by `n` counts babies: 90,749,404 babies have 6-letter names, still the most common length.
+After that peak the counts fall, except at 11 letters, where 2,135,827 babies outnumber the 1,306,159 with 10-letter names.
+
+### Exercise 3
+
+Find out why 11 letters is more common than 10. Replace the code with a count of the babies given each 11-letter name, most common first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: letters-3
+#| echo: false
+learnr2::question(
+  "Find out why 11 letters is more common than 10. Replace the code with a count of the babies given each 11-letter name, most common first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-3-answer
+#| echo: true
+babynames |>
+  filter(str_length(name) == 11) |>
+  count(name, wt = n, sort = TRUE)
+```
+
+###
+
+Christopher alone accounts for 2,031,626 of the 2,135,827 babies with 11-letter names, about 95%.
+One very popular name is enough to put a bump in a distribution of nearly 350 million babies.
+
+### Exercise 4
+
+Do the same for the longest names, those with 15 letters. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: letters-4
+#| echo: false
+learnr2::question(
+  "Do the same for the longest names, those with 15 letters. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-4-answer
+#| echo: true
+babynames |>
+  filter(str_length(name) == 15) |>
+  count(name, wt = n, sort = TRUE)
+```
+
+###
+
+Looking at these entries, we'd guess that the babynames data drops spaces or hyphens and truncates after 15 letters.
+Christopherjame, given to 108 babies, is almost surely Christopher James, cut off after 15 letters.
+
+### Exercise 5
+
+Replace the code with `babynames` plus two new columns: the first letter of each name, and the last letter. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: letters-5
+#| echo: false
+learnr2::question(
+  "Replace the code with babynames plus two new columns: the first letter of each name, and the last letter. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-5-answer
+#| echo: true
+babynames |>
+  mutate(
+    first = str_sub(name, 1, 1),
+    last = str_sub(name, -1, -1)
+  )
+```
+
+###
+
+You can use negative values to count back from the end of the string: -1 is the last character, -2 is the second to last character, etc.
+So `str_sub(name, -1, -1)` finds the last letter of a name of any length: y for Mary, h for Elizabeth.
+
+### Exercise 6
+
+Replace the code so that it takes each distinct name, splits it into its letters, one letter per row, and counts how often each letter appears, ignoring the difference between capital and lowercase letters. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: letters-6
+#| echo: false
+learnr2::question(
+  "Replace the code so that it takes each distinct name, splits it into its letters, one letter per row, and counts how often each letter appears, ignoring the difference between capital and lowercase letters. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-6-answer
+#| echo: true
+babynames |>
+  distinct(name) |>
+  separate_longer_position(name, width = 1) |>
+  count(letter = str_to_lower(name), sort = TRUE)
+```
+
+###
+
+Firstly, the English alphabet is relatively simple: there are just 26 letters.
+The 26 rows show that `babynames` uses those letters and nothing else, with no accents, spaces, or hyphens, so the Spanish name José can appear only as Jose, a name given to 564,845 babies.
+
+### Exercise 7
+
+Replace the code with the bytes that R uses to store the string `"José"`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: letters-7
+#| echo: false
+learnr2::question(
+  "Replace the code with the bytes that R uses to store the string \"José\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-7-answer
+#| echo: true
+charToRaw("José")
+```
+
+###
+
+Fortunately, today there is one standard that is supported almost everywhere: UTF-8.
+In UTF-8, J, o, and s take one byte each, `4a`, `6f`, and `73`, but é takes two, `c3 a9`.
+
+### Exercise 8
+
+Replace the code with two strings that both display as José. In the first, é is a single character. In the second, it is a plain e followed by a combining accent mark. Show the length of each string. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: letters-8
+#| echo: false
+learnr2::question(
+  "Replace the code with two strings that both display as José. In the first, é is a single character. In the second, it is a plain e followed by a combining accent mark. Show the length of each string. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-8-answer
+#| echo: true
+c("José", "José") |>
+  str_length()
+```
+
+###
+
+Working in languages with accents poses a significant challenge when determining the position of letters (e.g., with `str_length()` and `str_sub()`) as accented letters might be encoded as a single individual character (e.g., ü) or as two characters by combining an unaccented letter (e.g., u) with a diacritic mark (e.g., ¨).
+`==` calls these two strings different, while stringr's `str_equal()` calls them equal, because they look the same.
+
+### Exercise 9
+
+Replace the code with the 10 most popular girls' names of 2017, sorted alphabetically. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: letters-9
+#| echo: false
+learnr2::question(
+  "Replace the code with the 10 most popular girls' names of 2017, sorted alphabetically. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-9-answer
+#| echo: true
+babynames |>
+  filter(year == 2017, sex == "F") |>
+  slice_max(n, n = 10) |>
+  arrange(name)
+```
+
+###
+
+Fortunately, there are only two sets of functions where the locale really matters: changing case and sorting.
+A locale is a language, with an optional region, such as `"en"` for English, and alphabetical order here is English order, with Charlotte fourth, between Ava and Emma.
+
+### Exercise 10
+
+Sort the same names the way a Czech speaker would, using the Czech locale, `"cs"`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: letters-10
+#| echo: false
+learnr2::question(
+  "Sort the same names the way a Czech speaker would, using the Czech locale, \"cs\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-10-answer
+#| echo: true
+babynames |>
+  filter(year == 2017, sex == "F") |>
+  slice_max(n, n = 10) |>
+  arrange(name, .locale = "cs")
+```
+
+###
+
+Here's an example: in Czech, "ch" is a compound letter that appears after `h` in the alphabet.
+So Charlotte moves from fourth place to sixth, after Evelyn and before Isabella.
+
+### Exercise 11
+
+Replace the code with a count of the boys born with names ending in each letter, from the most common last letter to the least. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: letters-11
+#| echo: false
+learnr2::question(
+  "Replace the code with a count of the boys born with names ending in each letter, from the most common last letter to the least. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-11-answer
+#| echo: true
+babynames |>
+  filter(sex == "M") |>
+  count(last = str_sub(name, -1, -1), wt = n, sort = TRUE)
+```
+
+###
+
+The letter n ends the names of 38,688,095 boys, more than twice as many as y, the next most common last letter, with 18,662,207.
+For girls, the same count puts a first, e second, and n fourth.
+
+### Exercise 12
+
+Replace the code with the share of babies whose names end in n, for each sex in each year. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: letters-12
+#| echo: false
+learnr2::question(
+  "Replace the code with the share of babies whose names end in n, for each sex in each year. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-12-answer
+#| echo: true
+babynames |>
+  mutate(last = str_sub(name, -1, -1)) |>
+  summarize(share = sum(n[last == "n"]) / sum(n), .by = c(year, sex))
+```
+
+###
+
+In 1880, 15.3% of boys and 3.3% of girls had names ending in n.
+The 276 rows hold one share for each sex in each year, too many to read as a table.
+
+### Exercise 13
+
+Plot the share against the year, with one line for each sex. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: letters-13
+#| echo: false
+learnr2::question(
+  "Plot the share against the year, with one line for each sex. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-13-answer
+#| echo: true
+#| fig-alt: "Line chart of share against year, from 1880 to 2017, with one line for F and one for M. The M line stays near 0.14 until about 1960, then climbs to about 0.36 around 2010. The F line rises from about 0.03 to about 0.15 in the 1940s, then stays between about 0.09 and 0.15."
+babynames |>
+  mutate(last = str_sub(name, -1, -1)) |>
+  summarize(share = sum(n[last == "n"]) / sum(n), .by = c(year, sex)) |>
+  ggplot(aes(x = year, y = share, color = sex)) +
+  geom_line()
+```
+
+###
+
+The boys' line stays between 13% and 15% from 1880 until about 1960, then climbs to a peak of 36% in 2011.
+The girls' line rises until the 1940s but never passes 15%.
+
+### Exercise 14
+
+Improve the plot. Add a title, axis labels, a legend titled "Sex" that reads "Girls" and "Boys", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the shares as percentages, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: letters-14
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels, a legend titled \"Sex\" that reads \"Girls\" and \"Boys\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the shares as percentages, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-14-answer
+#| echo: true
+#| fig-alt: "Line chart of the percentage of US babies whose names end in n, from 1880 to 2017, with one line for boys and one for girls. Boys' names ending in n rose from about 14% of babies before 1960 to 36% in 2011, while girls' names stayed below 15%."
+babynames |>
+  mutate(last = str_sub(name, -1, -1)) |>
+  summarize(share = sum(n[last == "n"]) / sum(n), .by = c(year, sex)) |>
+  mutate(sex = if_else(sex == "F", "Girls", "Boys")) |>
+  ggplot(aes(x = year, y = share, color = sex)) +
+  geom_line() +
+  scale_y_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "US Babies Whose Names End in N, 1880-2017",
+    subtitle = "Boys' names ending in n rose from about 14% of babies before 1960\nto 36% in 2011",
+    x = "Year",
+    y = "Babies with names ending in n",
+    color = "Sex",
+    caption = "Source: babynames package, US Social Security Administration, 1880-2017"
+  )
+```
+
+###
+
+In 2011, four of the ten most popular boys' names ended in n: Mason, Jayden, Ethan, and Aiden.
+Even so, the most popular boys' name that year, Jacob, ended in b.
+
+## Summary
+
+This tutorial covered [Chapter 14: Strings](https://r4ds.hadley.nz/strings.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how **stringr** builds new strings from the values in a data frame, how **tidyr** separates a string into rows or columns, and how to work with the letters inside a string, including letters from languages other than English.
+
+For every stringr function, with examples, see the [stringr website](https://stringr.tidyverse.org/). For the patterns that the next chapter teaches, read [Chapter 15: Regular expressions](https://r4ds.hadley.nz/regexps.html) of the book.
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/strings/blob/main/analysis.qmd
+```
+
+###
+
+Regular expressions are a very concise but very expressive language for describing patterns within strings and are the topic of the next chapter.
+With one, you could ask which names end in "n" or "on" or "den" without pulling out the last letter first.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/strings/
+```
+
+###
+
+For example, Turkish has two i's: with and without a dot.
+So `str_to_upper("i", locale = "tr")` returns İ, with its dot, while stringr's default English locale returns I.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "strings")
+```
