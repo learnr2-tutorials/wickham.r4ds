@@ -53,6 +53,14 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   categorical and numerical variables, overplotting and 2d bins,
   removing a relationship with a model
 
+- **Communication** (communication): Chapter 11 — labels, annotations,
+  ggrepel, scales and guides, log and viridis scales, themes, patchwork
+  layouts
+
+- **Numbers** (numbers): Chapter 13 — counts and weighted counts,
+  recycling, modular arithmetic, ranks, center, quantiles, spread,
+  distributions, and positions
+
 ## Running Tutorials
 
 To run a tutorial, use:
