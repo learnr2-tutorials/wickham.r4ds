@@ -1,0 +1,1019 @@
+---
+title: "Workflow: Scripts and Projects"
+subtitle: "Your QMD as the script that records your work, the R Terminal as a separate R session, the repo as the home of every file, relative paths, and the blizzard that cancelled flights instead of delaying them."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 6
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(nycflights13)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 6: Workflow: scripts and projects](https://r4ds.hadley.nz/workflow-scripts.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn to treat `analysis.qmd` as your script, the lasting record of your work, to keep an analysis's data, code, and figures together in one project directory, and to point to files with relative paths.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `workflow-scripts-projects`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Workflow: Scripts and Projects"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named workflow-scripts-projects. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Workflow: Scripts and Projects\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+One day, you will be working on multiple analyses simultaneously and you want to keep them separate.
+A repo for each analysis, like the one you just made for this tutorial, keeps them apart.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)** and **[nycflights13](https://github.com/hadley/nycflights13)**, with `#| message: false` so the startup messages stay out of the rendered page. Install either of them that you do not have. Also install **[hexbin](https://cran.r-project.org/package=hexbin)**, which **[ggplot2](https://ggplot2.tidyverse.org/)** uses to draw hexagons, if you do not have it. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse and nycflights13, with #| message: false so the startup messages stay out of the rendered page. Install either of them that you do not have. Also install hexbin, which ggplot2 uses to draw hexagons, if you do not have it. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(nycflights13)
+```
+
+###
+
+Note, however, that you should never include `install.packages()` in a script you share.
+It's inconsiderate to hand off a script that will change something on their computer if they're not being careful!
+
+## Scripts
+
+Your `analysis.qmd` is a script: a file that records the code behind your results, so that you can run all of it again. This topic runs it in two ways, all at once with a render and one chunk at a time in the R Terminal, and then asks which days of 2013 were hardest on travelers leaving New York City.
+
+### Exercise 1
+
+Add a chunk that prints `flights`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scripts-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that prints flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scripts-1-answer
+#| echo: true
+flights
+```
+
+###
+
+`flights` has one row for each of the 336,776 flights that left New York City's three airports, JFK, LaGuardia, and Newark, in 2013. Its help page says that `dep_delay` and `arr_delay` are "Departure and arrival delays, in minutes. Negative times represent early departures/arrivals."
+
+### Exercise 2
+
+Replace the code in that chunk so that it keeps only the flights that have both a departure delay and an arrival delay, stores them in an object named `not_cancelled`, and then prints `not_cancelled`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scripts-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it keeps only the flights that have both a departure delay and an arrival delay, stores them in an object named not_cancelled, and then prints not_cancelled. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scripts-2-answer
+#| echo: true
+not_cancelled <- flights |>
+  filter(!is.na(dep_delay), !is.na(arr_delay))
+
+not_cancelled
+```
+
+###
+
+`not_cancelled` has 327,346 flights, 9,430 fewer than `flights`.
+The 8,255 flights with no departure delay never left, and the other 1,175 left but have no arrival delay.
+
+### Exercise 3
+
+In the R Terminal, type `not_cancelled`. CP/CR.
+
+```{r}
+#| label: scripts-3
+#| echo: false
+learnr2::question(
+  "In the R Terminal, type not_cancelled. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+> not_cancelled
+Error: object 'not_cancelled' not found
+```
+
+###
+
+Your render ran the code in `analysis.qmd` in an R session of its own, which ended when the render did.
+The R Terminal is a separate R session, and it has never run the code that makes `not_cancelled`.
+
+### Exercise 4
+
+Put your cursor anywhere in the chunk that loads your libraries and press `Cmd/Ctrl + Shift + Enter`, which runs the whole chunk in the R Terminal. Do the same in the chunk that makes `not_cancelled`. Then, in the R Terminal, type `not_cancelled`. CP/CR.
+
+```{r}
+#| label: scripts-4
+#| echo: false
+learnr2::question(
+  "Put your cursor anywhere in the chunk that loads your libraries and press Cmd/Ctrl + Shift + Enter, which runs the whole chunk in the R Terminal. Do the same in the chunk that makes not_cancelled. Then, in the R Terminal, type not_cancelled. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scripts-4-answer
+#| echo: true
+not_cancelled
+```
+
+###
+
+We recommend you always start your script with the packages you need.
+The chunk that makes `not_cancelled` works in the R Terminal only after the chunk that loads the **tidyverse** and **nycflights13** has run there.
+
+### Exercise 5
+
+Replace the line that prints `not_cancelled` with code that computes, from `not_cancelled`, the average departure delay on each day of 2013, in a column named `mean`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scripts-5
+#| echo: false
+learnr2::question(
+  "Replace the line that prints not_cancelled with code that computes, from not_cancelled, the average departure delay on each day of 2013, in a column named mean. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scripts-5-answer
+#| echo: true
+not_cancelled <- flights |>
+  filter(!is.na(dep_delay), !is.na(arr_delay))
+
+not_cancelled |>
+  summarize(mean = mean(dep_delay), .by = c(year, month, day))
+```
+
+###
+
+When you want to change something, you don't have to re-type the whole thing, you can just edit the script and re-run it.
+The table has one row for each of the 365 days, and on January 1 the flights that left were 11.4 minutes late on average.
+
+### Exercise 6
+
+Sort the days so that the one with the longest average delay comes first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scripts-6
+#| echo: false
+learnr2::question(
+  "Sort the days so that the one with the longest average delay comes first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scripts-6-answer
+#| echo: true
+not_cancelled <- flights |>
+  filter(!is.na(dep_delay), !is.na(arr_delay))
+
+not_cancelled |>
+  summarize(mean = mean(dep_delay), .by = c(year, month, day)) |>
+  arrange(desc(mean))
+```
+
+###
+
+March 8 was the worst day of 2013, when the flights that left were 83.6 minutes late on average.
+July 1 came next, at 56.2 minutes, and five of the top ten days fall in June or July.
+
+### Exercise 7
+
+Replace the sorted table with a line plot of the average departure delay on each day, with the date on the x-axis. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scripts-7
+#| echo: false
+learnr2::question(
+  "Replace the sorted table with a line plot of the average departure delay on each day, with the date on the x-axis. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scripts-7-answer
+#| echo: true
+#| fig-alt: "Line plot of the average departure delay on each day of 2013, labeled mean, against the date. The line jumps up and down from day to day, with many tall spikes from June to August, long stretches near zero from September to November, and one spike in early March above 80 minutes, far higher than any other."
+not_cancelled <- flights |>
+  filter(!is.na(dep_delay), !is.na(arr_delay))
+
+not_cancelled |>
+  summarize(mean = mean(dep_delay), .by = c(year, month, day)) |>
+  mutate(date = make_date(year, month, day)) |>
+  ggplot(aes(x = date, y = mean)) +
+  geom_line()
+```
+
+###
+
+The line runs near zero for much of September through November, and many of its tallest spikes crowd into the summer.
+The single highest spike, March 8, stands far above the rest of the year.
+
+### Exercise 8
+
+The worst days for a traveler might be the days when flights did not leave at all. Replace all the code in that chunk with code that counts, from `flights`, the cancelled flights on each day, those with no departure time. Put the day with the most cancellations first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scripts-8
+#| echo: false
+learnr2::question(
+  "The worst days for a traveler might be the days when flights did not leave at all. Replace all the code in that chunk with code that counts, from flights, the cancelled flights on each day, those with no departure time. Put the day with the most cancellations first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scripts-8-answer
+#| echo: true
+flights |>
+  summarize(cancelled = sum(is.na(dep_time)), .by = c(year, month, day)) |>
+  arrange(desc(cancelled))
+```
+
+###
+
+February 8 and 9 lost 472 and 393 flights, about half of each day's schedule, when a blizzard hit the Northeast.
+Neither day comes near the top of the delay table, because `not_cancelled` leaves out exactly the flights that never left.
+
+### Exercise 9
+
+Replace the code in that chunk so that it makes one row for each day, from `flights`, with two columns: `cancelled`, the share of that day's flights that were cancelled, and `delay`, the average departure delay of the flights that left. Put the day with the highest share cancelled first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scripts-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it makes one row for each day, from flights, with two columns: cancelled, the share of that day's flights that were cancelled, and delay, the average departure delay of the flights that left. Put the day with the highest share cancelled first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scripts-9-answer
+#| echo: true
+flights |>
+  summarize(
+    cancelled = mean(is.na(dep_time)),
+    delay = mean(dep_delay, na.rm = TRUE),
+    .by = c(year, month, day)
+  ) |>
+  arrange(desc(cancelled))
+```
+
+###
+
+The share runs as high as 0.575, on February 9, but on the median day it was 0.007, fewer than 1 flight in 100.
+Only 17 of the 365 days lost more than a tenth of their flights.
+
+### Exercise 10
+
+Replace the table with a scatterplot that has one point for each day, with the share of flights cancelled on the x-axis and the average departure delay on the y-axis. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scripts-10
+#| echo: false
+learnr2::question(
+  "Replace the table with a scatterplot that has one point for each day, with the share of flights cancelled on the x-axis and the average departure delay on the y-axis. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scripts-10-answer
+#| echo: true
+#| fig-alt: "Scatterplot with one point for each day of 2013, the share of flights cancelled on the x-axis and the average departure delay on the y-axis. Most points crowd near zero cancellations and short delays, delays grow as cancellations grow, and two points far to the right, above 0.5, have delays under 20 minutes."
+flights |>
+  summarize(
+    cancelled = mean(is.na(dep_time)),
+    delay = mean(dep_delay, na.rm = TRUE),
+    .by = c(year, month, day)
+  ) |>
+  ggplot(aes(x = cancelled, y = delay)) +
+  geom_point()
+```
+
+###
+
+Days with more cancellations tend to have longer delays among the flights that did leave.
+The two points at the far right, February 8 and 9, break that pattern: the blizzard grounded flights rather than delaying them.
+
+### Exercise 11
+
+Improve the plot. Show the share cancelled as a percentage. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scripts-11
+#| echo: false
+learnr2::question(
+  "Improve the plot. Show the share cancelled as a percentage. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scripts-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of the average departure delay, in minutes, against the percentage of flights cancelled, with one point for each day of 2013. Days with more cancellations had longer delays, but the two days of the February blizzard, with more than 50% of flights cancelled, had delays under 20 minutes."
+flights |>
+  summarize(
+    cancelled = mean(is.na(dep_time)),
+    delay = mean(dep_delay, na.rm = TRUE),
+    .by = c(year, month, day)
+  ) |>
+  ggplot(aes(x = cancelled, y = delay)) +
+  geom_point() +
+  scale_x_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Daily Cancellations and Departure Delays, New York City, 2013",
+    subtitle = "Days with more cancellations had longer delays,\nbut the February blizzard cancelled half the flights instead",
+    x = "Flights cancelled",
+    y = "Average departure delay (minutes)",
+    caption = "Source: nycflights13 package, Bureau of Transportation Statistics, 2013"
+  )
+```
+
+###
+
+Each render made this plot from `flights` again, running every chunk from the top in a fresh R session.
+Doing this regularly is a great way to ensure that you've captured all the important parts of your code in the script.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Plot cancellations and delays by day
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: scripts-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Plot cancellations and delays by day In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+4f1c9a2 (HEAD -> main, origin/main) Plot cancellations and delays by day
+3b7a9f0 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+GitHub now holds the code that makes your plot, so anyone who clones your repo can make the plot again with one render.
+
+## Projects
+
+A project is a directory that holds everything an analysis needs: its data, its code, and the figures and files it makes. This topic quits R to see what survives, finds the directory R works in, and then keeps the data and a plot of 53,940 diamonds together in your repo, written there by code.
+
+### Exercise 1
+
+In the R Terminal, run `q()` to quit R. If R asks whether to save the workspace image, answer `n`. Open a new R Terminal and type `not_cancelled`. CP/CR.
+
+```{r}
+#| label: projects-1
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run q() to quit R. If R asks whether to save the workspace image, answer n. Open a new R Terminal and type not_cancelled. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+> not_cancelled
+Error: object 'not_cancelled' not found
+```
+
+###
+
+Saving the workspace image would have written every object to a file named `.RData`, which R loads back in when it starts, so always answer no.
+With your R scripts (and your data files), you can recreate the environment.
+
+### Exercise 2
+
+In the R Terminal, run `getwd()`. CP/CR.
+
+```{r}
+#| label: projects-2
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run getwd(). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+> getwd()
+[1] "/Users/your-name/projects/workflow-scripts-projects"
+```
+
+###
+
+R has a powerful notion of the **working directory**.
+This is where R looks for files that you ask it to load, and where it will put any files that you ask it to save.
+
+### Exercise 3
+
+In the R Terminal, run these two lines:
+
+```r
+library(tidyverse)
+n_diamonds <- nrow(diamonds)
+```
+
+Then add a new chunk to `analysis.qmd` whose only line is `n_diamonds`. In the bash Terminal, run `quarto render analysis.qmd`. The render stops with an error.
+
+CP/CR.
+
+```{r}
+#| label: projects-3
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run these two lines: library(tidyverse) n_diamonds <- nrow(diamonds) Then add a new chunk to analysis.qmd whose only line is n_diamonds. In the bash Terminal, run quarto render analysis.qmd. The render stops with an error. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+processing file: analysis.qmd
+1/7
+2/7 [unnamed-chunk-1]
+3/7
+4/7 [unnamed-chunk-2]
+5/7
+6/7 [unnamed-chunk-3]
+Error:
+! object 'n_diamonds' not found
+
+Quitting from analysis.qmd:36-38 [unnamed-chunk-3]
+Execution halted
+WARN: Error encountered when rendering files
+```
+
+###
+
+The render started an R session of its own, and that session has never seen the `n_diamonds` in your R Terminal.
+There's nothing worse than discovering three months after the fact that you've only stored the results of an important calculation in your environment, not the calculation itself in your code.
+
+### Exercise 4
+
+Replace the code in that chunk so that it makes `n_diamonds` itself, from `diamonds`, and prints it. Render. You quit R in Exercise 1, so load `library(learnr2)` in the R Terminal again.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: projects-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it makes n_diamonds itself, from diamonds, and prints it. Render. You quit R in Exercise 1, so load library(learnr2) in the R Terminal again. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: projects-4-answer
+#| echo: true
+n_diamonds <- nrow(diamonds)
+n_diamonds
+```
+
+###
+
+With only your environment, it's much harder to recreate your R scripts: you'll either have to retype a lot of code from memory (inevitably making mistakes along the way) or you'll have to carefully mine your R history.
+Now the chunk makes `n_diamonds`, 53,940, every time you render.
+
+### Exercise 5
+
+Replace the code in that chunk so that it prints `diamonds`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: projects-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it prints diamonds. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: projects-5-answer
+#| echo: true
+diamonds
+```
+
+###
+
+`diamonds`, from **ggplot2**, has one row for each of 53,940 diamonds, with its weight in carats and its price in US dollars.
+`cut`, `color`, and `clarity` are ordered factors, `<ord>`, whose levels run in order of quality, such as Fair, Good, Very Good, Premium, and Ideal for `cut`.
+
+### Exercise 6
+
+Create a `data` directory at the top level of the `workflow-scripts-projects` repo.
+
+In the bash Terminal, run `ls`. CP/CR.
+
+```{r}
+#| label: projects-6
+#| echo: false
+learnr2::question(
+  "Create a data directory at the top level of the workflow-scripts-projects repo. In the bash Terminal, run ls. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+workflow-scripts-projects $ ls
+analysis.html  analysis.qmd  analysis_files  data
+```
+
+###
+
+Your repo is your project's directory, and `data` gives the data files a place of their own beside `analysis.qmd`.
+If you have a lot of files in a directory, taking organization one step further and placing different types of files (scripts, figures, etc.) in different directories is recommended.
+
+### Exercise 7
+
+Replace the code in that chunk with code that writes `diamonds` to a CSV file, `data/diamonds.csv`. Render.
+
+In the bash Terminal, run `ls data`. CP/CR.
+
+```{r}
+#| label: projects-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with code that writes diamonds to a CSV file, data/diamonds.csv. Render. In the bash Terminal, run ls data. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+workflow-scripts-projects $ ls data
+diamonds.csv
+```
+
+###
+
+A relative path is relative to the working directory, i.e. the project's home.
+So the path `data/diamonds.csv` points into whatever copy of the repo the code runs in, on your computer or on anyone else's.
+
+### Exercise 8
+
+In the R Terminal, run `normalizePath("data/diamonds.csv")`. CP/CR.
+
+```{r}
+#| label: projects-8
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run normalizePath(\"data/diamonds.csv\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+> normalizePath("data/diamonds.csv")
+[1] "/Users/your-name/projects/workflow-scripts-projects/data/diamonds.csv"
+```
+
+###
+
+Absolute paths point to the same place regardless of your working directory.
+You should **never** use absolute paths in your scripts, because they hinder sharing: no one else will have exactly the same directory configuration as you.
+
+### Exercise 9
+
+Start a new chunk that reads `data/diamonds.csv` and prints it, without the message about column types. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: projects-9
+#| echo: false
+learnr2::question(
+  "Start a new chunk that reads data/diamonds.csv and prints it, without the message about column types. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: write-diamonds-csv
+#| include: false
+dir.create("data", showWarnings = FALSE)
+write_csv(diamonds, "data/diamonds.csv")
+```
+
+```{r}
+#| label: projects-9-answer
+#| echo: true
+read_csv("data/diamonds.csv", show_col_types = FALSE)
+```
+
+###
+
+The file kept every value but not every type: `cut`, `color`, and `clarity` came back as characters, `<chr>`, not ordered factors, and `price` as a double, `<dbl>`, not an integer.
+A CSV file stores only text, so **[readr](https://readr.tidyverse.org/)** has to guess each column's type when it reads the file back.
+
+### Exercise 10
+
+Replace the code in that chunk with a scatterplot of price against carat, made from `data/diamonds.csv`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: projects-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a scatterplot of price against carat, made from data/diamonds.csv. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: projects-10-answer
+#| echo: true
+#| fig-alt: "Scatterplot of price against carat for 53,940 diamonds. The points overlap into a solid black mass that rises steeply from the lower left, with a few scattered points beyond 3 carats."
+read_csv("data/diamonds.csv", show_col_types = FALSE) |>
+  ggplot(aes(x = carat, y = price)) +
+  geom_point()
+```
+
+###
+
+With 53,940 diamonds, the points pile on top of one another, so a solid black region cannot show whether it holds ten diamonds or ten thousand.
+Price climbs steeply with carat, but the plot hides where most of the diamonds are.
+
+### Exercise 11
+
+Replace the points with hexagons, each colored by the number of diamonds inside it. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: projects-11
+#| echo: false
+learnr2::question(
+  "Replace the points with hexagons, each colored by the number of diamonds inside it. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: projects-11-answer
+#| echo: true
+#| fig-alt: "Hexagon plot of price against carat, with each hexagon colored by the number of diamonds in it, from dark blue for few to light blue for more than 5,000. The lightest hexagons sit at the lower left, below 0.5 carat and 2,000 dollars, while dark hexagons spread up to 5 carats and above 15,000 dollars."
+read_csv("data/diamonds.csv", show_col_types = FALSE) |>
+  ggplot(aes(x = carat, y = price)) +
+  geom_hex()
+```
+
+###
+
+The two lightest hexagons, with more than 5,000 diamonds each, sit near 0.3 carat and between \$500 and \$1,000.
+This is the plot the chapter's own script, `diamonds.R`, draws from `diamonds`.
+
+### Exercise 12
+
+Improve the plot. Show the prices in dollars. Add a title, axis labels with units, a legend titled "Diamonds", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: projects-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Show the prices in dollars. Add a title, axis labels with units, a legend titled \"Diamonds\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: projects-12-answer
+#| echo: true
+#| fig-alt: "Hexagon plot of price, in dollars, against weight, in carats, with each hexagon colored by the number of diamonds in it. Heavier diamonds cost more, and the hexagons holding the most diamonds sit below 1 carat."
+read_csv("data/diamonds.csv", show_col_types = FALSE) |>
+  ggplot(aes(x = carat, y = price)) +
+  geom_hex() +
+  scale_y_continuous(labels = scales::label_dollar()) +
+  theme_minimal() +
+  labs(
+    title = "Price and Weight of Diamonds",
+    subtitle = "Heavier diamonds cost more, and most weigh less than 1 carat",
+    x = "Weight (carats)",
+    y = "Price",
+    fill = "Diamonds",
+    caption = "Source: ggplot2 package"
+  )
+```
+
+```{r}
+#| label: remove-diamonds-csv
+#| include: false
+unlink("data/diamonds.csv")
+if (length(list.files("data")) == 0) unlink("data", recursive = TRUE)
+```
+
+###
+
+Of the 53,940 diamonds, 34,880 weigh less than 1 carat, and their median price is \$1,188.
+The median price of the 19,060 diamonds of 1 carat or more is \$6,844.
+
+### Exercise 13
+
+Add a line to the chunk that saves the plot as `diamonds.png` at the top level of the repo. Render.
+
+In the bash Terminal, run `ls`. CP/CR.
+
+```{r}
+#| label: projects-13
+#| echo: false
+learnr2::question(
+  "Add a line to the chunk that saves the plot as diamonds.png at the top level of the repo. Render. In the bash Terminal, run ls. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+workflow-scripts-projects $ ls
+analysis.html  analysis.qmd  analysis_files  data  diamonds.png
+```
+
+###
+
+File names should be **machine** readable: avoid spaces, symbols, and special characters.
+File names should be **human** readable: use file names to describe what's in the file.
+
+## Summary
+
+This tutorial covered [Chapter 6: Workflow: scripts and projects](https://r4ds.hadley.nz/workflow-scripts.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned to treat `analysis.qmd` as your script, the lasting record of your work, to keep an analysis's data, code, and figures together in one project directory, and to point to files with relative paths.
+
+For more on keeping each analysis in its own project and starting R with a clean slate, read Jenny Bryan's [Project-oriented workflow](https://www.tidyverse.org/blog/2017/12/workflow-vs-script/). To read data files of your own, read [Chapter 7: Data import](https://r4ds.hadley.nz/data-import.html) of the book.
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/workflow-scripts-projects/blob/main/analysis.qmd
+```
+
+###
+
+One day, you will want to remake a figure or just understand where it came from.
+If you rigorously save figures to files **with R code** and never with the mouse or the clipboard, you will be able to reproduce old work with ease!
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/workflow-scripts-projects/
+```
+
+###
+
+Mac and Linux uses slashes (e.g., `data/diamonds.csv`) and Windows uses backslashes (e.g., `data\diamonds.csv`).
+R can work with either type (no matter what platform you're currently using), but unfortunately, backslashes mean something special to R, and to get a single backslash in the path, you need to type two backslashes!
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "workflow-scripts-projects")
+```

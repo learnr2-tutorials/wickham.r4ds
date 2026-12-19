@@ -23,6 +23,7 @@ AI, and submit evidence of each step.
 \item \strong{Data Transformation} (data-transformation): Chapter 3 --- filter, arrange, count, mutate, select, the pipe, group_by and summarize, .by, slice_max, aggregates and sample size
 \item \strong{Workflow: Code Style} (workflow-code-style): Chapter 4 --- names, spaces, pipes, the styler package, ggplot2 code style, long pipes, sectioning comments
 \item \strong{Data Tidying} (data-tidying): Chapter 5 --- tidy data, pivoting longer, many variables in column names, pivoting wider
+\item \strong{Workflow: Scripts and Projects} (workflow-scripts-projects): Chapter 6 --- scripts, render vs. the R Terminal, source of truth, working directory, relative and absolute paths, saving files with code
 \item \strong{Data Import} (data-import): Chapter 7 --- reading CSV files, missing values, non-syntactic names, column types and problems(), reading multiple files, writing CSV and RDS files, data entry
 \item \strong{Workflow: Getting Help} (workflow-getting-help): Chapter 8 --- Google and Stack Overflow, help pages, reprexes with the reprex package, dput()
 \item \strong{Layers} (layers): Chapter 9 --- aesthetic mappings, geoms, facets, stats, position adjustments, coordinate systems
