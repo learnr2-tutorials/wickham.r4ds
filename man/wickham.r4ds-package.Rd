@@ -18,6 +18,7 @@ AI, and submit evidence of each step.
 \section{Tutorials}{
 
 \itemize{
+\item \strong{Data Visualization} (data-visualization): Chapter 1 --- the penguins data, aesthetic mappings and geoms, global and local mappings, bar charts, histograms, density plots, box plots, stacked bars, and facets
 }
 }
 

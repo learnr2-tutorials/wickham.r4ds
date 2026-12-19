@@ -27,8 +27,12 @@ URL: https://learnr2-tutorials.github.io/wickham.r4ds/, https://github.com/learn
 Imports:
     learnr2
 Suggests:
+    ggthemes,
     knitr,
+    palmerpenguins,
     quarto,
-    testthat
+    scales,
+    testthat,
+    tidyverse
 SystemRequirements: Quarto command line tool
     (https://github.com/quarto-dev/quarto-cli).
