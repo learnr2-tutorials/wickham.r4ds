@@ -27,6 +27,7 @@ URL: https://learnr2-tutorials.github.io/wickham.r4ds/, https://github.com/learn
 Imports:
     learnr2
 Suggests:
+    ggrepel,
     ggthemes (>= 8.0.0),
     hexbin,
     janitor,
@@ -35,6 +36,7 @@ Suggests:
     mgcv,
     nycflights13,
     palmerpenguins,
+    patchwork,
     quarto,
     reprex,
     scales,

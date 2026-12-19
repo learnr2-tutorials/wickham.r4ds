@@ -1,0 +1,1243 @@
+---
+title: "Communication"
+subtitle: "Labels, annotations, scales, themes, and layouts that turn exploratory plots into graphics for others, and why the best-cut diamonds cost the least."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 11
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(scales)
+library(ggrepel)
+library(patchwork)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 11: Communication](https://r4ds.hadley.nz/communication.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to turn an exploratory plot into one that explains itself to others, with **[ggplot2](https://ggplot2.tidyverse.org/)**'s labels, annotations, scales, and themes, with **[ggrepel](https://ggrepel.slowkow.com/)** for labels that do not overlap, and with **[patchwork](https://patchwork.data-imaginist.com/)** for combining plots.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `communication`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Communication"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named communication. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Communication\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Now that you understand your data, you need to *communicate* your understanding to others.
+Your audience will likely not share your background knowledge and will not be deeply invested in the data.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)**, **[scales](https://scales.r-lib.org/)**, **ggrepel**, and **patchwork**, with `#| message: false` so the startup messages stay out of the rendered page. Install any of the four that you do not have. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse, scales, ggrepel, and patchwork, with #| message: false so the startup messages stay out of the rendered page. Install any of the four that you do not have. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(scales)
+library(ggrepel)
+library(patchwork)
+```
+
+###
+
+We'll also use a little dplyr for data manipulation, **scales** to override the default breaks, labels, transformations and palettes, and a few ggplot2 extension packages, including **ggrepel** ([https://ggrepel.slowkow.com](https://ggrepel.slowkow.com/)) by Kamil Slowikowski and **patchwork** ([https://patchwork.data-imaginist.com](https://patchwork.data-imaginist.com/)) by Thomas Lin Pedersen.
+
+## Labels and annotations
+
+The easiest place to start when turning an exploratory graphic into an expository graphic is with good labels.
+This topic labels and annotates plots of fuel economy against engine size, and finds the cars that break the pattern.
+
+### Exercise 1
+
+Add a chunk that prints `mpg`, a dataset from **ggplot2**. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: labels-and-annotations-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that prints mpg, a dataset from ggplot2. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: labels-and-annotations-1-answer
+#| echo: true
+mpg
+```
+
+###
+
+`mpg` has 234 rows, one for each version of a car model, such as the 1999 Audi A4 with a manual transmission, and 11 columns.
+`displ` is the engine's size, its displacement in liters, and `hwy` is its fuel economy on the highway, in miles per gallon.
+
+### Exercise 2
+
+In the R Terminal, run `?ggplot2::mpg`. Copy and paste the Description section.
+
+```{r}
+#| label: labels-and-annotations-2
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?ggplot2::mpg. Copy and paste the Description section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Description:
+
+     This dataset contains a subset of the fuel economy data that the
+     EPA makes available on <https://fueleconomy.gov/>. It contains
+     only models which had a new release every year between 1999 and
+     2008 - this was used as a proxy for the popularity of the car.
+```
+
+###
+
+The EPA, the US Environmental Protection Agency, rates the fuel economy of new cars sold in the United States.
+`mpg` has 38 popular models, each in both its 1999 and its 2008 versions.
+
+### Exercise 3
+
+Replace the code in that chunk with a scatterplot of highway mileage against engine size, with each point colored by the car's class. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: labels-and-annotations-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a scatterplot of highway mileage against engine size, with each point colored by the car's class. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: labels-and-annotations-3-answer
+#| echo: true
+#| fig-alt: "Scatterplot of hwy against displ, with points colored by class: 2seater, compact, midsize, minivan, pickup, subcompact, and suv. Highway mileage falls as engine size grows, and the compact and subcompact cars sit at the upper left."
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point(aes(color = class))
+```
+
+###
+
+When you make exploratory plots, you know---even before looking---which variables the plot will display.
+Highway mileage runs from 12 to 44 mpg, and the cars with the best mileage, mostly compact and subcompact, have the smallest engines.
+
+### Exercise 4
+
+Add a smooth curve for all the cars, without the gray band around it. Add `#| message: false` to the chunk, so that the message about the method no longer appears. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: labels-and-annotations-4
+#| echo: false
+learnr2::question(
+  "Add a smooth curve for all the cars, without the gray band around it. Add #| message: false to the chunk, so that the message about the method no longer appears. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: labels-and-annotations-4-answer
+#| echo: true
+#| fig-alt: "Scatterplot of hwy against displ, with points colored by class and one smooth curve for all the cars. The curve falls until displ is about 5 and then turns up toward the 2seater points at the right."
+#| message: false
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point(aes(color = class)) +
+  geom_smooth(se = FALSE)
+```
+
+###
+
+The curve falls until about 5 L and then turns up, pulled by the five 2seater points at the right, which get 23 to 26 mpg.
+The message you hid named the method, `loess`, a local regression that ggplot2 fits when a plot has fewer than 1,000 points.
+
+### Exercise 5
+
+Replace the axis titles and the legend title with readable labels. Include the units in the axis titles. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: labels-and-annotations-5
+#| echo: false
+learnr2::question(
+  "Replace the axis titles and the legend title with readable labels. Include the units in the axis titles. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: labels-and-annotations-5-answer
+#| echo: true
+#| fig-alt: "Scatterplot of highway fuel economy, in miles per gallon, against engine displacement, in liters, with points colored by car type and one smooth curve that falls and then turns up at the largest engines."
+#| message: false
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point(aes(color = class)) +
+  geom_smooth(se = FALSE) +
+  labs(
+    x = "Engine displacement (L)",
+    y = "Highway fuel economy (mpg)",
+    color = "Car type"
+  )
+```
+
+###
+
+You can also use `labs()` to replace the axis and legend titles.
+It's usually a good idea to replace short variable names with more detailed descriptions, and to include the units.
+
+### Exercise 6
+
+Add a title naming the variables, a subtitle stating the main thing you learn from the plot, and a caption naming the source of the data. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: labels-and-annotations-6
+#| echo: false
+learnr2::question(
+  "Add a title naming the variables, a subtitle stating the main thing you learn from the plot, and a caption naming the source of the data. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: labels-and-annotations-6-answer
+#| echo: true
+#| fig-alt: "Scatterplot of highway fuel economy, in miles per gallon, against engine displacement, in liters, with points colored by car type and one smooth curve. Fuel economy falls as engines grow, except for the two-seater sports cars at the right."
+#| message: false
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point(aes(color = class)) +
+  geom_smooth(se = FALSE) +
+  labs(
+    title = "Highway Fuel Economy and Engine Size, by Car Type",
+    subtitle = "Fuel economy falls as engines grow, except for two-seater sports cars",
+    x = "Engine displacement (L)",
+    y = "Highway fuel economy (mpg)",
+    color = "Car type",
+    caption = "Source: ggplot2 package, fueleconomy.gov, 1999 and 2008"
+  )
+```
+
+###
+
+If you need to add more text, there are two other useful labels: `subtitle` adds additional detail in a smaller font beneath the title and `caption` adds text at the bottom right of the plot, often used to describe the source of the data.
+Our plots keep the title for what the plot shows and put its main finding in the subtitle.
+
+### Exercise 7
+
+Replace the code in that chunk with a table that has one row for each drive type, holding the car with the largest engine of that type. Keep its engine size, highway mileage, and drive type, and add a column that spells out the drive type, such as "front-wheel drive". Save the table as `label_info`, and print it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: labels-and-annotations-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a table that has one row for each drive type, holding the car with the largest engine of that type. Keep its engine size, highway mileage, and drive type, and add a column that spells out the drive type, such as \"front-wheel drive\". Save the table as label_info, and print it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: labels-and-annotations-7-answer
+#| echo: true
+#| message: false
+label_info <- mpg |>
+  slice_max(displ, n = 1, by = drv) |>
+  mutate(
+    drive_type = case_when(
+      drv == "f" ~ "front-wheel drive",
+      drv == "r" ~ "rear-wheel drive",
+      drv == "4" ~ "4-wheel drive"
+    )
+  ) |>
+  select(displ, hwy, drv, drive_type)
+
+label_info
+```
+
+###
+
+The largest engines are 5.3 L for front-wheel drive, 6.5 L for 4-wheel drive, and 7 L for rear-wheel drive.
+`geom_text()` is similar to `geom_point()`, but it has an additional aesthetic: `label`.
+
+### Exercise 8
+
+Below the table's code, replace the printing of `label_info` with a scatterplot of highway mileage against engine size. Color the points by drive type and make them mostly transparent, and add a smooth curve, without its gray band, for each drive type. Use `label_info` to write each drive type's name in large, bold text at the end of its curve, and remove the legend, since the labels replace it. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: labels-and-annotations-8
+#| echo: false
+learnr2::question(
+  "Below the table's code, replace the printing of label_info with a scatterplot of highway mileage against engine size. Color the points by drive type and make them mostly transparent, and add a smooth curve, without its gray band, for each drive type. Use label_info to write each drive type's name in large, bold text at the end of its curve, and remove the legend, since the labels replace it. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: labels-and-annotations-8-answer
+#| echo: true
+#| fig-alt: "Scatterplot of hwy against displ with faint points colored by drive type and one smooth curve per drive type. Bold labels reading front-wheel drive, rear-wheel drive, and 4-wheel drive sit at the right end of each curve, where they run into the curves and the points."
+#| message: false
+label_info <- mpg |>
+  slice_max(displ, n = 1, by = drv) |>
+  mutate(
+    drive_type = case_when(
+      drv == "f" ~ "front-wheel drive",
+      drv == "r" ~ "rear-wheel drive",
+      drv == "4" ~ "4-wheel drive"
+    )
+  ) |>
+  select(displ, hwy, drv, drive_type)
+
+ggplot(mpg, aes(x = displ, y = hwy, color = drv)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(se = FALSE) +
+  geom_text(
+    data = label_info,
+    aes(label = drive_type),
+    fontface = "bold", size = 5, hjust = "right", vjust = "bottom"
+  ) +
+  theme(legend.position = "none")
+```
+
+###
+
+Note the use of `hjust` (horizontal justification) and `vjust` (vertical justification) to control the alignment of the label.
+However, the annotated plot we made above is hard to read because the labels overlap with each other, and with the points.
+
+### Exercise 9
+
+Put each label in a box, and let the boxes move so that they do not overlap each other or the end of their curve. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: labels-and-annotations-9
+#| echo: false
+learnr2::question(
+  "Put each label in a box, and let the boxes move so that they do not overlap each other or the end of their curve. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: labels-and-annotations-9-answer
+#| echo: true
+#| fig-alt: "Scatterplot of hwy against displ with faint points colored by drive type and one smooth curve per drive type. Each curve is labeled front-wheel drive, rear-wheel drive, or 4-wheel drive in a white box placed just above its end, and the boxes do not overlap."
+#| message: false
+label_info <- mpg |>
+  slice_max(displ, n = 1, by = drv) |>
+  mutate(
+    drive_type = case_when(
+      drv == "f" ~ "front-wheel drive",
+      drv == "r" ~ "rear-wheel drive",
+      drv == "4" ~ "4-wheel drive"
+    )
+  ) |>
+  select(displ, hwy, drv, drive_type)
+
+ggplot(mpg, aes(x = displ, y = hwy, color = drv)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(se = FALSE) +
+  geom_label_repel(
+    data = label_info,
+    aes(label = drive_type),
+    fontface = "bold", size = 5, nudge_y = 2
+  ) +
+  theme(legend.position = "none")
+```
+
+###
+
+**ggrepel** moves each label away from the other labels and from the point it names, and draws a line back to that point when it moves far.
+The front-wheel-drive curve stays above the 4-wheel-drive curve at every engine size, while the rear-wheel-drive curve turns up at the largest engines, as the curve for all the cars did.
+
+### Exercise 10
+
+Replace the code in that chunk with a table of the cars that get more than 40 mpg on the highway, or more than 20 mpg with an engine larger than 5 L. Show their manufacturer, model, engine size, highway mileage, fuel type, and class. Save the table as `potential_outliers`, and print it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: labels-and-annotations-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a table of the cars that get more than 40 mpg on the highway, or more than 20 mpg with an engine larger than 5 L. Show their manufacturer, model, engine size, highway mileage, fuel type, and class. Save the table as potential_outliers, and print it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: labels-and-annotations-10-answer
+#| echo: true
+#| message: false
+potential_outliers <- mpg |>
+  filter(hwy > 40 | (hwy > 20 & displ > 5)) |>
+  select(manufacturer, model, displ, hwy, fl, class)
+
+potential_outliers
+```
+
+###
+
+Five of the nine cars are Chevrolet Corvettes, the 2seater class, and three are Volkswagens whose fuel type, `fl`, is `d`, for diesel.
+The ninth is a Pontiac Grand Prix, a midsize car with a 5.3 L engine that gets 25 mpg.
+
+### Exercise 11
+
+Below the table's code, replace the printing of `potential_outliers` with a scatterplot of highway mileage against engine size for all the cars. Make the cars in `potential_outliers` red, circle each with a larger, hollow red circle, and label each with its model name, placed so that the labels do not overlap. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: labels-and-annotations-11
+#| echo: false
+learnr2::question(
+  "Below the table's code, replace the printing of potential_outliers with a scatterplot of highway mileage against engine size for all the cars. Make the cars in potential_outliers red, circle each with a larger, hollow red circle, and label each with its model name, placed so that the labels do not overlap. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: labels-and-annotations-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of hwy against displ in black, with nine cars in red, circled, and labeled by model. The jetta and two new beetle points sit at the top left, and five corvette points and a grand prix point sit at the right, above the other large engines."
+#| message: false
+potential_outliers <- mpg |>
+  filter(hwy > 40 | (hwy > 20 & displ > 5)) |>
+  select(manufacturer, model, displ, hwy, fl, class)
+
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point() +
+  geom_text_repel(data = potential_outliers, aes(label = model)) +
+  geom_point(data = potential_outliers, color = "red") +
+  geom_point(
+    data = potential_outliers,
+    color = "red", size = 3, shape = "circle open"
+  )
+```
+
+###
+
+Note another handy technique used here: we added a second layer of large, hollow points to further highlight the labelled points.
+Each red layer gets its data from `potential_outliers`, while the black points still come from all 234 cars in `mpg`.
+
+### Exercise 12
+
+Add the text "Larger engine sizes tend to have lower fuel economy." in red, wrapped onto lines of about 30 characters, in the open space above the trend. Add a red arrow that points down along the trend, from about 3 L to about 5 L. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: labels-and-annotations-12
+#| echo: false
+learnr2::question(
+  "Add the text \"Larger engine sizes tend to have lower fuel economy.\" in red, wrapped onto lines of about 30 characters, in the open space above the trend. Add a red arrow that points down along the trend, from about 3 L to about 5 L. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: labels-and-annotations-12-answer
+#| echo: true
+#| fig-alt: "Scatterplot of hwy against displ with nine cars in red, circled, and labeled by model. A red box of text reading Larger engine sizes tend to have lower fuel economy sits in the open space above the trend, and a red arrow below it points down and to the right along the trend."
+#| message: false
+potential_outliers <- mpg |>
+  filter(hwy > 40 | (hwy > 20 & displ > 5)) |>
+  select(manufacturer, model, displ, hwy, fl, class)
+
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point() +
+  geom_text_repel(data = potential_outliers, aes(label = model)) +
+  geom_point(data = potential_outliers, color = "red") +
+  geom_point(
+    data = potential_outliers,
+    color = "red", size = 3, shape = "circle open"
+  ) +
+  annotate(
+    geom = "label", x = 3.5, y = 38,
+    label = str_wrap("Larger engine sizes tend to have lower fuel economy.", width = 30),
+    hjust = "left", color = "red"
+  ) +
+  annotate(
+    geom = "segment",
+    x = 3, y = 35, xend = 5, yend = 25, color = "red",
+    arrow = arrow(type = "closed")
+  )
+```
+
+###
+
+As a rule of thumb, geoms are generally useful for highlighting a subset of the data while `annotate()` is useful for adding one or few annotation elements to a plot.
+The red points come from the nine rows of `potential_outliers`, but the text and the arrow come from positions typed into the code, such as the label's 3.5 L and 38 mpg.
+
+### Exercise 13
+
+Improve the plot. Capitalize the model names. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: labels-and-annotations-13
+#| echo: false
+learnr2::question(
+  "Improve the plot. Capitalize the model names. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: labels-and-annotations-13-answer
+#| echo: true
+#| fig-alt: "Scatterplot of highway fuel economy, in miles per gallon, against engine displacement, in liters, with a red arrow and note saying that larger engine sizes tend to have lower fuel economy. Mileage falls as engines grow, but the circled and labeled Corvettes and diesel Volkswagens, the Jetta and New Beetle, beat the trend."
+#| message: false
+potential_outliers <- mpg |>
+  filter(hwy > 40 | (hwy > 20 & displ > 5)) |>
+  select(manufacturer, model, displ, hwy, fl, class) |>
+  mutate(model = str_to_title(model))
+
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point() +
+  geom_text_repel(data = potential_outliers, aes(label = model)) +
+  geom_point(data = potential_outliers, color = "red") +
+  geom_point(
+    data = potential_outliers,
+    color = "red", size = 3, shape = "circle open"
+  ) +
+  annotate(
+    geom = "label", x = 3.5, y = 38,
+    label = str_wrap("Larger engine sizes tend to have lower fuel economy.", width = 30),
+    hjust = "left", color = "red"
+  ) +
+  annotate(
+    geom = "segment",
+    x = 3, y = 35, xend = 5, yend = 25, color = "red",
+    arrow = arrow(type = "closed")
+  ) +
+  theme_minimal() +
+  labs(
+    title = "Highway Fuel Economy and Engine Size",
+    subtitle = "Mileage falls as engines grow, but Corvettes and diesel Volkswagens beat the trend",
+    x = "Engine displacement (L)",
+    y = "Highway fuel economy (mpg)",
+    caption = "Source: ggplot2 package, fueleconomy.gov, 1999 and 2008"
+  )
+```
+
+###
+
+Annotation is a powerful tool for communicating main takeaways and interesting features of your visualizations.
+The Corvettes are two-seater sports cars with large engines but little weight, and the Volkswagens' small diesel engines get 41 to 44 mpg.
+
+### Exercise 14
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Label and annotate fuel economy plots
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: labels-and-annotations-14
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Label and annotate fuel economy plots In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+4f2a9c1 (HEAD -> main, origin/main) Label and annotate fuel economy plots
+3b7a9f0 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+Use `geom_rect()` to draw a rectangle around points of interest.
+Alternatively, look into the [ggforce package](https://ggforce.data-imaginist.com/index.html), specifically [`geom_mark_hull()`](https://ggforce.data-imaginist.com/reference/geom_mark_hull.html), which allows you to annotate subsets of points with hulls.
+
+## Scales, themes, and layout
+
+Scales control how the aesthetic mappings manifest visually.
+This topic adjusts the scales of plots of 53,940 diamonds, then sets two plots side by side, to find out why the diamonds with the best cut cost the least.
+
+### Exercise 1
+
+Start a new chunk that prints `diamonds`, another dataset from **ggplot2**. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scales-themes-and-layout-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that prints diamonds, another dataset from ggplot2. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scales-themes-and-layout-1-answer
+#| echo: true
+diamonds
+```
+
+###
+
+`diamonds` has 53,940 rows, one for each diamond, with its `price` in US dollars, its weight in carats, and the quality of its `cut`.
+`cut` is an ordered factor, so R knows that its five levels run from worst to best: Fair, Good, Very Good, Premium, and Ideal.
+
+### Exercise 2
+
+Replace the code in that chunk with box plots of price for each cut, with price on the x-axis, cut on the y-axis, and the outlier points mostly transparent. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scales-themes-and-layout-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with box plots of price for each cut, with price on the x-axis, cut on the y-axis, and the outlier points mostly transparent. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scales-themes-and-layout-2-answer
+#| echo: true
+#| fig-alt: "Horizontal box plots of price for each cut: Fair, Good, Very Good, Premium, and Ideal. The Ideal box has the lowest median, and every cut has a long tail of faint outliers above 10000."
+ggplot(diamonds, aes(x = price, y = cut)) +
+  geom_boxplot(alpha = 0.05)
+```
+
+###
+
+Ideal diamonds, the best cut, have the lowest median price of all, \$1,810, against \$3,282 for Fair diamonds, the worst.
+The x-axis labels, from 0 to 15000, do not say that these numbers are dollars.
+
+### Exercise 3
+
+Show the prices on the x-axis as dollars. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scales-themes-and-layout-3
+#| echo: false
+learnr2::question(
+  "Show the prices on the x-axis as dollars. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scales-themes-and-layout-3-answer
+#| echo: true
+#| fig-alt: "Horizontal box plots of price for each cut, with the x-axis labeled $0, $5,000, $10,000, and $15,000. The Ideal box has the lowest median price."
+ggplot(diamonds, aes(x = price, y = cut)) +
+  geom_boxplot(alpha = 0.05) +
+  scale_x_continuous(labels = label_dollar())
+```
+
+###
+
+Note the naming scheme for scales: `scale_` followed by the name of the aesthetic, then `_`, then the name of the scale.
+The `labels` argument coupled with labelling functions from the scales package is also useful for formatting numbers as currency, percent, etc.
+
+### Exercise 4
+
+Replace the plot with a table that shows, for each cut, the number of diamonds, their median price, and their median weight in carats. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: scales-themes-and-layout-4
+#| echo: false
+learnr2::question(
+  "Replace the plot with a table that shows, for each cut, the number of diamonds, their median price, and their median weight in carats. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scales-themes-and-layout-4-answer
+#| echo: true
+diamonds |>
+  summarize(
+    n = n(),
+    median_price = median(price),
+    median_carat = median(carat),
+    .by = cut
+  )
+```
+
+###
+
+Ideal diamonds have the smallest median weight, 0.54 carats, and Fair diamonds the largest, 1 carat.
+If heavier diamonds cost more, weight could explain why the best cut has the lowest median price.
+
+### Exercise 5
+
+Replace the table with a scatterplot of price against weight in carats, with each point colored by cut and so transparent that it takes 20 overlapping points to look solid. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scales-themes-and-layout-5
+#| echo: false
+learnr2::question(
+  "Replace the table with a scatterplot of price against weight in carats, with each point colored by cut and so transparent that it takes 20 overlapping points to look solid. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scales-themes-and-layout-5-answer
+#| echo: true
+#| fig-alt: "Scatterplot of price against carat, with faint points colored by cut. Price climbs steeply with weight, and most points lie below 2 carats. The colored points in the legend are as faint as those in the plot."
+ggplot(diamonds, aes(x = carat, y = price)) +
+  geom_point(aes(color = cut), alpha = 1/20)
+```
+
+###
+
+Price climbs steeply with weight: 95% of the 1,889 diamonds over 2 carats cost more than \$10,000.
+The points in the legend are as faint as those in the plot, so the colors of the cuts are hard to read.
+
+### Exercise 6
+
+Move the legend below the plot. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scales-themes-and-layout-6
+#| echo: false
+learnr2::question(
+  "Move the legend below the plot. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scales-themes-and-layout-6-answer
+#| echo: true
+#| fig-alt: "Scatterplot of price against carat with faint points colored by cut, and the legend for cut in one row below the plot. The colored points in the legend are still faint."
+ggplot(diamonds, aes(x = carat, y = price)) +
+  geom_point(aes(color = cut), alpha = 1/20) +
+  theme(legend.position = "bottom")
+```
+
+###
+
+To control the overall position of the legend, you need to use a `theme()` setting.
+If your plot is short and wide, place the legend at the top or bottom, and if it's tall and narrow, place the legend at the left or right.
+
+### Exercise 7
+
+Make the points in the legend fully opaque and larger, without changing the points in the plot. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scales-themes-and-layout-7
+#| echo: false
+learnr2::question(
+  "Make the points in the legend fully opaque and larger, without changing the points in the plot. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scales-themes-and-layout-7-answer
+#| echo: true
+#| fig-alt: "Scatterplot of price against carat with faint points colored by cut, and a legend below the plot whose points are large and solid, from dark purple for Fair to yellow for Ideal. Yellow points crowd the lower left, where the diamonds are small and cheap."
+ggplot(diamonds, aes(x = carat, y = price)) +
+  geom_point(aes(color = cut), alpha = 1/20) +
+  theme(legend.position = "bottom") +
+  guides(color = guide_legend(override.aes = list(alpha = 1, size = 4)))
+```
+
+###
+
+Note that the name of the argument in `guides()` matches the name of the aesthetic, just like in `labs()`.
+The legend now shows the colors running from dark purple for Fair to yellow for Ideal, and yellow crowds the lower left, where the diamonds are small and cheap.
+
+### Exercise 8
+
+Replace the scatterplot with a heat map that divides the plot into rectangles and colors each one by the number of diamonds in it. Add `#| message: false` to the chunk, so that the message about bins no longer appears. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scales-themes-and-layout-8
+#| echo: false
+learnr2::question(
+  "Replace the scatterplot with a heat map that divides the plot into rectangles and colors each one by the number of diamonds in it. Add #| message: false to the chunk, so that the message about bins no longer appears. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scales-themes-and-layout-8-answer
+#| echo: true
+#| fig-alt: "Heat map of price against carat in rectangles shaded by count, from dark blue for few diamonds to light blue for many. A few light rectangles sit at the lower left, below 1 carat and 5000, and nearly every other rectangle is dark."
+#| message: false
+ggplot(diamonds, aes(x = carat, y = price)) +
+  geom_bin_2d()
+```
+
+###
+
+The lightest rectangle, at the lower left, holds 6,711 small, cheap diamonds, so nearly every other rectangle is dark.
+A heat map counts overlapping points instead of drawing each one, which suits 53,940 diamonds better than a scatterplot does.
+
+### Exercise 9
+
+Change the plot so that it shows the base-10 logarithm of weight on the x-axis and the base-10 logarithm of price on the y-axis. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scales-themes-and-layout-9
+#| echo: false
+learnr2::question(
+  "Change the plot so that it shows the base-10 logarithm of weight on the x-axis and the base-10 logarithm of price on the y-axis. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scales-themes-and-layout-9-answer
+#| echo: true
+#| fig-alt: "Heat map of log10(price) against log10(carat), in rectangles shaded by count. The diamonds form a straight band that rises from the lower left to the upper right."
+#| message: false
+ggplot(diamonds, aes(x = log10(carat), y = log10(price))) +
+  geom_bin_2d()
+```
+
+###
+
+The diamonds now form a straight band, from the lower left to the upper right, with bright rectangles spread along it.
+However, the disadvantage of this transformation is that the axes are now labelled with the transformed values, making it hard to interpret the plot.
+
+### Exercise 10
+
+Make the same plot, but transform the axes instead of the variables, so that the axis labels show carats and prices rather than their logarithms. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scales-themes-and-layout-10
+#| echo: false
+learnr2::question(
+  "Make the same plot, but transform the axes instead of the variables, so that the axis labels show carats and prices rather than their logarithms. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scales-themes-and-layout-10-answer
+#| echo: true
+#| fig-alt: "Heat map of price against carat on log scales, with the x-axis labeled 0.3, 1.0, and 3.0 and the y-axis labeled 300, 1000, 3000, and 10000. The diamonds form a straight band that rises from the lower left to the upper right."
+#| message: false
+ggplot(diamonds, aes(x = carat, y = price)) +
+  geom_bin_2d() +
+  scale_x_log10() +
+  scale_y_log10()
+```
+
+###
+
+Instead of doing the transformation in the aesthetic mapping, we can instead do it with the scale.
+Along this straight band, a diamond twice as heavy as another costs about three times as much.
+
+### Exercise 11
+
+Color the rectangles with the viridis palette. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scales-themes-and-layout-11
+#| echo: false
+learnr2::question(
+  "Color the rectangles with the viridis palette. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scales-themes-and-layout-11-answer
+#| echo: true
+#| fig-alt: "Heat map of price against carat on log scales, with rectangles colored from dark purple for few diamonds to yellow for many. The band rises from the lower left to the upper right, with bright spots near 0.3 carats and near 1 carat."
+#| message: false
+ggplot(diamonds, aes(x = carat, y = price)) +
+  geom_bin_2d() +
+  scale_x_log10() +
+  scale_y_log10() +
+  scale_fill_viridis_c()
+```
+
+###
+
+The viridis palette runs from dark purple to yellow, the same palette that ggplot2 used for the ordered `cut` in the scatterplot.
+The designers, Nathaniel Smith and Stéfan van der Walt, carefully tailored continuous color schemes that are perceptible to people with various forms of color blindness as well as perceptually uniform in both color and black and white.
+
+### Exercise 12
+
+Replace the heat map with two plots side by side. On the left, put the box plots of price for each cut, with the prices shown as dollars. On the right, put box plots of weight in carats for each cut, with weight on the x-axis and the outlier points mostly transparent. Save each plot as an object before combining them. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scales-themes-and-layout-12
+#| echo: false
+learnr2::question(
+  "Replace the heat map with two plots side by side. On the left, put the box plots of price for each cut, with the prices shown as dollars. On the right, put box plots of weight in carats for each cut, with weight on the x-axis and the outlier points mostly transparent. Save each plot as an object before combining them. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scales-themes-and-layout-12-answer
+#| echo: true
+#| fig-alt: "Two plots side by side. On the left, horizontal box plots of price for each cut, in dollars, where Ideal has the lowest median. On the right, horizontal box plots of carat for each cut, where Ideal also has the lowest median and Fair the highest."
+#| message: false
+price_plot <- ggplot(diamonds, aes(x = price, y = cut)) +
+  geom_boxplot(alpha = 0.05) +
+  scale_x_continuous(labels = label_dollar())
+
+carat_plot <- ggplot(diamonds, aes(x = carat, y = cut)) +
+  geom_boxplot(alpha = 0.05)
+
+price_plot + carat_plot
+```
+
+###
+
+It's important to note that in the above code chunk we did not use a new function from the patchwork package.
+Instead, the package added a new functionality to the `+` operator.
+
+### Exercise 13
+
+Improve the combined plot. Give it one title, one subtitle which states the main thing you learn, and one caption naming the source. Give each plot readable axis labels, and give both plots a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: scales-themes-and-layout-13
+#| echo: false
+learnr2::question(
+  "Improve the combined plot. Give it one title, one subtitle which states the main thing you learn, and one caption naming the source. Give each plot readable axis labels, and give both plots a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: scales-themes-and-layout-13-answer
+#| echo: true
+#| fig-alt: "Two plots side by side under one title, with horizontal box plots of price, in dollars, on the left and of weight, in carats, on the right, for each cut of diamond. Ideal diamonds have the lowest median price because they are the smallest."
+#| message: false
+price_plot <- ggplot(diamonds, aes(x = price, y = cut)) +
+  geom_boxplot(alpha = 0.05) +
+  scale_x_continuous(labels = label_dollar()) +
+  labs(x = "Price", y = "Cut")
+
+carat_plot <- ggplot(diamonds, aes(x = carat, y = cut)) +
+  geom_boxplot(alpha = 0.05) +
+  labs(x = "Weight (carats)", y = "Cut")
+
+price_plot + carat_plot +
+  plot_annotation(
+    title = "Price and Weight of Diamonds, by Cut",
+    subtitle = "Ideal diamonds have the lowest median price because they are the smallest",
+    caption = "Source: ggplot2 package, diamonds data"
+  ) &
+  theme_minimal()
+```
+
+###
+
+Note the use of the `&` operator here instead of the usual `+`.
+This is because we're modifying the theme for the patchwork plot as opposed to the individual ggplots.
+
+## Summary
+
+This tutorial covered [Chapter 11: Communication](https://r4ds.hadley.nz/communication.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how to turn an exploratory plot into one that explains itself to others, with **ggplot2**'s labels, annotations, scales, and themes, with **ggrepel** for labels that do not overlap, and with **patchwork** for combining plots.
+
+For the full details of scales, guides, and themes, read [*ggplot2: Elegant Graphics for Data Analysis*](https://ggplot2-book.org). For how to choose what a graphic should show, read Claus Wilke's [*Fundamentals of Data Visualization*](https://clauswilke.com/dataviz/).
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/communication/blob/main/analysis.qmd
+```
+
+###
+
+For an overview of all `theme()` components, see help with `?theme`.
+The [ggplot2 book](https://ggplot2-book.org/) is also a great place to go for the full details on theming.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/communication/
+```
+
+###
+
+Many people wonder why the default theme has a gray background.
+This was a deliberate choice because it puts the data forward while still making the grid lines visible.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "communication")
+```

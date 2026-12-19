@@ -1,5 +1,7 @@
 # wickham.r4ds (development version)
 
+* Added the tutorial for Chapter 11, *Communication* (`communication`).
+
 * Added the tutorial for Chapter 6, *Workflow: Scripts and Projects*
   (`workflow-scripts-projects`). The package tests now accept a `data/` file
   that a tutorial's own code writes at render, so a file the student makes is
