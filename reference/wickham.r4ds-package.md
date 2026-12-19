@@ -120,6 +120,11 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   \[\[ and \$, tibbles versus data frames, sapply(), vapply(), tapply(),
   for loops, base plots
 
+- **Quarto** (quarto): Chapter 28 — chunk labels, include and message
+  options, inline code and format(), figure captions, cross-references
+  and sizing, knitr::kable() tables and table captions, duplicated chunk
+  labels, embed-resources, parameters and quarto render -P
+
 - **Quarto Formats** (quarto-formats): Chapter 29 — output options,
   multiple formats, revealjs slides, htmlwidgets (leaflet, DT), Shiny
   and websites

@@ -257,6 +257,16 @@ Each is listed here when it is added.
   40 of 3 carats or more; the second finds that price per carat jumps at
   round weights, rising 33% from just under 0.5 carats to just over it
   and 16% at 1 carat.
+- *Quarto* (“quarto”). Chapter 28: what the chapter adds to the Quarto
+  students already use: chunk labels and options, inline code, figure
+  captions, cross-references and sizes, formatted tables,
+  duplicated-label errors, self-contained pages, and parameters. The
+  first topic rebuilds the chapter’s diamond-sizes report and finds that
+  diamond weights pile up at and just above each tenth of a carat, with
+  47% ending in 0 or 1 hundredths against 3.5% ending in 9. The second
+  turns the fuel-economy example into a parameterized report, rendered
+  for SUVs and then pickups, and finds that the six 2.5-liter SUVs, all
+  Subarus, get the best highway mileage.
 - *Quarto Formats* (“quarto-formats”). Chapter 29: output formats and
   their options in the YAML header, one document rendered as HTML and
   GitHub Flavored Markdown, the same document rendered as revealjs

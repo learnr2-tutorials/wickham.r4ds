@@ -2,6 +2,9 @@
 
 ## wickham.r4ds (development version)
 
+- Added the tutorial for Chapter 28, *Quarto* (`quarto`), with the
+  book’s Quarto workflow diagram.
+
 - Added the tutorial for Chapter 29, *Quarto Formats*
   (`quarto-formats`), with the book’s Shiny figure.
 
