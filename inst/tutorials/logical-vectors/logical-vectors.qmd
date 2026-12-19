@@ -1,0 +1,1077 @@
+---
+title: "Logical Vectors"
+subtitle: "Comparisons, Boolean algebra, logical summaries, and conditional transformations with if_else() and case_when(), the diverted flights hiding among the cancelled ones, and which airlines got their flights in on time."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 12
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(nycflights13)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 12: Logical vectors](https://r4ds.hadley.nz/logicals.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to create logical vectors with comparisons, how to combine them with Boolean algebra, how to summarize them, and how to use them for conditional transformations with `if_else()` and `case_when()`.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `logical-vectors`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Logical Vectors"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named logical-vectors. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Logical Vectors\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Logical vectors are the simplest type of vector because each element can only be one of three possible values: `TRUE`, `FALSE`, and `NA`.
+It's relatively rare to find logical vectors in your raw data, but you'll create and manipulate them in the course of almost every analysis.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)** and **[nycflights13](https://github.com/hadley/nycflights13)**, with `#| message: false` so the startup messages stay out of the rendered page. Install either one if you do not have it. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse and nycflights13, with #| message: false so the startup messages stay out of the rendered page. Install either one if you do not have it. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(nycflights13)
+```
+
+###
+
+Most of the functions you'll learn about in this chapter are provided by base R, so we don't need the tidyverse, but we'll still load it so we can use `mutate()`, `filter()`, and friends to work with data frames.
+We'll also continue to draw examples from the `nycflights13::flights` dataset.
+
+## Comparisons and Boolean algebra
+
+A very common way to create a logical vector is via a numeric comparison with `<`, `<=`, `>`, `>=`, `!=`, and `==`.
+This topic creates logical vectors from comparisons and combines them with Boolean algebra, to find the flights from New York City in 2013 that never arrived.
+
+### Exercise 1
+
+Add a chunk that keeps the flights from `flights` that departed during the day, after 6:00 am and before 8:00 pm, and arrived within 20 minutes of their scheduled time, early or late. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparisons-and-boolean-algebra-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that keeps the flights from flights that departed during the day, after 6:00 am and before 8:00 pm, and arrived within 20 minutes of their scheduled time, early or late. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparisons-and-boolean-algebra-1-answer
+#| echo: true
+flights |>
+  filter(dep_time > 600 & dep_time < 2000 & abs(arr_delay) < 20)
+```
+
+###
+
+So far, we've mostly created logical variables transiently within `filter()` --- they are computed, used, and then thrown away.
+This filter keeps 172,286 of the 336,776 flights, just over half.
+
+### Exercise 2
+
+Replace the code in that chunk so that, instead of filtering, it adds two logical columns to `flights`: `daytime`, which is `TRUE` for a flight that departed after 6:00 am and before 8:00 pm, and `approx_ontime`, which is `TRUE` for a flight that arrived within 20 minutes of its scheduled time. Keep only the two new columns and the columns used to compute them. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparisons-and-boolean-algebra-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that, instead of filtering, it adds two logical columns to flights: daytime, which is TRUE for a flight that departed after 6:00 am and before 8:00 pm, and approx_ontime, which is TRUE for a flight that arrived within 20 minutes of its scheduled time. Keep only the two new columns and the columns used to compute them. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparisons-and-boolean-algebra-2-answer
+#| echo: true
+flights |>
+  mutate(
+    daytime = dep_time > 600 & dep_time < 2000,
+    approx_ontime = abs(arr_delay) < 20,
+    .keep = "used"
+  )
+```
+
+###
+
+This is particularly useful for more complicated logic because naming the intermediate steps makes it easier to both read your code and check that each step has been computed correctly.
+The first flight left at 5:17 am, so its `daytime` is `FALSE`, and it arrived 11 minutes late, so its `approx_ontime` is `TRUE`.
+
+### Exercise 3
+
+Replace the code in that chunk so that it counts the flights for each combination of `daytime` and `approx_ontime`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparisons-and-boolean-algebra-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it counts the flights for each combination of daytime and approx_ontime. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparisons-and-boolean-algebra-3-answer
+#| echo: true
+flights |>
+  mutate(
+    daytime = dep_time > 600 & dep_time < 2000,
+    approx_ontime = abs(arr_delay) < 20
+  ) |>
+  count(daytime, approx_ontime)
+```
+
+###
+
+A missing value in a logical vector means that the value could either be `TRUE` or `FALSE`.
+The 8,255 flights with `NA` for `daytime` have no departure time, and 1,175 more, with `NA` only for `approx_ontime`, have no arrival delay.
+
+### Exercise 4
+
+Replace the code in that chunk so that it keeps only the flights with a missing departure time. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparisons-and-boolean-algebra-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it keeps only the flights with a missing departure time. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparisons-and-boolean-algebra-4-answer
+#| echo: true
+flights |>
+  filter(is.na(dep_time))
+```
+
+###
+
+Your filter keeps 8,255 flights, about 2.5% of the 336,776, while a test with `dep_time == NA` would keep none.
+Missing values represent the unknown so they are "contagious": almost any operation involving an unknown value will also be unknown:
+
+```r
+NA > 5
+#> [1] NA
+NA == NA
+#> [1] NA
+```
+
+### Exercise 5
+
+Replace the code in that chunk so that it shows how the missing values in `dep_time`, `sched_dep_time`, and `dep_delay` are connected, by counting the flights for each combination of whether each of the three is missing. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparisons-and-boolean-algebra-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows how the missing values in dep_time, sched_dep_time, and dep_delay are connected, by counting the flights for each combination of whether each of the three is missing. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparisons-and-boolean-algebra-5-answer
+#| echo: true
+flights |>
+  count(
+    dep_time_missing = is.na(dep_time),
+    sched_dep_time_missing = is.na(sched_dep_time),
+    dep_delay_missing = is.na(dep_delay)
+  )
+```
+
+###
+
+`sched_dep_time` is never missing, while `dep_time` and `dep_delay` are missing together, for the same 8,255 flights.
+Each of those flights was scheduled but never left: it was cancelled.
+
+### Exercise 6
+
+Replace the code in that chunk so that it keeps the flights that have a departure delay but are missing their arrival delay. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparisons-and-boolean-algebra-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it keeps the flights that have a departure delay but are missing their arrival delay. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparisons-and-boolean-algebra-6-answer
+#| echo: true
+flights |>
+  filter(!is.na(dep_delay) & is.na(arr_delay))
+```
+
+###
+
+![](images/fig-bool-ops.png){width=90% fig-alt="Seven Venn diagrams of two overlapping circles, x on the left and y on the right, each with a different region shaded. x & !y shades the part of x outside y, x & y shades only the overlap, !x & y shades the part of y outside x, x shades all of x, y shades all of y, xor(x, y) shades everything except the overlap, and x | y shades both circles."}
+
+Once you have multiple logical vectors, you can combine them together using Boolean algebra.
+Your filter is `x & !y`, at the top left, with `x` a missing arrival delay and `y` a missing departure delay, and it keeps 1,175 flights.
+
+### Exercise 7
+
+Change the code so that, among these flights, it counts how many have an arrival time and how many do not. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparisons-and-boolean-algebra-7
+#| echo: false
+learnr2::question(
+  "Change the code so that, among these flights, it counts how many have an arrival time and how many do not. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparisons-and-boolean-algebra-7-answer
+#| echo: true
+flights |>
+  filter(!is.na(dep_delay) & is.na(arr_delay)) |>
+  count(arr_time_missing = is.na(arr_time))
+```
+
+###
+
+717 of these flights have an arrival time and 458 do not, but none of the 1,175 has an air time.
+A flight that left New York but has no arrival delay was most likely diverted to another airport, so it never arrived where it was going.
+
+### Exercise 8
+
+Replace the code in that chunk so that it keeps the flights that departed in November or December. Write the condition the way you would say it in English, `month == 11 | 12`, even if your AI suggests something else. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparisons-and-boolean-algebra-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it keeps the flights that departed in November or December. Write the condition the way you would say it in English, month == 11 | 12, even if your AI suggests something else. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparisons-and-boolean-algebra-8-answer
+#| echo: true
+flights |>
+  filter(month == 11 | 12)
+```
+
+###
+
+This code doesn't error but it also doesn't seem to have worked.
+It keeps all 336,776 flights, starting in January, because R computes `month == 11` first and then `| 12`, and any number other than 0 counts as `TRUE`.
+
+### Exercise 9
+
+Fix the condition so that it keeps only the flights whose month is in the set of 11 and 12. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparisons-and-boolean-algebra-9
+#| echo: false
+learnr2::question(
+  "Fix the condition so that it keeps only the flights whose month is in the set of 11 and 12. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparisons-and-boolean-algebra-9-answer
+#| echo: true
+flights |>
+  filter(month %in% c(11, 12))
+```
+
+###
+
+An easy way to avoid the problem of getting your `==`s and `|`s in the right order is to use `%in%`.
+November and December had 55,403 flights between them.
+
+### Exercise 10
+
+Replace the code in that chunk so that it keeps the flights with no arrival delay, adds a logical column, `departed`, which is `TRUE` for a flight with a departure time, and counts the flights for each month and each value of `departed`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparisons-and-boolean-algebra-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it keeps the flights with no arrival delay, adds a logical column, departed, which is TRUE for a flight with a departure time, and counts the flights for each month and each value of departed. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparisons-and-boolean-algebra-10-answer
+#| echo: true
+flights |>
+  filter(is.na(arr_delay)) |>
+  mutate(departed = !is.na(dep_time)) |>
+  count(month, departed)
+```
+
+###
+
+A logical vector works in `count()` like any other variable, with one row for each of its values.
+In January, 521 flights were cancelled and 85 were diverted.
+
+### Exercise 11
+
+Replace the count with a bar chart that has one bar for each month, showing the number of flights with no arrival delay, filled by `departed`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: comparisons-and-boolean-algebra-11
+#| echo: false
+learnr2::question(
+  "Replace the count with a bar chart that has one bar for each month, showing the number of flights with no arrival delay, filled by departed. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparisons-and-boolean-algebra-11-answer
+#| echo: true
+#| fig-alt: "Stacked bar chart of the number of flights with no arrival delay in each month, 1 to 12, filled by departed, FALSE or TRUE. The FALSE part is much larger in every month, and the tallest bar is month 2. The TRUE part, at the bottom, is largest in months 6 and 7."
+flights |>
+  filter(is.na(arr_delay)) |>
+  mutate(departed = !is.na(dep_time)) |>
+  ggplot(aes(x = factor(month), fill = departed)) +
+  geom_bar()
+```
+
+###
+
+February has the most flights that never arrived, 1,340, while July has the most diverted flights, 192.
+Mapping a logical vector to `fill` gives `FALSE` one color and `TRUE` another, but a reader needs labels that say what each one means.
+
+### Exercise 12
+
+Improve the plot. Show month names instead of numbers, and label the two fills "Cancelled" and "Diverted", in a legend titled "Flight". Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: comparisons-and-boolean-algebra-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Show month names instead of numbers, and label the two fills \"Cancelled\" and \"Diverted\", in a legend titled \"Flight\". Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparisons-and-boolean-algebra-12-answer
+#| echo: true
+#| fig-alt: "Stacked bar chart of the number of flights from New York City in 2013 that never arrived, in each month from January to December, split into cancelled and diverted flights. Most were cancelled, with the most in February, June, July, and December, and the diverted flights, a small part of each bar, peaked in June and July."
+flights |>
+  filter(is.na(arr_delay)) |>
+  mutate(departed = !is.na(dep_time)) |>
+  ggplot(aes(x = factor(month), fill = departed)) +
+  geom_bar() +
+  scale_x_discrete(labels = month.abb) +
+  scale_fill_discrete(labels = c("Cancelled", "Diverted")) +
+  theme_minimal() +
+  labs(
+    title = "Flights from New York City That Never Arrived, by Month, 2013",
+    subtitle = "Most were cancelled, and diversions peaked in June and July",
+    x = "Month",
+    y = "Flights",
+    fill = "Flight",
+    caption = "Source: nycflights13 package, Bureau of Transportation Statistics, 2013"
+  )
+```
+
+###
+
+Over the year, 8,255 flights were cancelled and 1,175 were diverted, about seven cancellations for each diversion.
+Diversions are rarer than cancellations, and they vary less from month to month, from 35 in October to 192 in July.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Find the flights that never arrived
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: comparisons-and-boolean-algebra-13
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Find the flights that never arrived In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+4e1b7c2 (HEAD -> main, origin/main) Find the flights that never arrived
+a83f0d7 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+As well as `&` and `|`, R also has `&&` and `||`.
+Don't use them in dplyr functions!
+
+## Summaries and conditional transformations
+
+There are two main logical summaries: `any()` and `all()`.
+This topic summarizes logical vectors for each airline, labels each flight with conditional transformations, and compares how often each airline's flights arrived on time.
+
+### Exercise 1
+
+Start a new chunk that, for each airline, finds whether any of its flights was cancelled, in a column called `any_cancelled`, and whether all of its flights arrived no more than 15 minutes late, in a column called `all_on_time`, ignoring missing values. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: summaries-and-conditional-transformations-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that, for each airline, finds whether any of its flights was cancelled, in a column called any_cancelled, and whether all of its flights arrived no more than 15 minutes late, in a column called all_on_time, ignoring missing values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: summaries-and-conditional-transformations-1-answer
+#| echo: true
+flights |>
+  summarize(
+    any_cancelled = any(is.na(dep_time)),
+    all_on_time = all(arr_delay <= 15, na.rm = TRUE),
+    .by = carrier
+  )
+```
+
+###
+
+Every airline but Hawaiian (`HA`) cancelled at least one flight, and no airline got every flight in on time.
+In most cases, however, `any()` and `all()` are a little too crude, and it would be nice to be able to get a little more detail about how many values are `TRUE` or `FALSE`.
+
+### Exercise 2
+
+Change the code so that it gives, for each airline, `cancelled`, the number of its flights that were cancelled, `prop_cancelled`, the proportion of its flights that were cancelled, and `n`, its number of flights. Sort the airlines from the highest proportion cancelled to the lowest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: summaries-and-conditional-transformations-2
+#| echo: false
+learnr2::question(
+  "Change the code so that it gives, for each airline, cancelled, the number of its flights that were cancelled, prop_cancelled, the proportion of its flights that were cancelled, and n, its number of flights. Sort the airlines from the highest proportion cancelled to the lowest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: summaries-and-conditional-transformations-2-answer
+#| echo: true
+flights |>
+  summarize(
+    cancelled = sum(is.na(dep_time)),
+    prop_cancelled = mean(is.na(dep_time)),
+    n = n(),
+    .by = carrier
+  ) |>
+  arrange(desc(prop_cancelled))
+```
+
+###
+
+When you use a logical vector in a numeric context, `TRUE` becomes 1 and `FALSE` becomes 0.
+SkyWest (`OO`) has the highest proportion cancelled, 9.4%, but that is only 3 of its 32 flights, while ExpressJet (`EV`) cancelled 2,817 of its 54,173.
+
+### Exercise 3
+
+Replace the code in that chunk so that, for each airline, it computes `behind`, the average arrival delay of its flights that arrived late, `ahead`, the average arrival delay of its flights that arrived early, and `n`, its number of flights. Sort the airlines from the largest `behind` to the smallest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: summaries-and-conditional-transformations-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that, for each airline, it computes behind, the average arrival delay of its flights that arrived late, ahead, the average arrival delay of its flights that arrived early, and n, its number of flights. Sort the airlines from the largest behind to the smallest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: summaries-and-conditional-transformations-3-answer
+#| echo: true
+flights |>
+  summarize(
+    behind = mean(arr_delay[arr_delay > 0], na.rm = TRUE),
+    ahead = mean(arr_delay[arr_delay < 0], na.rm = TRUE),
+    n = n(),
+    .by = carrier
+  ) |>
+  arrange(desc(behind))
+```
+
+###
+
+There's one final use for logical vectors in summaries: you can use a logical vector to filter a single variable to a subset of interest.
+Among the larger airlines, the late flights of Endeavor Air (`9E`) were 49.3 minutes late on average, and those of US Airways (`US`) only 29.0.
+
+### Exercise 4
+
+Replace the code in that chunk so that it labels each flight "late" if it arrived more than 15 minutes late, "not late" if it did not, and "no arrival" if its arrival delay is missing, and then counts the flights with each label. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: summaries-and-conditional-transformations-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it labels each flight \"late\" if it arrived more than 15 minutes late, \"not late\" if it did not, and \"no arrival\" if its arrival delay is missing, and then counts the flights with each label. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: summaries-and-conditional-transformations-4-answer
+#| echo: true
+flights |>
+  mutate(late = if_else(arr_delay > 15, "late", "not late", "no arrival")) |>
+  count(late)
+```
+
+###
+
+The first argument, `condition`, is a logical vector, the second, `true`, gives the output when the condition is true, and the third, `false`, gives the output if the condition is false.
+A fourth argument, `missing`, labeled the 9,430 flights with no arrival delay, while 77,630 flights arrived late.
+
+### Exercise 5
+
+Replace the code in that chunk so that it gives each flight a `status` from its arrival delay: "cancelled" if the delay is missing, "very early" if it arrived more than 30 minutes early, "early" if more than 15 minutes early, "on time" if within 15 minutes, "late" if less than an hour late, and "very late" otherwise. Keep only the arrival delay and the status. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: summaries-and-conditional-transformations-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it gives each flight a status from its arrival delay: \"cancelled\" if the delay is missing, \"very early\" if it arrived more than 30 minutes early, \"early\" if more than 15 minutes early, \"on time\" if within 15 minutes, \"late\" if less than an hour late, and \"very late\" otherwise. Keep only the arrival delay and the status. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: summaries-and-conditional-transformations-5-answer
+#| echo: true
+flights |>
+  mutate(
+    status = case_when(
+      is.na(arr_delay)     ~ "cancelled",
+      arr_delay < -30      ~ "very early",
+      arr_delay < -15      ~ "early",
+      abs(arr_delay) <= 15 ~ "on time",
+      arr_delay < 60       ~ "late",
+      .default = "very late"
+    ),
+    .keep = "used"
+  )
+```
+
+###
+
+dplyr's `case_when()` is inspired by SQL's `CASE` statement and provides a flexible way of performing different computations for different conditions.
+It takes pairs that look like `condition ~ output`.
+
+### Exercise 6
+
+Replace the last line of the code, which keeps only the columns used, with a count of the flights with each status. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: summaries-and-conditional-transformations-6
+#| echo: false
+learnr2::question(
+  "Replace the last line of the code, which keeps only the columns used, with a count of the flights with each status. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: summaries-and-conditional-transformations-6-answer
+#| echo: true
+flights |>
+  mutate(
+    status = case_when(
+      is.na(arr_delay)     ~ "cancelled",
+      arr_delay < -30      ~ "very early",
+      arr_delay < -15      ~ "early",
+      abs(arr_delay) <= 15 ~ "on time",
+      arr_delay < 60       ~ "late",
+      .default = "very late"
+    )
+  ) |>
+  count(status)
+```
+
+###
+
+The status "cancelled" covers 9,430 flights, but only 8,255 flights have no departure time.
+The other 1,175 are the flights you found in the first topic, which left New York but have no arrival delay.
+
+### Exercise 7
+
+Change the conditions so that a flight with no departure time is "cancelled", and a flight that departed but has no arrival delay is "diverted". Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: summaries-and-conditional-transformations-7
+#| echo: false
+learnr2::question(
+  "Change the conditions so that a flight with no departure time is \"cancelled\", and a flight that departed but has no arrival delay is \"diverted\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: summaries-and-conditional-transformations-7-answer
+#| echo: true
+flights |>
+  mutate(
+    status = case_when(
+      is.na(dep_time)      ~ "cancelled",
+      is.na(arr_delay)     ~ "diverted",
+      arr_delay < -30      ~ "very early",
+      arr_delay < -15      ~ "early",
+      abs(arr_delay) <= 15 ~ "on time",
+      arr_delay < 60       ~ "late",
+      .default = "very late"
+    )
+  ) |>
+  count(status)
+```
+
+###
+
+A cancelled flight matches both of the first two conditions, but `case_when()` uses only the first condition that matches, so it is "cancelled", not "diverted".
+Be wary when writing this sort of complex `case_when()` statement; my first two attempts used a mix of `<` and `>` and I kept accidentally creating overlapping conditions.
+
+### Exercise 8
+
+Change the code so that it uses only four statuses: "Cancelled", "Diverted", "Late" for a flight that arrived more than 15 minutes late, and "On time" for every other flight. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: summaries-and-conditional-transformations-8
+#| echo: false
+learnr2::question(
+  "Change the code so that it uses only four statuses: \"Cancelled\", \"Diverted\", \"Late\" for a flight that arrived more than 15 minutes late, and \"On time\" for every other flight. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: summaries-and-conditional-transformations-8-answer
+#| echo: true
+flights |>
+  mutate(
+    status = case_when(
+      is.na(dep_time)  ~ "Cancelled",
+      is.na(arr_delay) ~ "Diverted",
+      arr_delay > 15   ~ "Late",
+      .default = "On time"
+    )
+  ) |>
+  count(status)
+```
+
+###
+
+The 77,630 late flights and 249,716 on-time flights match the labels from your `if_else()`, but its 9,430 flights with "no arrival" are now split in two.
+Note that both `if_else()` and `case_when()` require **compatible** types in the output.
+
+### Exercise 9
+
+Replace the count with a bar chart that has one horizontal bar for each airline, filled by status, in which every bar is the same length so that it shows the share of the airline's flights with each status. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: summaries-and-conditional-transformations-9
+#| echo: false
+learnr2::question(
+  "Replace the count with a bar chart that has one horizontal bar for each airline, filled by status, in which every bar is the same length so that it shows the share of the airline's flights with each status. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: summaries-and-conditional-transformations-9-answer
+#| echo: true
+#| fig-alt: "Stacked horizontal bar chart with one bar for each of 16 carrier codes, from 9E at the bottom to YV at the top, each scaled to a length of 1 and filled by status: Cancelled, Diverted, Late, and On time. On time fills most of every bar, Late most of the rest, and Diverted is a thin sliver. The HA bar has no Cancelled part, while the OO and YV bars have the largest."
+flights |>
+  mutate(
+    status = case_when(
+      is.na(dep_time)  ~ "Cancelled",
+      is.na(arr_delay) ~ "Diverted",
+      arr_delay > 15   ~ "Late",
+      .default = "On time"
+    )
+  ) |>
+  ggplot(aes(y = carrier, fill = status)) +
+  geom_bar(position = "fill")
+```
+
+###
+
+SkyWest (`OO`) and Mesa (`YV`) cancelled the largest shares of their flights, but they flew only 32 and 601 flights, and Hawaiian (`HA`), which cancelled none, only 342.
+A share computed from a few hundred flights can swing far on a handful of them.
+
+### Exercise 10
+
+Keep only the airlines with at least 1,000 flights, and order the bars by each airline's share of flights on time. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: summaries-and-conditional-transformations-10
+#| echo: false
+learnr2::question(
+  "Keep only the airlines with at least 1,000 flights, and order the bars by each airline's share of flights on time. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: summaries-and-conditional-transformations-10-answer
+#| echo: true
+#| fig-alt: "Stacked horizontal bar chart of the share of each status for 11 carriers, ordered by their share On time, from VX and DL at the top to FL and EV at the bottom. On time fills about four fifths of the top bars and about two thirds of the bottom ones, and the 9E, EV, and MQ bars have the largest Cancelled parts."
+flights |>
+  filter(n() >= 1000, .by = carrier) |>
+  mutate(
+    status = case_when(
+      is.na(dep_time)  ~ "Cancelled",
+      is.na(arr_delay) ~ "Diverted",
+      arr_delay > 15   ~ "Late",
+      .default = "On time"
+    )
+  ) |>
+  ggplot(aes(y = fct_reorder(carrier, status == "On time", .fun = mean), fill = status)) +
+  geom_bar(position = "fill")
+```
+
+###
+
+`status == "On time"` is a logical vector, so its mean for each airline is the share of that airline's flights on time, which orders the bars.
+Virgin America (`VX`) and Delta (`DL`) got 81% of their flights in on time, and AirTran (`FL`) and ExpressJet (`EV`) less than 65%.
+
+### Exercise 11
+
+Improve the plot. Show each airline's name, from the `airlines` table in **nycflights13**, instead of its code. Add a title, axis labels, a legend titled "Status", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the shares as percentages, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: summaries-and-conditional-transformations-11
+#| echo: false
+learnr2::question(
+  "Improve the plot. Show each airline's name, from the airlines table in nycflights13, instead of its code. Add a title, axis labels, a legend titled \"Status\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the shares as percentages, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: summaries-and-conditional-transformations-11-answer
+#| echo: true
+#| fig-alt: "Stacked horizontal bar chart of the share of flights from New York City in 2013 that were cancelled, diverted, late, or on time, for 11 airlines ordered by their share on time. Virgin America and Delta, at the top, got about 81% of their flights in on time, while AirTran and ExpressJet, at the bottom, got less than 65%."
+flights |>
+  filter(n() >= 1000, .by = carrier) |>
+  mutate(
+    status = case_when(
+      is.na(dep_time)  ~ "Cancelled",
+      is.na(arr_delay) ~ "Diverted",
+      arr_delay > 15   ~ "Late",
+      .default = "On time"
+    )
+  ) |>
+  left_join(airlines, join_by(carrier)) |>
+  ggplot(aes(y = fct_reorder(name, status == "On time", .fun = mean), fill = status)) +
+  geom_bar(position = "fill") +
+  scale_x_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Arrival Status of Flights from New York City, by Airline, 2013",
+    subtitle = "Virgin America and Delta got 81% of their flights in on time,\nAirTran and ExpressJet less than 65%",
+    x = "Share of flights",
+    y = NULL,
+    fill = "Status",
+    caption = "Source: nycflights13 package, Bureau of Transportation Statistics, 2013"
+  )
+```
+
+###
+
+Endeavor Air, Envoy Air, and ExpressJet, regional airlines that fly smaller planes for the larger ones, each cancelled about 5% of their flights.
+Delta and JetBlue cancelled less than 1%.
+
+## Summary
+
+This tutorial covered [Chapter 12: Logical vectors](https://r4ds.hadley.nz/logicals.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how to create logical vectors with comparisons, how to combine them with Boolean algebra, how to summarize them, and how to use them for conditional transformations with `if_else()` and `case_when()`.
+
+For missing values in more depth, read [Chapter 18: Missing values](https://r4ds.hadley.nz/missing-values.html) of the book. For every argument of `case_when()`, see its [help page](https://dplyr.tidyverse.org/reference/case_when.html) on the **[dplyr](https://dplyr.tidyverse.org/)** website.
+
+Many sentences in this tutorial, and its figure, come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/logical-vectors/blob/main/analysis.qmd
+```
+
+###
+
+Beware of using `==` with numbers.
+One option is to use `dplyr::near()` which ignores small differences:
+
+```r
+sqrt(2) ^ 2 == 2
+#> [1] FALSE
+near(sqrt(2) ^ 2, 2)
+#> [1] TRUE
+```
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/logical-vectors/
+```
+
+###
+
+Note that `%in%` obeys different rules for `NA` to `==`, as `NA %in% NA` is `TRUE`.
+So `filter(dep_time %in% c(NA, 800))` keeps the 8,255 cancelled flights and the 548 that left at exactly 8:00 am.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "logical-vectors")
+```

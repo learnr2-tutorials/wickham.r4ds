@@ -22,6 +22,7 @@
 #'   \item \strong{Layers} (layers): Chapter 9 --- aesthetic mappings, geoms, facets, stats, position adjustments, coordinate systems
 #'   \item \strong{Exploratory Data Analysis} (exploratory-data-analysis): Chapter 10 --- variation, unusual values, missing values, covariation of categorical and numerical variables, overplotting and 2d bins, removing a relationship with a model
 #'   \item \strong{Communication} (communication): Chapter 11 --- labels, annotations, ggrepel, scales and guides, log and viridis scales, themes, patchwork layouts
+#'   \item \strong{Logical Vectors} (logical-vectors): Chapter 12 --- comparisons, missing values, Boolean algebra, \%in\%, any(), all(), sum() and mean() of logical vectors, logical subsetting, if_else(), case_when()
 #'   \item \strong{Numbers} (numbers): Chapter 13 --- counts and weighted counts, recycling, modular arithmetic, ranks, center, quantiles, spread, distributions, and positions
 #'   \item \strong{Strings} (strings): Chapter 14 --- str_c(), str_glue(), and str_flatten(); separating strings into rows and columns, and debugging the separation; str_length() and str_sub(); encodings, accented letters, and locale-dependent sorting
 #' }
