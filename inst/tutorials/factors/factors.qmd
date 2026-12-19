@@ -1,0 +1,1191 @@
+---
+title: "Factors"
+subtitle: "Levels and their order, TV hours by religion, and how Americans' party affiliation shifted from 2000 to 2014."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 16
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 16: Factors](https://r4ds.hadley.nz/factors.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[forcats](https://forcats.tidyverse.org/)** changes the order and the values of a factor's levels, using the General Social Survey to compare TV watching across religions and party affiliation across years.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `factors`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Factors"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named factors. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Factors\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Factors are used for categorical variables, variables that have a fixed and known set of possible values.
+They are also useful when you want to display character vectors in a non-alphabetical order.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)**, with `#| message: false` so the startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse, with #| message: false so the startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+```
+
+###
+
+Base R provides some basic tools for creating and manipulating factors.
+We'll supplement these with the **forcats** package, which is part of the core tidyverse.
+
+## Factor order
+
+When working with factors, the two most common operations are changing the order of the levels and changing the values of the levels.
+This topic meets the factors of the General Social Survey, and then orders its religions by how much TV their members watch.
+
+### Exercise 1
+
+Add a chunk that prints `gss_cat`, a dataset that comes with **forcats**. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: factor-order-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that prints gss_cat, a dataset that comes with forcats. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-order-1-answer
+#| echo: true
+gss_cat
+```
+
+###
+
+`gss_cat` has 21,483 rows, one for each respondent, and 9 columns.
+It's a sample of data from the [General Social Survey](https://gss.norc.org), a long-running US survey conducted by the independent research organization NORC at the University of Chicago.
+
+### Exercise 2
+
+In the R Terminal, run `?forcats::gss_cat`. Copy and paste the Format section.
+
+```{r}
+#| label: factor-order-2
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?forcats::gss_cat. Copy and paste the Format section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Format:
+
+     year year of survey, 2000-2014 (every other year)
+
+     age age. Maximum age truncated to 89.
+
+     marital marital status
+
+     race race
+
+     rincome reported income
+
+     partyid party affiliation
+
+     relig religion
+
+     denom denomination
+
+     tvhours hours per day watching tv
+```
+
+###
+
+The survey has thousands of questions, so in `gss_cat` Hadley selected a handful that will illustrate some common challenges you'll encounter when working with factors.
+Six of its nine columns are factors, marked `<fct>` when the tibble prints, and only `year`, `age`, and `tvhours` are numbers.
+
+### Exercise 3
+
+Replace the code in that chunk so that it counts the respondents of each race. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: factor-order-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it counts the respondents of each race. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-order-3-answer
+#| echo: true
+gss_cat |>
+  count(race)
+```
+
+###
+
+The count shows three races, and 16,395 of the 21,483 respondents are White.
+The rows come out in the order of the factor's levels, Other, Black, White, not in alphabetical order or in order of size.
+
+### Exercise 4
+
+Replace the code in that chunk so that it shows every level of `race`, the full set of values the factor allows. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: factor-order-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows every level of race, the full set of values the factor allows. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-order-4-answer
+#| echo: true
+levels(gss_cat$race)
+```
+
+###
+
+When factors are stored in a tibble, you can't see their levels so easily.
+`race` has a fourth level, "Not applicable", that no respondent has, so the count left it out.
+
+### Exercise 5
+
+Replace the code in that chunk with a bar chart of the number of respondents of each religion. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: factor-order-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a bar chart of the number of respondents of each religion. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-order-5-answer
+#| echo: true
+#| fig-alt: "Bar chart of the number of respondents of each religion, with the 15 religion names crowded together on the x-axis so that they overlap. The Protestant bar, at about 11,000, is far taller than the rest."
+ggplot(gss_cat, aes(x = relig)) +
+  geom_bar()
+```
+
+###
+
+It's often useful to change the order of the factor levels in a visualization.
+The 15 names overlap on the x-axis, and the bars follow the order of the levels, so Protestant, the tallest at 10,846, sits at the far right.
+
+### Exercise 6
+
+Put the religions on the y-axis, so that their names are easy to read, and order the bars so that the most common religion is at the top. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: factor-order-6
+#| echo: false
+learnr2::question(
+  "Put the religions on the y-axis, so that their names are easy to read, and order the bars so that the most common religion is at the top. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-order-6-answer
+#| echo: true
+#| fig-alt: "Horizontal bar chart of the number of respondents of each religion, ordered from most common at the top to least common at the bottom: Protestant about 11,000, Catholic about 5,000, None about 3,500, and the other twelve religions under 1,000 each."
+gss_cat |>
+  mutate(relig = relig |> fct_infreq() |> fct_rev()) |>
+  ggplot(aes(y = relig)) +
+  geom_bar()
+```
+
+###
+
+`fct_infreq()` orders the levels by frequency, which puts the most common religion first, at the bottom of the y-axis.
+Combine it with `fct_rev()` if you want them in increasing frequency so that in the bar plot, the largest values are on the right, not the left.
+
+### Exercise 7
+
+Replace the code in that chunk with a table that shows, for each religion, the average number of hours of TV its members watch per day and the number of respondents. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: factor-order-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a table that shows, for each religion, the average number of hours of TV its members watch per day and the number of respondents. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-order-7-answer
+#| echo: true
+gss_cat |>
+  group_by(relig) |>
+  summarize(
+    tvhours = mean(tvhours, na.rm = TRUE),
+    n = n()
+  )
+```
+
+###
+
+Protestants, the largest group with 10,846 respondents, watch 3.15 hours of TV a day on average, and Catholics watch 2.96.
+The 15 respondents who answered "Don't know" about their religion average 4.62 hours, more than any other group.
+
+### Exercise 8
+
+Plot the table, with average TV hours on the x-axis, religion on the y-axis, and one point for each religion. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: factor-order-8
+#| echo: false
+learnr2::question(
+  "Plot the table, with average TV hours on the x-axis, religion on the y-axis, and one point for each religion. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-order-8-answer
+#| echo: true
+#| fig-alt: "Scatterplot of average tvhours, on the x-axis, against religion, on the y-axis, with one point per religion. The religions are in the order of their levels, from No answer at the bottom to Protestant at the top, so the points zigzag with no pattern."
+gss_cat |>
+  group_by(relig) |>
+  summarize(
+    tvhours = mean(tvhours, na.rm = TRUE),
+    n = n()
+  ) |>
+  ggplot(aes(x = tvhours, y = relig)) +
+  geom_point()
+```
+
+###
+
+It is hard to read this plot because there's no overall pattern.
+The religions run up the y-axis in the order of their levels, from "No answer" at the bottom to "Protestant" at the top.
+
+### Exercise 9
+
+Order the religions on the y-axis by their average TV hours, so that the points form a line from the fewest hours to the most. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: factor-order-9
+#| echo: false
+learnr2::question(
+  "Order the religions on the y-axis by their average TV hours, so that the points form a line from the fewest hours to the most. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-order-9-answer
+#| echo: true
+#| fig-alt: "Scatterplot of average tvhours against religion, with the religions ordered by tvhours. Other eastern is at the bottom, under 2 hours, and Don't know is at the top, over 4.5 hours, well to the right of every other point."
+gss_cat |>
+  group_by(relig) |>
+  summarize(
+    tvhours = mean(tvhours, na.rm = TRUE),
+    n = n()
+  ) |>
+  mutate(relig = fct_reorder(relig, tvhours)) |>
+  ggplot(aes(x = tvhours, y = relig)) +
+  geom_point()
+```
+
+###
+
+Reordering religion makes it much easier to see that people in the "Don't know" category watch much more TV, and Hinduism & Other Eastern religions watch much less.
+As you start making more complicated transformations, we recommend moving them out of `aes()` and into a separate `mutate()` step.
+
+### Exercise 10
+
+Replace the code in that chunk so that it shows the rows of `gss_cat` whose religion is "Don't know". Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: factor-order-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the rows of gss_cat whose religion is \"Don't know\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-order-10-answer
+#| echo: true
+gss_cat |>
+  filter(relig == "Don't know")
+```
+
+###
+
+Only 8 of these 15 respondents answered the TV question, and one of them says 24 hours a day.
+Without that one answer, the group's average would be 1.86 hours, near the bottom of the plot instead of at the top.
+
+### Exercise 11
+
+Replace the code in that chunk with a histogram of TV hours for all respondents, with one bar for each hour. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: factor-order-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a histogram of TV hours for all respondents, with one bar for each hour. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-order-11-answer
+#| echo: true
+#| fig-alt: "Histogram of tvhours with one bar per hour. Most respondents watch 1 to 4 hours a day, with the tallest bar at 2 hours, and a long, thin tail runs out to 24 hours."
+ggplot(gss_cat, aes(x = tvhours)) +
+  geom_histogram(binwidth = 1)
+```
+
+###
+
+There are some suspiciously high numbers in `tvhours`.
+In all, 22 respondents say they watch TV 24 hours a day, and the warning under your plot says that 10,146 rows, nearly half of the survey, have no answer at all.
+
+### Exercise 12
+
+Go back to the plot of average TV hours by religion, ordered by those hours. Count only the respondents who answered the TV question, and make the size of each point show that count. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: factor-order-12
+#| echo: false
+learnr2::question(
+  "Go back to the plot of average TV hours by religion, ordered by those hours. Count only the respondents who answered the TV question, and make the size of each point show that count. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-order-12-answer
+#| echo: true
+#| fig-alt: "Scatterplot of average tvhours against religion, ordered by tvhours, with point size showing how many respondents answered. The large points, Protestant, Catholic, and None, sit in the middle, between about 2.7 and 3.2 hours, and the smallest points, such as Don't know and Other eastern, are at the two ends."
+gss_cat |>
+  group_by(relig) |>
+  summarize(
+    n = sum(!is.na(tvhours)),
+    tvhours = mean(tvhours, na.rm = TRUE)
+  ) |>
+  mutate(relig = fct_reorder(relig, tvhours)) |>
+  ggplot(aes(x = tvhours, y = relig, size = n)) +
+  geom_point()
+```
+
+###
+
+5,650 Protestants answered the TV question, but only 12 followers of Other eastern religions and 8 who answered "Don't know", the two ends of the plot.
+An average of a few people can land far from the rest by chance, as one 24-hour answer did.
+
+### Exercise 13
+
+Improve the plot. Add a title, axis labels with units, a legend titled "Respondents", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: factor-order-13
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, a legend titled \"Respondents\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-order-13-answer
+#| echo: true
+#| fig-alt: "Scatterplot of average TV per day, in hours, against religion, ordered by hours, with point size showing the number of respondents. The highest and lowest averages come from the smallest groups, while the large groups all watch between about 2.5 and 3.2 hours a day."
+gss_cat |>
+  group_by(relig) |>
+  summarize(
+    n = sum(!is.na(tvhours)),
+    tvhours = mean(tvhours, na.rm = TRUE)
+  ) |>
+  mutate(relig = fct_reorder(relig, tvhours)) |>
+  ggplot(aes(x = tvhours, y = relig, size = n)) +
+  geom_point() +
+  scale_size_continuous(labels = scales::label_comma()) +
+  theme_minimal() +
+  labs(
+    title = "Average Daily TV Watching by Religion",
+    subtitle = "The highest and lowest averages come from the smallest groups",
+    x = "Average TV per day (hours)",
+    y = "Religion",
+    size = "Respondents",
+    caption = "Source: forcats package, General Social Survey, 2000-2014"
+  )
+```
+
+###
+
+Every religion with more than 100 answers, from Jewish (2.52 hours) to Protestant (3.15), falls within about two-thirds of an hour of the others.
+The ends of the plot are the groups with the fewest answers, such as Hinduism with 37 and Other eastern with 12.
+
+### Exercise 14
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Plot TV hours by religion
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: factor-order-14
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Plot TV hours by religion In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+5c3e1a7 (HEAD -> main, origin/main) Plot TV hours by religion
+a91d40b Create analysis.qmd
+2f6b8e3 Initial commit
+```
+
+###
+
+Religion has no natural order, so ordering it by TV hours was safe, but `rincome`, reported income, has levels that run from `"$25000 or more"` down to `"Lt $1000"`.
+Reserve `fct_reorder()` for factors whose levels are arbitrarily ordered.
+
+## Factor levels
+
+More powerful than changing the orders of the levels is changing their values.
+This allows you to clarify labels for publication, and collapse levels for high-level displays.
+This topic changes the values of the party affiliation levels, to see how the parties' shares of Americans changed from 2000 to 2014.
+
+### Exercise 1
+
+Start a new chunk that counts the respondents of each party affiliation. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: factor-levels-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that counts the respondents of each party affiliation. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-levels-1-answer
+#| echo: true
+gss_cat |>
+  count(partyid)
+```
+
+###
+
+The levels are terse and inconsistent.
+The largest of the ten levels, "Independent", has 4,119 respondents, and "Don't know" has just 1.
+
+### Exercise 2
+
+Rename the six levels for Republicans, Democrats, and leaning independents so that each gives the group first and then the strength, such as "Republican, strong", "Republican, weak", and "Independent, near rep". Count again. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: factor-levels-2
+#| echo: false
+learnr2::question(
+  "Rename the six levels for Republicans, Democrats, and leaning independents so that each gives the group first and then the strength, such as \"Republican, strong\", \"Republican, weak\", and \"Independent, near rep\". Count again. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-levels-2-answer
+#| echo: true
+gss_cat |>
+  mutate(
+    partyid = fct_recode(partyid,
+      "Republican, strong"    = "Strong republican",
+      "Republican, weak"      = "Not str republican",
+      "Independent, near rep" = "Ind,near rep",
+      "Independent, near dem" = "Ind,near dem",
+      "Democrat, weak"        = "Not str democrat",
+      "Democrat, strong"      = "Strong democrat"
+    )
+  ) |>
+  count(partyid)
+```
+
+###
+
+`fct_recode()` will leave the levels that aren't explicitly mentioned as is, and will warn you if you accidentally refer to a level that doesn't exist.
+So "No answer", "Don't know", "Other party", and "Independent" keep their names, and every count is the same as before.
+
+### Exercise 3
+
+Also combine "No answer", "Don't know", and "Other party" into a single level, "Other". Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: factor-levels-3
+#| echo: false
+learnr2::question(
+  "Also combine \"No answer\", \"Don't know\", and \"Other party\" into a single level, \"Other\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-levels-3-answer
+#| echo: true
+gss_cat |>
+  mutate(
+    partyid = fct_recode(partyid,
+      "Republican, strong"    = "Strong republican",
+      "Republican, weak"      = "Not str republican",
+      "Independent, near rep" = "Ind,near rep",
+      "Independent, near dem" = "Ind,near dem",
+      "Democrat, weak"        = "Not str democrat",
+      "Democrat, strong"      = "Strong democrat",
+      "Other"                 = "No answer",
+      "Other"                 = "Don't know",
+      "Other"                 = "Other party"
+    )
+  ) |>
+  count(partyid)
+```
+
+###
+
+Use this technique with care: if you group together categories that are truly different, you will end up with misleading results.
+The new "Other" level holds 548 respondents: 154 who gave no answer, 1 who didn't know, and 393 who named another party.
+
+### Exercise 4
+
+Replace the code in that chunk so that, starting from the original levels, it lumps the smallest party levels into "Other" automatically, and then counts the respondents of each level. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: factor-levels-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that, starting from the original levels, it lumps the smallest party levels into \"Other\" automatically, and then counts the respondents of each level. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-levels-4-answer
+#| echo: true
+gss_cat |>
+  mutate(partyid = fct_lump_lowfreq(partyid)) |>
+  count(partyid)
+```
+
+###
+
+`fct_lump_lowfreq()` is a simple starting point that progressively lumps the smallest group categories into "Other", always keeping "Other" as the smallest category.
+It chose the same three levels you combined by hand, so "Other" again holds 548 respondents.
+
+### Exercise 5
+
+Replace the code in that chunk so that it collapses the party levels into four groups, `rep` (Republicans of either strength), `ind` (the three independent levels), `dem` (Democrats of either strength), and `other` (everything else), and then counts the respondents in each group. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: factor-levels-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it collapses the party levels into four groups, rep (Republicans of either strength), ind (the three independent levels), dem (Democrats of either strength), and other (everything else), and then counts the respondents in each group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-levels-5-answer
+#| echo: true
+gss_cat |>
+  mutate(
+    partyid = fct_collapse(partyid,
+      "other" = c("No answer", "Don't know", "Other party"),
+      "rep" = c("Strong republican", "Not str republican"),
+      "ind" = c("Ind,near rep", "Independent", "Ind,near dem"),
+      "dem" = c("Not str democrat", "Strong democrat")
+    )
+  ) |>
+  count(partyid)
+```
+
+###
+
+If you want to collapse a lot of levels, `fct_collapse()` is a useful variant of `fct_recode()`.
+Independents, at 8,409, outnumber both Democrats (7,180) and Republicans (5,346).
+
+### Exercise 6
+
+Count the respondents in each group in each year of the survey, instead of over all the years together. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: factor-levels-6
+#| echo: false
+learnr2::question(
+  "Count the respondents in each group in each year of the survey, instead of over all the years together. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-levels-6-answer
+#| echo: true
+gss_cat |>
+  mutate(
+    partyid = fct_collapse(partyid,
+      "other" = c("No answer", "Don't know", "Other party"),
+      "rep" = c("Strong republican", "Not str republican"),
+      "ind" = c("Ind,near rep", "Independent", "Ind,near dem"),
+      "dem" = c("Not str democrat", "Strong democrat")
+    )
+  ) |>
+  count(year, partyid)
+```
+
+###
+
+The table has 32 rows, one for each of the four groups in each of the eight survey years, 2000 to 2014.
+In 2000, 1,152 respondents were independents, 921 were Democrats, and 684 were Republicans.
+
+### Exercise 7
+
+Plot the counts, with year on the x-axis, the number of respondents on the y-axis, and one line, in its own color, for each group. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: factor-levels-7
+#| echo: false
+learnr2::question(
+  "Plot the counts, with year on the x-axis, the number of respondents on the y-axis, and one line, in its own color, for each group. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-levels-7-answer
+#| echo: true
+#| fig-alt: "Line plot of the number of respondents in each party group by year, from 2000 to 2014, with lines for other, rep, ind, and dem. The rep, ind, and dem lines all jump up in 2006 and fall back in 2008."
+gss_cat |>
+  mutate(
+    partyid = fct_collapse(partyid,
+      "other" = c("No answer", "Don't know", "Other party"),
+      "rep" = c("Strong republican", "Not str republican"),
+      "ind" = c("Ind,near rep", "Independent", "Ind,near dem"),
+      "dem" = c("Not str democrat", "Strong democrat")
+    )
+  ) |>
+  count(year, partyid) |>
+  ggplot(aes(x = year, y = n, color = partyid)) +
+  geom_line()
+```
+
+###
+
+Every line jumps in 2006 because the survey asked 4,510 people that year, against 1,974 to 2,817 in every other year.
+A count mixes the size of a party with the size of the sample, so comparing years needs each group's share of its year.
+
+### Exercise 8
+
+Replace the plot with a table that adds, to each count, the proportion of that year's respondents in the group. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: factor-levels-8
+#| echo: false
+learnr2::question(
+  "Replace the plot with a table that adds, to each count, the proportion of that year's respondents in the group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-levels-8-answer
+#| echo: true
+gss_cat |>
+  mutate(
+    partyid = fct_collapse(partyid,
+      "other" = c("No answer", "Don't know", "Other party"),
+      "rep" = c("Strong republican", "Not str republican"),
+      "ind" = c("Ind,near rep", "Independent", "Ind,near dem"),
+      "dem" = c("Not str democrat", "Strong democrat")
+    )
+  ) |>
+  count(year, partyid) |>
+  mutate(prop = n / sum(n), .by = year)
+```
+
+###
+
+The four proportions in each year add up to 1.
+In 2000, 40.9% of respondents were independents, 32.7% Democrats, and 24.3% Republicans.
+
+### Exercise 9
+
+Plot the proportions, with year on the x-axis and one line, in its own color, for each group. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: factor-levels-9
+#| echo: false
+learnr2::question(
+  "Plot the proportions, with year on the x-axis and one line, in its own color, for each group. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-levels-9-answer
+#| echo: true
+#| fig-alt: "Line plot of the proportion of respondents in each party group by year, from 2000 to 2014. The ind line is highest, near 0.4, dem is next, near 0.33, rep falls from about 0.29 in 2004 to about 0.21 in 2014, and other stays near 0.03. The legend lists other, rep, ind, dem, which is not the order of the lines."
+gss_cat |>
+  mutate(
+    partyid = fct_collapse(partyid,
+      "other" = c("No answer", "Don't know", "Other party"),
+      "rep" = c("Strong republican", "Not str republican"),
+      "ind" = c("Ind,near rep", "Independent", "Ind,near dem"),
+      "dem" = c("Not str democrat", "Strong democrat")
+    )
+  ) |>
+  count(year, partyid) |>
+  mutate(prop = n / sum(n), .by = year) |>
+  ggplot(aes(x = year, y = prop, color = partyid)) +
+  geom_line()
+```
+
+###
+
+The 2006 jump is gone, and the Republican line falls from 29.2% in 2004 to 21.2% in 2014.
+The legend lists the groups in the order of their levels, other, rep, ind, dem, while at the right edge the lines run ind, dem, rep, other from top to bottom.
+
+### Exercise 10
+
+Reorder the groups so that the legend lists them in the same order as the lines at the right edge of the plot. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: factor-levels-10
+#| echo: false
+learnr2::question(
+  "Reorder the groups so that the legend lists them in the same order as the lines at the right edge of the plot. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-levels-10-answer
+#| echo: true
+#| fig-alt: "The same line plot of party group proportions by year, now with the legend in the order ind, dem, rep, other, which matches the order of the lines at the right edge of the plot."
+gss_cat |>
+  mutate(
+    partyid = fct_collapse(partyid,
+      "other" = c("No answer", "Don't know", "Other party"),
+      "rep" = c("Strong republican", "Not str republican"),
+      "ind" = c("Ind,near rep", "Independent", "Ind,near dem"),
+      "dem" = c("Not str democrat", "Strong democrat")
+    )
+  ) |>
+  count(year, partyid) |>
+  mutate(prop = n / sum(n), .by = year) |>
+  mutate(partyid = fct_reorder2(partyid, year, prop)) |>
+  ggplot(aes(x = year, y = prop, color = partyid)) +
+  geom_line()
+```
+
+###
+
+`fct_reorder2(.f, .x, .y)` reorders the factor `.f` by the `.y` values associated with the largest `.x` values.
+This makes the plot easier to read because the colors of the line on the far right of the plot will match the legend.
+
+### Exercise 11
+
+Give the four groups names that a reader would understand: Republican, Independent, Democrat, and Other. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: factor-levels-11
+#| echo: false
+learnr2::question(
+  "Give the four groups names that a reader would understand: Republican, Independent, Democrat, and Other. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-levels-11-answer
+#| echo: true
+#| fig-alt: "The same line plot of party group proportions by year, with the legend now reading Independent, Democrat, Republican, and Other."
+gss_cat |>
+  mutate(
+    partyid = fct_collapse(partyid,
+      "Other" = c("No answer", "Don't know", "Other party"),
+      "Republican" = c("Strong republican", "Not str republican"),
+      "Independent" = c("Ind,near rep", "Independent", "Ind,near dem"),
+      "Democrat" = c("Not str democrat", "Strong democrat")
+    )
+  ) |>
+  count(year, partyid) |>
+  mutate(prop = n / sum(n), .by = year) |>
+  mutate(partyid = fct_reorder2(partyid, year, prop)) |>
+  ggplot(aes(x = year, y = prop, color = partyid)) +
+  geom_line()
+```
+
+###
+
+The new names are new values for the same levels, so the lines and their order do not change.
+The default colors, though, make Independents red, Democrats green, and Republicans teal, which fights the colors Americans expect.
+
+### Exercise 12
+
+Improve the plot. Color Republicans red, Democrats blue, and the other two groups in neutral colors. Add a title, axis labels, a legend titled "Party", and a caption naming the source. Show the proportions as percentages. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: factor-levels-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Color Republicans red, Democrats blue, and the other two groups in neutral colors. Add a title, axis labels, a legend titled \"Party\", and a caption naming the source. Show the proportions as percentages. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-levels-12-answer
+#| echo: true
+#| fig-alt: "Line plot of the percentage of respondents who are Independent, Democrat, Republican, or Other, by year, from 2000 to 2014. Independents are the largest group every year, at about 35% to 43%, Democrats hold near 33%, and Republicans fall from 29% in 2004 to 21% in 2014."
+gss_cat |>
+  mutate(
+    partyid = fct_collapse(partyid,
+      "Other" = c("No answer", "Don't know", "Other party"),
+      "Republican" = c("Strong republican", "Not str republican"),
+      "Independent" = c("Ind,near rep", "Independent", "Ind,near dem"),
+      "Democrat" = c("Not str democrat", "Strong democrat")
+    )
+  ) |>
+  count(year, partyid) |>
+  mutate(prop = n / sum(n), .by = year) |>
+  mutate(partyid = fct_reorder2(partyid, year, prop)) |>
+  ggplot(aes(x = year, y = prop, color = partyid)) +
+  geom_line() +
+  scale_color_manual(
+    values = c(
+      Independent = "purple",
+      Democrat = "blue",
+      Republican = "red",
+      Other = "gray50"
+    )
+  ) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Party Affiliation of Americans, 2000-2014",
+    subtitle = "Independents are the largest group, and Republicans fell from 29% in 2004 to 21%",
+    x = "Year",
+    y = "Share of respondents",
+    color = "Party",
+    caption = "Source: forcats package, General Social Survey, 2000-2014"
+  )
+```
+
+###
+
+Independents were the largest group in every survey year, from 35.2% in 2004 to 42.9% in 2014, while Democrats stayed between 31.8% and 35.6%.
+The Independent line includes the independents who lean toward a party, such as "Ind,near rep", which grew from 8.5% of respondents in 2004 to 9.8% in 2014.
+
+## Summary
+
+This tutorial covered [Chapter 16: Factors](https://r4ds.hadley.nz/factors.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how **forcats** changes the order and the values of a factor's levels, using the General Social Survey to compare TV watching across religions and party affiliation across years.
+
+For the many **forcats** functions this tutorial did not use, skim the package's [reference index](https://forcats.tidyverse.org/reference/index.html). For the history of factors in R, and how the tidyverse handles them, read Amelia McNamara and Nicholas Horton's paper, [*Wrangling categorical data in R*](https://peerj.com/preprints/3163/).
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/factors/blob/main/analysis.qmd
+```
+
+###
+
+Created with the `ordered()` function, ordered factors imply a strict ordering between levels, but don't specify anything about the magnitude of the differences between the levels.
+You use ordered factors when you know the levels are ranked, but there's no precise numerical ranking.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/factors/
+```
+
+###
+
+More broadly, however, certain fields (particularly the social sciences) do use ordered factors extensively.
+In these contexts, it's important to correctly identify them so that other analysis packages can offer the appropriate behavior.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "factors")
+```

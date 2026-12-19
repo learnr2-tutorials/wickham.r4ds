@@ -1,5 +1,7 @@
 # wickham.r4ds (development version)
 
+* Added the tutorial for Chapter 16, *Factors* (`factors`).
+
 * Added the tutorial for Chapter 12, *Logical Vectors* (`logical-vectors`):
   the flights that never arrived, and each airline's on-time record.
 

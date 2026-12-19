@@ -25,6 +25,7 @@
 #'   \item \strong{Logical Vectors} (logical-vectors): Chapter 12 --- comparisons, missing values, Boolean algebra, \%in\%, any(), all(), sum() and mean() of logical vectors, logical subsetting, if_else(), case_when()
 #'   \item \strong{Numbers} (numbers): Chapter 13 --- counts and weighted counts, recycling, modular arithmetic, ranks, center, quantiles, spread, distributions, and positions
 #'   \item \strong{Strings} (strings): Chapter 14 --- str_c(), str_glue(), and str_flatten(); separating strings into rows and columns, and debugging the separation; str_length() and str_sub(); encodings, accented letters, and locale-dependent sorting
+#'   \item \strong{Factors} (factors): Chapter 16 --- factor levels, ordering by frequency and by another variable, recoding, lumping, and collapsing levels, ordered factors
 #' }
 #'
 #' @section Running Tutorials:
