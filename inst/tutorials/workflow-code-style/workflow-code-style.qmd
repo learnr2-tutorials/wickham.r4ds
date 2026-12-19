@@ -1,0 +1,1209 @@
+---
+title: "Workflow: Code Style"
+subtitle: "The tidyverse style guide's rules for names, spaces, pipes, and ggplot2, the styler package, and why the planes with the most extreme average delays flew the fewest flights."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 4
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(nycflights13)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 4: Workflow: code style](https://r4ds.hadley.nz/workflow-style.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn the most important rules of the [tidyverse style guide](https://style.tidyverse.org), for names, spaces, pipes, and **[ggplot2](https://ggplot2.tidyverse.org/)** code, and how the **[styler](https://styler.r-lib.org)** package restyles code for you.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `workflow-code-style`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Workflow: Code Style"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named workflow-code-style. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Workflow: Code Style\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Even as a very new programmer, it's a good idea to work on your code style.
+Using a consistent style makes it easier for others (including future-you!) to read your work and is particularly important if you need to get help from someone else.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)** and **[nycflights13](https://github.com/tidyverse/nycflights13)**, with `#| message: false` so the startup messages stay out of the rendered page. Install either one if you do not have it. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse and nycflights13, with #| message: false so the startup messages stay out of the rendered page. Install either one if you do not have it. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(nycflights13)
+```
+
+###
+
+We'll use the tidyverse and nycflights13 packages for code examples in this chapter.
+**nycflights13** comes from the US Bureau of Transportation Statistics, and its `flights` data frame holds every flight that departed one of New York City's three airports in 2013.
+
+## Names, spaces, and pipes
+
+This topic computes the average arrival delay of each plane in `flights`, and styles the code by the book's rules as it grows. It ends with a plot that shows which of those averages to trust.
+
+### Exercise 1
+
+Add a chunk that prints `flights`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-spaces-and-pipes-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that prints flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-spaces-and-pipes-1-answer
+#| echo: true
+flights
+```
+
+###
+
+`flights` has 336,776 rows, one for each flight, and 19 columns.
+`tailnum` is the plane's tail number, the registration that identifies each aircraft, so the rows that share a tail number are the flights of one plane.
+
+### Exercise 2
+
+Replace the code in that chunk so that it shows the flights that have no tail number. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-spaces-and-pipes-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the flights that have no tail number. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-spaces-and-pipes-2-answer
+#| echo: true
+flights |>
+  filter(is.na(tailnum))
+```
+
+###
+
+Every one of these 2,512 flights is also missing its departure time, so none of them left the gate.
+`|>` should always have a space before it and should typically be the last thing on a line.
+
+### Exercise 3
+
+Change the code so that it keeps only the flights that have both an arrival delay and a tail number, and counts the flights of each plane, busiest plane first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-spaces-and-pipes-3
+#| echo: false
+learnr2::question(
+  "Change the code so that it keeps only the flights that have both an arrival delay and a tail number, and counts the flights of each plane, busiest plane first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-spaces-and-pipes-3-answer
+#| echo: true
+flights |>
+  filter(!is.na(arr_delay), !is.na(tailnum)) |>
+  count(tailnum, sort = TRUE)
+```
+
+###
+
+If the function doesn't have named arguments (like `select()` or `filter()`), keep everything on one line unless it doesn't fit, in which case you should put each argument on its own line.
+N725MQ, the busiest of these 4,037 planes, flew 544 flights, about one and a half a day.
+
+### Exercise 4
+
+Instead of counting the flights, compute each plane's average arrival delay and its number of flights. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-spaces-and-pipes-4
+#| echo: false
+learnr2::question(
+  "Instead of counting the flights, compute each plane's average arrival delay and its number of flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-spaces-and-pipes-4-answer
+#| echo: true
+flights |>
+  filter(!is.na(arr_delay), !is.na(tailnum)) |>
+  group_by(tailnum) |>
+  summarize(
+    delay = mean(arr_delay),
+    n = n()
+  )
+```
+
+###
+
+If the function you're piping into has named arguments (like `mutate()` or `summarize()`), put each argument on a new line.
+The first plane, D942DN, flew 4 flights and arrived an average of 31.5 minutes late.
+
+### Exercise 5
+
+Rewrite the code in that chunk as a single line, with no spaces at all. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-spaces-and-pipes-5
+#| echo: false
+learnr2::question(
+  "Rewrite the code in that chunk as a single line, with no spaces at all. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-spaces-and-pipes-5-answer
+#| echo: true
+flights|>filter(!is.na(arr_delay),!is.na(tailnum))|>group_by(tailnum)|>summarize(delay=mean(arr_delay),n=n())
+```
+
+###
+
+Good coding style is like correct punctuation: you can manage without it, butitsuremakesthingseasiertoread.
+Your page shows the same table as before, because R reads the two versions of the code in exactly the same way.
+
+### Exercise 6
+
+Install the **styler** package if you do not have it. In the R Terminal, run:
+
+```r
+styler::style_file("analysis.qmd")
+```
+
+CP/CR.
+
+```{r}
+#| label: names-spaces-and-pipes-6
+#| echo: false
+learnr2::question(
+  "Install the styler package if you do not have it. In the R Terminal, run: styler::style_file(\"analysis.qmd\") CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Styling  1  files:
+ analysis.qmd ℹ
+────────────────────────────────────────
+Status	Count	Legend
+✔ 	0	File unchanged.
+ℹ 	1	File changed.
+✖ 	0	Styling threw an error.
+────────────────────────────────────────
+Please review the changes carefully!
+```
+
+###
+
+Styling your code will feel a bit tedious to start with, but if you practice it, it will soon become second nature.
+Additionally, there are some great tools to quickly restyle existing code, like the [**styler**](https://styler.r-lib.org) package by Lorenz Walthert.
+
+### Exercise 7
+
+**styler** rewrote `analysis.qmd` in place. Render. Your page shows the same table.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-spaces-and-pipes-7
+#| echo: false
+learnr2::question(
+  "styler rewrote analysis.qmd in place. Render. Your page shows the same table. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+flights |>
+  filter(!is.na(arr_delay), !is.na(tailnum)) |>
+  group_by(tailnum) |>
+  summarize(delay = mean(arr_delay), n = n())
+```
+
+###
+
+**styler** put spaces around `|>` and `=`, put a space after each comma, and started a new line after each `|>`, but it left both arguments of `summarize()` on one line.
+After the first step of the pipeline, indent each line by two spaces.
+
+### Exercise 8
+
+Put each argument of `summarize()` on its own line, with the closing parenthesis on a line of its own. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-spaces-and-pipes-8
+#| echo: false
+learnr2::question(
+  "Put each argument of summarize() on its own line, with the closing parenthesis on a line of its own. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+flights |>
+  filter(!is.na(arr_delay), !is.na(tailnum)) |>
+  group_by(tailnum) |>
+  summarize(
+    delay = mean(arr_delay),
+    n = n()
+  )
+```
+
+###
+
+If you're putting each argument on its own line, indent by an extra two spaces.
+Make sure `)` is on its own line, and un-indented to match the horizontal position of the function name.
+
+### Exercise 9
+
+Save the result as `plane_delays`, and print `plane_delays` below the code that makes it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-spaces-and-pipes-9
+#| echo: false
+learnr2::question(
+  "Save the result as plane_delays, and print plane_delays below the code that makes it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-spaces-and-pipes-9-answer
+#| echo: true
+plane_delays <- flights |>
+  filter(!is.na(arr_delay), !is.na(tailnum)) |>
+  group_by(tailnum) |>
+  summarize(
+    delay = mean(arr_delay),
+    n = n()
+  )
+
+plane_delays
+```
+
+###
+
+Remember that variable names (those created by `<-` and those created by `mutate()`) should use only lowercase letters, numbers, and `_`.
+Whenever you can give something an informative name, you should give it an informative name, for example when you fundamentally change the structure of the data, e.g., after pivoting or summarizing.
+
+### Exercise 10
+
+Replace the line that prints `plane_delays` with code that sorts the planes by their average delay, longest first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-spaces-and-pipes-10
+#| echo: false
+learnr2::question(
+  "Replace the line that prints plane_delays with code that sorts the planes by their average delay, longest first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-spaces-and-pipes-10-answer
+#| echo: true
+plane_delays <- flights |>
+  filter(!is.na(arr_delay), !is.na(tailnum)) |>
+  group_by(tailnum) |>
+  summarize(
+    delay = mean(arr_delay),
+    n = n()
+  )
+
+plane_delays |>
+  arrange(desc(delay))
+```
+
+###
+
+Each of the eight planes with the longest average delays flew just one flight, such as N844MH, whose one flight arrived 320 minutes late.
+An average of one flight tells you about that flight, not about the plane.
+
+### Exercise 11
+
+Replace the sorted table with a scatterplot of each plane's average delay against its number of flights. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: names-spaces-and-pipes-11
+#| echo: false
+learnr2::question(
+  "Replace the sorted table with a scatterplot of each plane's average delay against its number of flights. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-spaces-and-pipes-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of delay, on the y-axis, against n, on the x-axis, with one point per plane. The points spread from about -50 to 320 at the far left, where n is small, and narrow into a band between about -10 and 30 as n grows toward 500."
+plane_delays <- flights |>
+  filter(!is.na(arr_delay), !is.na(tailnum)) |>
+  group_by(tailnum) |>
+  summarize(
+    delay = mean(arr_delay),
+    n = n()
+  )
+
+plane_delays |>
+  ggplot(aes(x = n, y = delay)) +
+  geom_point()
+```
+
+###
+
+The planes with ten or fewer flights average anywhere from 53 minutes early to 320 minutes late.
+The planes with 200 or more flights all average between 10 minutes early and 30 minutes late, because an average over many flights lets the unusual ones cancel out.
+
+### Exercise 12
+
+Keep only the planes with more than 10 flights in the plot. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: names-spaces-and-pipes-12
+#| echo: false
+learnr2::question(
+  "Keep only the planes with more than 10 flights in the plot. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-spaces-and-pipes-12-answer
+#| echo: true
+#| fig-alt: "Scatterplot of delay against n for the planes with more than 10 flights. The points spread from about -30 to 65 where n is small, and narrow into a band between about -10 and 30 as n grows toward 500."
+plane_delays <- flights |>
+  filter(!is.na(arr_delay), !is.na(tailnum)) |>
+  group_by(tailnum) |>
+  summarize(
+    delay = mean(arr_delay),
+    n = n()
+  )
+
+plane_delays |>
+  filter(n > 10) |>
+  ggplot(aes(x = n, y = delay)) +
+  geom_point()
+```
+
+###
+
+That drops 640 of the 4,037 planes and keeps 3,397, whose averages run from about 30 minutes early to about 67 minutes late.
+The chapter's own exercises use the same cutoff, `filter(n > 10)`, when they summarize delays.
+
+### Exercise 13
+
+Improve the plot. Add a title, axis labels with units, and a caption naming the source and the number of planes shown. Add a subtitle which states the main thing you learn from the plot. Make the points partly transparent, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: names-spaces-and-pipes-13
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, and a caption naming the source and the number of planes shown. Add a subtitle which states the main thing you learn from the plot. Make the points partly transparent, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-spaces-and-pipes-13-answer
+#| echo: true
+#| fig-alt: "Scatterplot of average arrival delay, in minutes, against number of flights, for the planes with more than 10 flights, with partly transparent points. Planes with fewer flights have more extreme average delays, and the averages narrow into a band between about -10 and 30 minutes for the busiest planes."
+plane_delays <- flights |>
+  filter(!is.na(arr_delay), !is.na(tailnum)) |>
+  group_by(tailnum) |>
+  summarize(
+    delay = mean(arr_delay),
+    n = n()
+  )
+
+plane_delays |>
+  filter(n > 10) |>
+  ggplot(aes(x = n, y = delay)) +
+  geom_point(alpha = 0.3) +
+  theme_minimal() +
+  labs(
+    title = "Average Arrival Delay and Number of Flights, by Plane",
+    subtitle = "Planes with fewer flights have more extreme average delays",
+    x = "Number of flights",
+    y = "Average arrival delay (minutes)",
+    caption = "3,397 planes with more than 10 flights\nSource: nycflights13 package, Bureau of Transportation Statistics, 2013"
+  )
+```
+
+###
+
+Of the five planes with the earliest average arrivals, four fly for Alaska Airlines (carrier `AS`) and one for Hawaiian Airlines (`HA`).
+From New York, Alaska flies only from Newark to Seattle, and Hawaiian only from JFK to Honolulu.
+
+### Exercise 14
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Plot average delay by plane
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: names-spaces-and-pipes-14
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Plot average delay by plane In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+4c1e9a7 (HEAD -> main, origin/main) Plot average delay by plane
+a62d0f3 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+As a general rule of thumb, it's better to prefer long, descriptive names that are easy to understand rather than concise names that are fast to type.
+Short names save relatively little time when writing code (especially since autocomplete will help you finish typing them), but it can be time-consuming when you come back to old code and are forced to puzzle out a cryptic abbreviation.
+
+## ggplot2 and sectioning comments
+
+This topic computes the average speed of the flights to each destination and plots it against their distance, styling the plot's code by the same rules as the pipe. It ends by splitting the long chunk into two named parts, each marked with a sectioning comment.
+
+### Exercise 1
+
+Start a new chunk that adds a column to `flights` with each flight's speed, in miles per hour, and shows only the origin, the destination, the distance, the air time, and the speed. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that adds a column to flights with each flight's speed, in miles per hour, and shows only the origin, the destination, the distance, the air time, and the speed. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-1-answer
+#| echo: true
+flights |>
+  mutate(
+    speed = distance / air_time * 60
+  ) |>
+  select(origin, dest, distance, air_time, speed)
+```
+
+###
+
+`distance` is in miles and `air_time` in minutes, so multiplying their ratio by 60 gives miles per hour.
+Put spaces on either side of mathematical operators apart from `^` (i.e. `+`, `-`, `==`, `<`, ...), and around the assignment operator (`<-`).
+
+### Exercise 2
+
+Sort the flights by speed, fastest first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-2
+#| echo: false
+learnr2::question(
+  "Sort the flights by speed, fastest first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-2-answer
+#| echo: true
+flights |>
+  mutate(
+    speed = distance / air_time * 60
+  ) |>
+  select(origin, dest, distance, air_time, speed) |>
+  arrange(desc(speed))
+```
+
+###
+
+The fastest flight covered the 762 miles from LaGuardia to Atlanta in 65 minutes, an average of 703 mph, more than 50 mph faster than any other.
+The median flight on that route spent 112 minutes in the air, so this one's air time is suspect.
+
+### Exercise 3
+
+Instead of showing single flights, compute for each destination the average distance, the average speed, and the number of flights. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-3
+#| echo: false
+learnr2::question(
+  "Instead of showing single flights, compute for each destination the average distance, the average speed, and the number of flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-3-answer
+#| echo: true
+flights |>
+  mutate(
+    speed = distance / air_time * 60
+  ) |>
+  group_by(dest) |>
+  summarize(
+    distance = mean(distance),
+    speed = mean(speed, na.rm = TRUE),
+    n = n()
+  )
+```
+
+###
+
+The flights went to 105 destinations, such as ANC, Anchorage, 3,370 miles away, which had only 8 flights.
+It's OK to add extra spaces if it improves alignment.
+
+### Exercise 4
+
+Add spaces inside `summarize()` so that its `=` signs line up in one column. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-4
+#| echo: false
+learnr2::question(
+  "Add spaces inside summarize() so that its = signs line up in one column. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+flights |>
+  mutate(
+    speed = distance / air_time * 60
+  ) |>
+  group_by(dest) |>
+  summarize(
+    distance = mean(distance),
+    speed    = mean(speed, na.rm = TRUE),
+    n        = n()
+  )
+```
+
+###
+
+The names of the three summaries now read straight down the left, and the calculations straight down the right.
+This makes it easier to skim the code.
+
+### Exercise 5
+
+Sort the destinations by their number of flights, fewest first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-5
+#| echo: false
+learnr2::question(
+  "Sort the destinations by their number of flights, fewest first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-5-answer
+#| echo: true
+flights |>
+  mutate(
+    speed = distance / air_time * 60
+  ) |>
+  group_by(dest) |>
+  summarize(
+    distance = mean(distance),
+    speed    = mean(speed, na.rm = TRUE),
+    n        = n()
+  ) |>
+  arrange(n)
+```
+
+###
+
+LGA, one of the two destinations with a single flight, is LaGuardia, one of New York City's own airports, 17 miles away.
+Its speed is `NaN`, "not a number," which is what `mean()` returns when it removes every value as missing.
+
+### Exercise 6
+
+Replace the code in that chunk so that it shows the flights in `flights` whose destination is LaGuardia, `"LGA"`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the flights in flights whose destination is LaGuardia, \"LGA\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-6-answer
+#| echo: true
+flights |>
+  filter(dest == "LGA")
+```
+
+###
+
+The one flight to LaGuardia, scheduled by US Airways (carrier `US`) to leave Newark at 1:06 am on July 27, never departed, so it has no air time and no speed.
+It also has no tail number, so it is one of the 2,512 flights that the previous topic left out.
+
+### Exercise 7
+
+Replace the code in that chunk with a scatterplot of each destination's average speed against its average distance. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a scatterplot of each destination's average speed against its average distance. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-7-answer
+#| echo: true
+#| fig-alt: "Scatterplot of speed against distance, with one point per destination. Speed rises steeply from about 175 to 400 over the first 1,000 or so of distance, then levels off between about 400 and 490, with one point far to the right near 5,000."
+flights |>
+  mutate(
+    speed = distance / air_time * 60
+  ) |>
+  group_by(dest) |>
+  summarize(
+    distance = mean(distance),
+    speed    = mean(speed, na.rm = TRUE),
+    n        = n()
+  ) |>
+  ggplot(aes(x = distance, y = speed)) +
+  geom_point()
+```
+
+###
+
+The same basic rules that apply to the pipe also apply to ggplot2; just treat `+` the same way as `|>`.
+The warning under your plot says that 1 row was removed: LaGuardia, whose speed is `NaN`.
+
+### Exercise 8
+
+Beneath the points, add a thick, light gray smooth curve with no confidence band. Put each argument of the curve's function on its own line. Add `#| warning: false` and `#| message: false` to the chunk, so that the warning about LaGuardia and the message about the curve no longer appear. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-8
+#| echo: false
+learnr2::question(
+  "Beneath the points, add a thick, light gray smooth curve with no confidence band. Put each argument of the curve's function on its own line. Add #| warning: false and #| message: false to the chunk, so that the warning about LaGuardia and the message about the curve no longer appear. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-8-answer
+#| echo: true
+#| fig-alt: "Scatterplot of speed against distance, with one point per destination, drawn over a thick light gray smooth curve. The curve climbs steeply over the first 1,000 or so of distance and then flattens out."
+#| warning: false
+#| message: false
+flights |>
+  mutate(
+    speed = distance / air_time * 60
+  ) |>
+  group_by(dest) |>
+  summarize(
+    distance = mean(distance),
+    speed    = mean(speed, na.rm = TRUE),
+    n        = n()
+  ) |>
+  ggplot(aes(x = distance, y = speed)) +
+  geom_smooth(
+    span = 0.5,
+    se = FALSE,
+    color = "gray80",
+    linewidth = 4
+  ) +
+  geom_point()
+```
+
+###
+
+Watch for the transition from `|>` to `+`.
+We wish this transition wasn't necessary, but unfortunately, ggplot2 was written before the pipe was discovered.
+
+### Exercise 9
+
+Replace the plot with a table of the destinations, sorted by average speed, fastest first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-9
+#| echo: false
+learnr2::question(
+  "Replace the plot with a table of the destinations, sorted by average speed, fastest first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-9-answer
+#| echo: true
+flights |>
+  mutate(
+    speed = distance / air_time * 60
+  ) |>
+  group_by(dest) |>
+  summarize(
+    distance = mean(distance),
+    speed    = mean(speed, na.rm = TRUE),
+    n        = n()
+  ) |>
+  arrange(desc(speed))
+```
+
+###
+
+The six fastest destinations are Anchorage, Honolulu, and four Caribbean airports, such as SJU, San Juan, at 486 mph, while LAX, Los Angeles, averages only 453 mph despite being farther away.
+Flights west to California fly into the jet stream, the strong winds that blow from west to east across the United States, while flights south to the Caribbean do not.
+
+### Exercise 10
+
+Put the plot from Exercise 8 back. This time, first save the summary of each destination as `dest_speeds`, and then plot `dest_speeds`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-10
+#| echo: false
+learnr2::question(
+  "Put the plot from Exercise 8 back. This time, first save the summary of each destination as dest_speeds, and then plot dest_speeds. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| warning: false
+#| message: false
+dest_speeds <- flights |>
+  mutate(
+    speed = distance / air_time * 60
+  ) |>
+  group_by(dest) |>
+  summarize(
+    distance = mean(distance),
+    speed    = mean(speed, na.rm = TRUE),
+    n        = n()
+  )
+
+dest_speeds |>
+  ggplot(aes(x = distance, y = speed)) +
+  geom_smooth(
+    span = 0.5,
+    se = FALSE,
+    color = "gray80",
+    linewidth = 4
+  ) +
+  geom_point()
+```
+
+###
+
+Finally, be wary of writing very long pipes, say longer than 10-15 lines.
+Try to break them up into smaller sub-tasks, giving each task an informative name.
+
+### Exercise 11
+
+Add a sectioning comment above each of the chunk's two parts: a comment that names the part, followed by a row of dashes. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-11
+#| echo: false
+learnr2::question(
+  "Add a sectioning comment above each of the chunk's two parts: a comment that names the part, followed by a row of dashes. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| warning: false
+#| message: false
+
+# Summarize flights by destination ----------------
+
+dest_speeds <- flights |>
+  mutate(
+    speed = distance / air_time * 60
+  ) |>
+  group_by(dest) |>
+  summarize(
+    distance = mean(distance),
+    speed    = mean(speed, na.rm = TRUE),
+    n        = n()
+  )
+
+# Plot speed against distance ---------------------
+
+dest_speeds |>
+  ggplot(aes(x = distance, y = speed)) +
+  geom_smooth(
+    span = 0.5,
+    se = FALSE,
+    color = "gray80",
+    linewidth = 4
+  ) +
+  geom_point()
+```
+
+###
+
+As your scripts get longer, you can use **sectioning** comments to break up your file into manageable pieces:
+
+```r
+# Load data --------------------------------------
+
+# Plot data --------------------------------------
+```
+
+### Exercise 12
+
+Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the distances with commas, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the distances with commas, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-12-answer
+#| echo: true
+#| fig-alt: "Scatterplot of average speed, in miles per hour, against average distance, in miles, with one point per destination, over a thick light gray smooth curve. Longer flights fly faster, but speed levels off beyond about 1,000 miles, at between 400 and 490 miles per hour."
+#| warning: false
+#| message: false
+
+# Summarize flights by destination ----------------
+
+dest_speeds <- flights |>
+  mutate(
+    speed = distance / air_time * 60
+  ) |>
+  group_by(dest) |>
+  summarize(
+    distance = mean(distance),
+    speed    = mean(speed, na.rm = TRUE),
+    n        = n()
+  )
+
+# Plot speed against distance ---------------------
+
+dest_speeds |>
+  ggplot(aes(x = distance, y = speed)) +
+  geom_smooth(
+    span = 0.5,
+    se = FALSE,
+    color = "gray80",
+    linewidth = 4
+  ) +
+  geom_point() +
+  scale_x_continuous(labels = scales::label_comma()) +
+  theme_minimal() +
+  labs(
+    title = "Average Speed and Distance of Flights from New York City, by Destination",
+    subtitle = "Longer flights fly faster, but speed levels off beyond about 1,000 miles",
+    x = "Average distance (miles)",
+    y = "Average speed (mph)",
+    caption = "Source: nycflights13 package, Bureau of Transportation Statistics, 2013"
+  )
+```
+
+###
+
+Short flights spend much of their air time climbing and descending, so they average far less than cruising speed: 176 mph to PHL, Philadelphia, only 94 miles away.
+Every destination more than 1,000 miles away averages between 403 and 490 mph.
+
+## Summary
+
+This tutorial covered [Chapter 4: Workflow: code style](https://r4ds.hadley.nz/workflow-style.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned the most important rules of the tidyverse style guide, for names, spaces, pipes, and **ggplot2** code, and how the **styler** package restyles code for you.
+
+For every rule, with examples, read the [tidyverse style guide](https://style.tidyverse.org) itself. For more about **styler**, such as restyling every file in a project at once, see the [styler website](https://styler.r-lib.org).
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/workflow-code-style/blob/main/analysis.qmd
+```
+
+###
+
+Every rule in this tutorial, from the space after a comma to the `)` on its own line, comes from the tidyverse style guide.
+These may feel like a set of arbitrary rules to start with (because they are!) but over time, as you write more code, and share code with more people, you'll see how important a consistent style is.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/workflow-code-style/
+```
+
+###
+
+Your published page hides your code, but anyone who opens `analysis.qmd` in your repo, including you a year from now, reads it.
+And don't forget about the styler package: it's a great way to quickly improve the quality of poorly styled code.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "workflow-code-style")
+```

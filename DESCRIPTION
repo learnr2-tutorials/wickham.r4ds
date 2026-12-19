@@ -35,6 +35,7 @@ Suggests:
     palmerpenguins,
     quarto,
     scales,
+    styler,
     testthat,
     tidyverse
 SystemRequirements: Quarto command line tool

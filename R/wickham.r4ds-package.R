@@ -14,6 +14,7 @@
 #'   \item \strong{Data Visualization} (data-visualization): Chapter 1 --- the penguins data, aesthetic mappings and geoms, global and local mappings, bar charts, histograms, density plots, box plots, stacked bars, and facets
 #'   \item \strong{Workflow: Basics} (workflow-basics): Chapter 2 --- arithmetic, objects and vectors, comments, object names and errors, calling functions
 #'   \item \strong{Data Transformation} (data-transformation): Chapter 3 --- filter, arrange, count, mutate, select, the pipe, group_by and summarize, .by, slice_max, aggregates and sample size
+#'   \item \strong{Workflow: Code Style} (workflow-code-style): Chapter 4 --- names, spaces, pipes, the styler package, ggplot2 code style, long pipes, sectioning comments
 #'   \item \strong{Data Tidying} (data-tidying): Chapter 5 --- tidy data, pivoting longer, many variables in column names, pivoting wider
 #' }
 #'
