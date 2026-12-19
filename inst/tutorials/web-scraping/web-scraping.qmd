@@ -1,0 +1,1219 @@
+---
+title: "Web Scraping"
+subtitle: "Reading web pages with rvest, finding elements with CSS selectors, what fills a web page's HTML, and the order in which the Star Wars films came out."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 24
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(rvest)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 24: Web scraping](https://r4ds.hadley.nz/webscraping.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[rvest](https://rvest.tidyverse.org/)** reads the HTML of a web page, how CSS selectors find the elements you want in it, and how to pull their text and attributes into a tibble.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `web-scraping`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Web Scraping"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named web-scraping. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Web Scraping\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Web scraping is a very useful tool for extracting data from web pages.
+When a site offers an API instead, a set of requests built to return data, the book recommends using it, since an API typically gives more reliable data.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)** and **rvest**, with `#| message: false` so the startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse and rvest, with #| message: false so the startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(rvest)
+```
+
+###
+
+rvest is a member of the tidyverse, but is not a core member so you'll need to load it explicitly.
+In Python, the same job is often done by Beautiful Soup, one of the libraries that inspired **rvest**.
+
+### Exercise 3
+
+Create a `data` directory at the top level of the `web-scraping` repo.
+
+In the bash Terminal, run `ls`. CP/CR.
+
+```{r}
+#| label: introduction-3
+#| echo: false
+learnr2::question(
+  "Create a data directory at the top level of the web-scraping repo. In the bash Terminal, run ls. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis.html  analysis.qmd  analysis_files  data
+```
+
+###
+
+Legalities depend a lot on where you live.
+If the data isn't public, non-personal, or factual or you're scraping the data specifically to make money with it, you'll need to talk to a lawyer.
+
+## Extracting data
+
+To scrape webpages, you need to first understand a little bit about **HTML**, the language that describes web pages.
+This topic reads the home page of **rvest**'s website and uses CSS selectors to find its headings, its links, and what most of its elements are for.
+
+### Exercise 1
+
+The file at the address below is the home page of **rvest**'s website, <https://rvest.tidyverse.org/>, saved on December 19, 2026.
+
+```default
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/web-scraping/data/rvest-home.html
+```
+
+Download it into your `data` directory, keeping the name `rvest-home.html`.
+
+In the bash Terminal, run `ls data`. CP/CR.
+
+```{r}
+#| label: extracting-data-1
+#| echo: false
+learnr2::question(
+  "The file at the address below is the home page of rvest's website, https://rvest.tidyverse.org/, saved on December 19, 2026. https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/web-scraping/data/rvest-home.html Download it into your data directory, keeping the name rvest-home.html. In the bash Terminal, run ls data. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+rvest-home.html
+```
+
+###
+
+To get started scraping, you'll need the URL of the page you want to scrape, which you can usually copy from your web browser.
+The chapter reads this page live, from its URL, so its results change whenever the site does:
+
+```r
+html <- read_html("http://rvest.tidyverse.org/")
+```
+
+### Exercise 2
+
+Add a chunk that reads `data/rvest-home.html` and prints it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: extracting-data-2
+#| echo: false
+learnr2::question(
+  "Add a chunk that reads data/rvest-home.html and prints it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: extracting-data-2-answer
+#| echo: true
+read_html("data/rvest-home.html")
+```
+
+###
+
+Every HTML page must be in an `<html>` element, and it must have two children: `<head>`, which contains document metadata like the page title, and `<body>`, which contains the content you see in the browser.
+Printing the page shows just those two children, each cut off after its first line.
+
+### Exercise 3
+
+Change the code so that it shows the text of the page's title, the `<title>` element. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: extracting-data-3
+#| echo: false
+learnr2::question(
+  "Change the code so that it shows the text of the page's title, the <title> element. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: extracting-data-3-answer
+#| echo: true
+read_html("data/rvest-home.html") |>
+  html_element("title") |>
+  html_text2()
+```
+
+###
+
+CSS is short for cascading style sheets, and is a tool for defining the visual styling of HTML documents.
+CSS includes a miniature language for selecting elements on a page called **CSS selectors**.
+
+### Exercise 4
+
+Change the code so that it shows the text of every paragraph, every `<p>` element, on the page. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: extracting-data-4
+#| echo: false
+learnr2::question(
+  "Change the code so that it shows the text of every paragraph, every <p> element, on the page. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: extracting-data-4-answer
+#| echo: true
+read_html("data/rvest-home.html") |>
+  html_elements("p") |>
+  html_text2()
+```
+
+###
+
+`p` selects all `<p>` elements.
+The last two paragraphs are the page's footer, and "Developed by Hadley Wickham, ." ends oddly because the next thing in it is Posit's logo, an image with no text.
+
+### Exercise 5
+
+Change the code so that it shows the text of every second-level heading, every `<h2>` element, on the page. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: extracting-data-5
+#| echo: false
+learnr2::question(
+  "Change the code so that it shows the text of every second-level heading, every <h2> element, on the page. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: extracting-data-5-answer
+#| echo: true
+read_html("data/rvest-home.html") |>
+  html_elements("h2") |>
+  html_text2()
+```
+
+###
+
+You'll often need to do some experimenting to find a selector that is both specific (i.e. it doesn't select things you don't care about) and sensitive (i.e. it does select everything you care about).
+This selector is sensitive but not specific: Overview, Installation, and Usage head the page's main text, while the other five headings label its sidebar.
+
+### Exercise 6
+
+The page's main text sits inside an element whose `id` is `main`. Change the code so that it shows only the `<h2>` headings inside that element. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: extracting-data-6
+#| echo: false
+learnr2::question(
+  "The page's main text sits inside an element whose id is main. Change the code so that it shows only the <h2> headings inside that element. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: extracting-data-6-answer
+#| echo: true
+read_html("data/rvest-home.html") |>
+  html_elements("#main h2") |>
+  html_text2()
+```
+
+###
+
+`#title` selects the element with the `id` attribute that equals "title".
+Id attributes must be unique within a document, so this will only ever select a single element.
+
+### Exercise 7
+
+Replace the code with a tibble that has one row for each link on the page, the `<a>` elements, and two columns: the link's text and the address it points to. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: extracting-data-7
+#| echo: false
+learnr2::question(
+  "Replace the code with a tibble that has one row for each link on the page, the <a> elements, and two columns: the link's text and the address it points to. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: extracting-data-7-answer
+#| echo: true
+links <- read_html("data/rvest-home.html") |>
+  html_elements("a")
+
+tibble(
+  text = links |> html_text2(),
+  href = links |> html_attr("href")
+)
+```
+
+###
+
+Attributes are also used to record the destination of links (the `href` attribute of `<a>` elements) and the source of images (the `src` attribute of the `<img>` element).
+A scraper that followed all 60 of these links would ask the site for dozens of pages, and the **[polite](https://dmi3kno.github.io/polite/)** package would pause between those requests for you.
+
+### Exercise 8
+
+**[pkgdown](https://pkgdown.r-lib.org/)**, the package that built **rvest**'s website, gives every link that leads to another site the class `external-link`. Change the code so that the tibble holds only those links. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: extracting-data-8
+#| echo: false
+learnr2::question(
+  "pkgdown, the package that built rvest's website, gives every link that leads to another site the class external-link. Change the code so that the tibble holds only those links. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: extracting-data-8-answer
+#| echo: true
+links <- read_html("data/rvest-home.html") |>
+  html_elements(".external-link")
+
+tibble(
+  text = links |> html_text2(),
+  href = links |> html_attr("href")
+)
+```
+
+###
+
+`.title` selects all elements with `class` "title".
+Unlike an id, a class can be shared, and this one marks 24 of the page's 60 links, from **rvest**'s release announcements to its code on GitHub.
+
+### Exercise 9
+
+Replace the code with a count of the elements on the page by tag, such as `a` or `p`, most common first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: extracting-data-9
+#| echo: false
+learnr2::question(
+  "Replace the code with a count of the elements on the page by tag, such as a or p, most common first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: extracting-data-9-answer
+#| echo: true
+tibble(
+  tag = read_html("data/rvest-home.html") |>
+    html_elements("*") |>
+    html_name()
+) |>
+  count(tag, sort = TRUE)
+```
+
+###
+
+There are over 100 HTML elements.
+This page uses 28 of them, and the most common, with 200 elements, is `<span>`, a tag that only marks a stretch of text so that it can be styled.
+
+### Exercise 10
+
+Change the code so that it counts, by tag, only the elements inside the page's four code blocks, the `<pre>` elements. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: extracting-data-10
+#| echo: false
+learnr2::question(
+  "Change the code so that it counts, by tag, only the elements inside the page's four code blocks, the <pre> elements. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: extracting-data-10-answer
+#| echo: true
+tibble(
+  tag = read_html("data/rvest-home.html") |>
+    html_elements("pre *") |>
+    html_name()
+) |>
+  count(tag, sort = TRUE)
+```
+
+###
+
+A space between two selectors means "inside": `pre *` selects every element inside a `<pre>`, just as `#main h2` selected the headings inside the main text.
+So 198 of the page's 200 spans sit in its code blocks, where they color the R code.
+
+### Exercise 11
+
+Replace the code with a bar chart of the number of elements with each of the 10 most common tags, with the tags on the y-axis, most common at the top. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: extracting-data-11
+#| echo: false
+learnr2::question(
+  "Replace the code with a bar chart of the number of elements with each of the 10 most common tags, with the tags on the y-axis, most common at the top. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: extracting-data-11-answer
+#| echo: true
+#| fig-alt: "Horizontal bar chart of the number of elements with each of the 10 most common tags on the rvest home page. The span bar, at 200, is more than three times as long as the next, a, at about 60, and the other eight bars are all under 30."
+tibble(
+  tag = read_html("data/rvest-home.html") |>
+    html_elements("*") |>
+    html_name()
+) |>
+  filter(fct_lump_n(tag, n = 10) != "Other") |>
+  ggplot(aes(y = fct_rev(fct_infreq(tag)))) +
+  geom_bar()
+```
+
+###
+
+The `<span>` bar, at 200, is more than three times as long as the next, `<a>`, at 60.
+Inline tags like `<b>` (bold), `<i>` (italics), and `<a>` (link) format text inside block tags.
+
+### Exercise 12
+
+Improve the plot. Split each bar by whether its elements sit inside a code block or elsewhere on the page. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: extracting-data-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Split each bar by whether its elements sit inside a code block or elsewhere on the page. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: extracting-data-12-answer
+#| echo: true
+#| fig-alt: "Horizontal bar chart of the number of elements with each of the 10 most common tags on the rvest home page, with each bar split by whether its elements sit inside a code block or elsewhere. Nearly all of the 200 span elements sit inside code blocks, as do some of the 60 a elements, while the other tags sit almost entirely elsewhere."
+elements <- read_html("data/rvest-home.html") |>
+  html_elements("*")
+
+tibble(
+  tag = elements |> html_name(),
+  where = if_else(
+    is.na(elements |> html_element(xpath = "ancestor::pre")),
+    "Elsewhere",
+    "Inside a code block"
+  )
+) |>
+  filter(fct_lump_n(tag, n = 10) != "Other") |>
+  ggplot(aes(y = fct_rev(fct_infreq(tag)), fill = where)) +
+  geom_bar() +
+  theme_minimal() +
+  labs(
+    title = "Elements on the rvest Home Page, by Tag",
+    subtitle = "Nearly all of the page's 200 spans sit inside its code blocks",
+    x = "Number of elements",
+    y = "Tag",
+    fill = "Where",
+    caption = "Source: rvest home page, rvest.tidyverse.org, saved December 2026"
+  )
+```
+
+###
+
+A CSS selector cannot ask whether an element has a `<pre>` anywhere above it, so our code uses XPath, a second language for selecting elements that **rvest** also understands.
+The 18 links inside the code join function names, such as `read_html`, to their help pages.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Count the elements on the rvest home page
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: extracting-data-13
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Count the elements on the rvest home page In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+5c1e9a2 (HEAD -> main, origin/main) Count the elements on the rvest home page
+a47d0b3 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+Right click on an element on the page and click `Inspect`.
+This will open an expandable view of the complete HTML page, centered on the element that you just clicked.
+
+## Putting it all together
+
+rvest includes a very simple example in `vignette("starwars")`.
+This is a simple page with minimal HTML so it's a good place to start.
+This topic scrapes a saved copy of it into a tibble with one row per film, and finds the order in which the films came out.
+
+### Exercise 1
+
+The file at the address below is **rvest**'s Star Wars example page, <https://rvest.tidyverse.org/articles/starwars.html>, saved on December 19, 2026.
+
+```default
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/web-scraping/data/starwars.html
+```
+
+Download it into your `data` directory, keeping the name `starwars.html`.
+
+In the bash Terminal, run `ls data`. CP/CR.
+
+```{r}
+#| label: putting-it-all-together-1
+#| echo: false
+learnr2::question(
+  "The file at the address below is rvest's Star Wars example page, https://rvest.tidyverse.org/articles/starwars.html, saved on December 19, 2026. https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/web-scraping/data/starwars.html Download it into your data directory, keeping the name starwars.html. In the bash Terminal, run ls data. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+rvest-home.html  starwars.html
+```
+
+###
+
+**rvest** builds this page from the `sw_films` data in the **[repurrrsive](https://jennybc.github.io/repurrrsive/)** package.
+The chapter reads the page live, from its URL:
+
+```r
+url <- "https://rvest.tidyverse.org/articles/starwars.html"
+html <- read_html(url)
+```
+
+### Exercise 2
+
+Start a new chunk that reads `data/starwars.html` and finds every `<section>` element in it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: putting-it-all-together-2
+#| echo: false
+learnr2::question(
+  "Start a new chunk that reads data/starwars.html and finds every <section> element in it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: putting-it-all-together-2-answer
+#| echo: true
+read_html("data/starwars.html") |>
+  html_elements("section")
+```
+
+###
+
+This retrieves seven elements matching the seven movies found on that page, suggesting that using `section` as a selector is good.
+In most cases, you'll use `html_elements()` and `html_element()` together, typically using `html_elements()` to identify elements that will become observations then using `html_element()` to find elements that will become variables.
+
+### Exercise 3
+
+Change the code so that it shows the text of the `<h2>` heading inside each section. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: putting-it-all-together-3
+#| echo: false
+learnr2::question(
+  "Change the code so that it shows the text of the <h2> heading inside each section. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: putting-it-all-together-3-answer
+#| echo: true
+read_html("data/starwars.html") |>
+  html_elements("section") |>
+  html_element("h2") |>
+  html_text2()
+```
+
+###
+
+There's an important difference between `html_element()` and `html_elements()` when you use a selector that doesn't match any elements.
+`html_elements()` returns a vector of length 0, where `html_element()` returns a missing value.
+
+### Exercise 4
+
+Change the code so that it shows the text of the element with class `director` inside each section. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: putting-it-all-together-4
+#| echo: false
+learnr2::question(
+  "Change the code so that it shows the text of the element with class director inside each section. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: putting-it-all-together-4-answer
+#| echo: true
+read_html("data/starwars.html") |>
+  html_elements("section") |>
+  html_element(".director") |>
+  html_text2()
+```
+
+###
+
+Even if the data is public, you should be extremely careful about scraping personally identifiable information like names, email addresses, phone numbers, dates of birth, etc.
+These four directors' names are public facts about famous films, but the same code pointed at the profiles on a social site would collect personal data.
+
+### Exercise 5
+
+Replace the code with a tibble that has one row per film and two columns, `title` and `director`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: putting-it-all-together-5
+#| echo: false
+learnr2::question(
+  "Replace the code with a tibble that has one row per film and two columns, title and director. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: putting-it-all-together-5-answer
+#| echo: true
+sections <- read_html("data/starwars.html") |>
+  html_elements("section")
+
+tibble(
+  title = sections |>
+    html_element("h2") |>
+    html_text2(),
+  director = sections |>
+    html_element(".director") |>
+    html_text2()
+)
+```
+
+###
+
+If you're lucky, your data will be already stored in an HTML table, and it'll be a matter of just reading it from that table.
+This page has no table, so each column of the tibble comes from its own selector, applied to the same seven sections.
+
+### Exercise 6
+
+Add a column, `released`, with each film's release date, from the first paragraph in its section, stored as a date. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: putting-it-all-together-6
+#| echo: false
+learnr2::question(
+  "Add a column, released, with each film's release date, from the first paragraph in its section, stored as a date. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: putting-it-all-together-6-answer
+#| echo: true
+sections <- read_html("data/starwars.html") |>
+  html_elements("section")
+
+tibble(
+  title = sections |>
+    html_element("h2") |>
+    html_text2(),
+  released = sections |>
+    html_element("p") |>
+    html_text2() |>
+    str_remove("Released: ") |>
+    parse_date(),
+  director = sections |>
+    html_element(".director") |>
+    html_text2()
+)
+```
+
+###
+
+We did a little more processing of `released` to get a variable that will be easy to use later in our analysis.
+The paragraph reads `Released: 1999-05-19`, so the code removes the label before reading the rest as a date.
+
+### Exercise 7
+
+Each section's `<h2>` has an attribute, `data-id`, that holds the film's episode number. Add a column, `episode`, with that number stored as an integer. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: putting-it-all-together-7
+#| echo: false
+learnr2::question(
+  "Each section's <h2> has an attribute, data-id, that holds the film's episode number. Add a column, episode, with that number stored as an integer. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: putting-it-all-together-7-answer
+#| echo: true
+sections <- read_html("data/starwars.html") |>
+  html_elements("section")
+
+tibble(
+  title = sections |>
+    html_element("h2") |>
+    html_text2(),
+  episode = sections |>
+    html_element("h2") |>
+    html_attr("data-id") |>
+    parse_integer(),
+  released = sections |>
+    html_element("p") |>
+    html_text2() |>
+    str_remove("Released: ") |>
+    parse_date(),
+  director = sections |>
+    html_element(".director") |>
+    html_text2()
+)
+```
+
+###
+
+`html_attr()` always returns a string, so if you're extracting numbers or dates, you'll need to do some post-processing.
+The rows run in episode order, 1 to 7, but the release dates do not: Episode 4 came out in 1977, 22 years before Episode 1.
+
+### Exercise 8
+
+Add a column, `crawl`, with the text of each film's opening crawl, the element with class `crawl`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: putting-it-all-together-8
+#| echo: false
+learnr2::question(
+  "Add a column, crawl, with the text of each film's opening crawl, the element with class crawl. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: putting-it-all-together-8-answer
+#| echo: true
+sections <- read_html("data/starwars.html") |>
+  html_elements("section")
+
+tibble(
+  title = sections |>
+    html_element("h2") |>
+    html_text2(),
+  episode = sections |>
+    html_element("h2") |>
+    html_attr("data-id") |>
+    parse_integer(),
+  released = sections |>
+    html_element("p") |>
+    html_text2() |>
+    str_remove("Released: ") |>
+    parse_date(),
+  director = sections |>
+    html_element(".director") |>
+    html_text2(),
+  crawl = sections |>
+    html_element(".crawl") |>
+    html_text2()
+)
+```
+
+###
+
+Notably absent from copyright protection are data.
+Titles, dates, and directors are facts, but each crawl is original writing, which copyright does protect.
+
+### Exercise 9
+
+Add a column, `paragraphs`, with the number of paragraphs in each crawl. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: putting-it-all-together-9
+#| echo: false
+learnr2::question(
+  "Add a column, paragraphs, with the number of paragraphs in each crawl. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: putting-it-all-together-9-answer
+#| echo: true
+sections <- read_html("data/starwars.html") |>
+  html_elements("section")
+
+tibble(
+  title = sections |>
+    html_element("h2") |>
+    html_text2(),
+  episode = sections |>
+    html_element("h2") |>
+    html_attr("data-id") |>
+    parse_integer(),
+  released = sections |>
+    html_element("p") |>
+    html_text2() |>
+    str_remove("Released: ") |>
+    parse_date(),
+  director = sections |>
+    html_element(".director") |>
+    html_text2(),
+  crawl = sections |>
+    html_element(".crawl") |>
+    html_text2()
+) |>
+  mutate(paragraphs = str_count(crawl, "\n\n") + 1)
+```
+
+###
+
+Six crawls have three paragraphs, but The Force Awakens has one.
+The data behind the page marks that crawl's paragraph breaks differently from the others, so the page puts all of it in a single `<p>`, and a scraper cannot see the three paragraphs the text really has.
+
+### Exercise 10
+
+Sort the films by release date. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: putting-it-all-together-10
+#| echo: false
+learnr2::question(
+  "Sort the films by release date. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: putting-it-all-together-10-answer
+#| echo: true
+sections <- read_html("data/starwars.html") |>
+  html_elements("section")
+
+tibble(
+  title = sections |>
+    html_element("h2") |>
+    html_text2(),
+  episode = sections |>
+    html_element("h2") |>
+    html_attr("data-id") |>
+    parse_integer(),
+  released = sections |>
+    html_element("p") |>
+    html_text2() |>
+    str_remove("Released: ") |>
+    parse_date(),
+  director = sections |>
+    html_element(".director") |>
+    html_text2(),
+  crawl = sections |>
+    html_element(".crawl") |>
+    html_text2()
+) |>
+  mutate(paragraphs = str_count(crawl, "\n\n") + 1) |>
+  arrange(released)
+```
+
+###
+
+In release order, the episodes run 4, 5, 6, 1, 2, 3, 7.
+An episode number says where a film falls in the story, a release date says when audiences saw it, and the page lists the films by the first.
+
+### Exercise 11
+
+The plot needs only each film's title, episode, release date, and director, so remove the `crawl` and `paragraphs` columns. Replace the sort with a scatterplot of episode number against release date. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: putting-it-all-together-11
+#| echo: false
+learnr2::question(
+  "The plot needs only each film's title, episode, release date, and director, so remove the crawl and paragraphs columns. Replace the sort with a scatterplot of episode number against release date. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: putting-it-all-together-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of episode, from 1 to 7, against release date, from the late 1970s to 2015. Episodes 4, 5, and 6 sit at the left, before 1985, episodes 1, 2, and 3 sit around 2000, and episode 7 is alone at the right."
+sections <- read_html("data/starwars.html") |>
+  html_elements("section")
+
+tibble(
+  title = sections |>
+    html_element("h2") |>
+    html_text2(),
+  episode = sections |>
+    html_element("h2") |>
+    html_attr("data-id") |>
+    parse_integer(),
+  released = sections |>
+    html_element("p") |>
+    html_text2() |>
+    str_remove("Released: ") |>
+    parse_date(),
+  director = sections |>
+    html_element(".director") |>
+    html_text2()
+) |>
+  ggplot(aes(x = released, y = episode)) +
+  geom_point()
+```
+
+###
+
+From left to right, the points climb from Episode 4 to 6, drop to Episode 1, and climb again, so story order and release order are two different variables.
+The empty stretch in the middle is the 16 years between Return of the Jedi, in 1983, and The Phantom Menace, in 1999.
+
+### Exercise 12
+
+Improve the plot. Label each point with the film's title, color each point by its director, and put the legend at the bottom. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: putting-it-all-together-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Label each point with the film's title, color each point by its director, and put the legend at the bottom. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: putting-it-all-together-12-answer
+#| echo: true
+#| fig-alt: "Scatterplot of episode against release date for the seven Star Wars films, each point labeled with its title and colored by its director. A New Hope, The Empire Strikes Back, and Return of the Jedi, episodes 4 to 6, came out first, The Phantom Menace, Attack of the Clones, and Revenge of the Sith, episodes 1 to 3, followed around 2000, all directed by George Lucas, and The Force Awakens, episode 7, came last."
+sections <- read_html("data/starwars.html") |>
+  html_elements("section")
+
+tibble(
+  title = sections |>
+    html_element("h2") |>
+    html_text2(),
+  episode = sections |>
+    html_element("h2") |>
+    html_attr("data-id") |>
+    parse_integer(),
+  released = sections |>
+    html_element("p") |>
+    html_text2() |>
+    str_remove("Released: ") |>
+    parse_date(),
+  director = sections |>
+    html_element(".director") |>
+    html_text2()
+) |>
+  ggplot(aes(x = released, y = episode, color = director)) +
+  geom_point(size = 3) +
+  geom_text(
+    aes(label = title),
+    hjust = "inward",
+    nudge_y = 0.35,
+    show.legend = FALSE
+  ) +
+  scale_y_continuous(breaks = 1:7) +
+  theme_minimal() +
+  theme(legend.position = "bottom") +
+  labs(
+    title = "Star Wars Films, by Episode and Release Date",
+    subtitle = "The films came out of order: Episodes 4 to 6 first, then 1 to 3",
+    x = "Release date",
+    y = "Episode",
+    color = "Director",
+    caption = "Source: rvest's Star Wars example page, saved December 2026"
+  )
+```
+
+###
+
+George Lucas directed the first film released, A New Hope, and all three of Episodes 1 to 3, which began 16 years after Return of the Jedi.
+The Force Awakens, Episode 7, came out in 2015, more than ten years after Revenge of the Sith, with a new director, J. J. Abrams.
+
+## Summary
+
+This tutorial covered [Chapter 24: Web scraping](https://r4ds.hadley.nz/webscraping.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how **rvest** reads the HTML of a web page, how CSS selectors find the elements you want in it, and how to pull their text and attributes into a tibble.
+
+To find the selectors for a page of your own, read **rvest**'s article on [SelectorGadget](https://rvest.tidyverse.org/articles/selectorgadget.html), a tool that suggests a selector from the elements you click. Before you scrape many pages from one site, read the [documentation](https://dmi3kno.github.io/polite/) of the **polite** package.
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/web-scraping/blob/main/analysis.qmd
+```
+
+###
+
+Technical details of scraping data off the web can be complex, particularly when dealing with sites, however legal and ethical considerations can be even more complex.
+It's important for you to educate yourself about both of these before setting out to scrape data.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/web-scraping/
+```
+
+###
+
+From time-to-time, however, you'll hit a site where `html_elements()` and friends don't return anything like what you see in the browser.
+Such a site builds its page with JavaScript, and **rvest**'s `read_html_live()`, added since the book was written, reads it in a real Chrome browser through the **[chromote](https://rstudio.github.io/chromote/)** package.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "web-scraping")
+```

@@ -26,3 +26,15 @@ R for Data Science
     Sentences from the book, used as the tutorials' own prose without
     quotation marks. Each is reproduced exactly as the book has it. No
     sentence is adapted.
+
+----------------------------------------------------------------------------
+rvest web site pages
+  https://rvest.tidyverse.org/
+  License: MIT. Copyright (c) 2023 rvest authors.
+
+  Covered material:
+
+  inst/tutorials/web-scraping/data/*.html
+    Saved copies of two pages of rvest's web site, unchanged, so that the
+    Web Scraping tutorial renders with no network. The license notice is
+    reproduced in inst/tutorials/web-scraping/data/README.txt.

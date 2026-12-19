@@ -33,6 +33,7 @@
 #'   \item \strong{Spreadsheets} (spreadsheets): Chapter 20 --- readxl, column names, missing values and types, cell ranges, writexl, worksheets, googlesheets4
 #'   \item \strong{Databases} (databases): Chapter 21 --- DBI and duckdb, lazy dbplyr tables, show_query() and collect(), SQL clauses, NULL, joins
 #'   \item \strong{Hierarchical Data} (hierarchical-data): Chapter 23 --- lists, list-columns, unnest_longer() and unnest_wider(), names_sep, relational tables from nested data, JSON and jsonlite
+#'   \item \strong{Web Scraping} (web-scraping): Chapter 24 --- scraping ethics, HTML elements and attributes, CSS selectors (tag, class, id, descendant), html_element and html_elements, text and attributes, building a tibble from a page
 #' }
 #'
 #' @section Running Tutorials:

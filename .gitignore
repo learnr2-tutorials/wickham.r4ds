@@ -22,3 +22,5 @@ inst/tutorials/*/_extensions/
 
 # All HTML files
 **/*.html
+# except a saved web page a tutorial ships as data
+!inst/tutorials/*/data/*.html
