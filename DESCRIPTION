@@ -46,6 +46,7 @@ Suggests:
     readxl,
     reprex,
     repurrrsive,
+    rlang,
     rvest,
     scales,
     styler,

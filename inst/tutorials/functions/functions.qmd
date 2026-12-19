@@ -1,0 +1,1139 @@
+---
+title: "Functions"
+subtitle: "Vector, data frame, and plot functions, an impossible wind speed at Newark, and the one Star Wars character who hides the link between height and mass."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 25
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(nycflights13)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 25: Functions](https://r4ds.hadley.nz/functions.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to write three kinds of functions, for vectors, for data frames, and for plots, and how *embracing* lets a function pass the names of variables on to **[dplyr](https://dplyr.tidyverse.org/)** and **[ggplot2](https://ggplot2.tidyverse.org/)**.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `functions`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Functions"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named functions. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Functions\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+One of the best ways to improve your reach as a data scientist is to write functions.
+Functions allow you to automate common tasks in a more powerful and general way than copy-and-pasting.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)** and **[nycflights13](https://github.com/tidyverse/nycflights13)**, with `#| message: false` so the startup messages stay out of the rendered page. Install either one if you do not have it. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse and nycflights13, with #| message: false so the startup messages stay out of the rendered page. Install either one if you do not have it. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(nycflights13)
+```
+
+###
+
+We'll wrap up a variety of functions from around the tidyverse.
+We'll also use nycflights13 as a source of familiar data to use our functions with.
+
+## Vector functions
+
+We'll begin with vector functions: functions that take one or more vectors and return a vector result.
+This topic writes one, `rescale01()`, and uses it to compare the temperature and the wind speed at New York City's airports through 2013.
+
+### Exercise 1
+
+Start a new chunk that defines a function, `rescale01()`, which rescales a numeric vector to lie between 0 and 1: subtract the smallest value, then divide by the difference between the largest and the smallest, ignoring missing values. Below the function, call it on `c(-10, 0, 10)` and on `c(1, 2, 3, NA, 5)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: vector-functions-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that defines a function, rescale01(), which rescales a numeric vector to lie between 0 and 1: subtract the smallest value, then divide by the difference between the largest and the smallest, ignoring missing values. Below the function, call it on c(-10, 0, 10) and on c(1, 2, 3, NA, 5). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: vector-functions-1-answer
+#| echo: true
+rescale01 <- function(x) {
+  (x - min(x, na.rm = TRUE)) / (max(x, na.rm = TRUE) - min(x, na.rm = TRUE))
+}
+
+rescale01(c(-10, 0, 10))
+rescale01(c(1, 2, 3, NA, 5))
+```
+
+###
+
+A function has three parts: a **name** (`rescale01`), its **arguments** (here just `x`), and a **body**, the code between the braces.
+The body is the code that's repeated across all the calls.
+
+### Exercise 2
+
+Rewrite the body of `rescale01()` so that it finds the smallest and the largest values in one step, instead of computing the minimum twice and the maximum once. Keep the two test calls. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: vector-functions-2
+#| echo: false
+learnr2::question(
+  "Rewrite the body of rescale01() so that it finds the smallest and the largest values in one step, instead of computing the minimum twice and the maximum once. Keep the two test calls. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: vector-functions-2-answer
+#| echo: true
+rescale01 <- function(x) {
+  rng <- range(x, na.rm = TRUE)
+  (x - rng[1]) / (rng[2] - rng[1])
+}
+
+rescale01(c(-10, 0, 10))
+rescale01(c(1, 2, 3, NA, 5))
+```
+
+###
+
+`range()` returns the smallest and the largest values together, so `rng[1]` is the minimum and `rng[2]` the maximum.
+Both tests give the same results as before, which is how you know that the rewrite changed nothing they check.
+
+### Exercise 3
+
+Add a third test call, on a vector that ends in an infinite value, `c(1:10, Inf)`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: vector-functions-3
+#| echo: false
+learnr2::question(
+  "Add a third test call, on a vector that ends in an infinite value, c(1:10, Inf). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: vector-functions-3-answer
+#| echo: true
+rescale01 <- function(x) {
+  rng <- range(x, na.rm = TRUE)
+  (x - rng[1]) / (rng[2] - rng[1])
+}
+
+rescale01(c(-10, 0, 10))
+rescale01(c(1, 2, 3, NA, 5))
+rescale01(c(1:10, Inf))
+```
+
+###
+
+The largest value is `Inf`, so every finite value is divided by infinity and becomes 0.
+The last element is `Inf` divided by `Inf`, which R reports as `NaN`, "not a number".
+
+### Exercise 4
+
+Change `rescale01()` so that it ignores infinite values when it finds the smallest and the largest values. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: vector-functions-4
+#| echo: false
+learnr2::question(
+  "Change rescale01() so that it ignores infinite values when it finds the smallest and the largest values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: vector-functions-4-answer
+#| echo: true
+rescale01 <- function(x) {
+  rng <- range(x, na.rm = TRUE, finite = TRUE)
+  (x - rng[1]) / (rng[2] - rng[1])
+}
+
+rescale01(c(-10, 0, 10))
+rescale01(c(1, 2, 3, NA, 5))
+rescale01(c(1:10, Inf))
+```
+
+###
+
+The ten finite values now run from 0 to 1, and `Inf` stays `Inf`.
+These changes illustrate an important benefit of functions: because we've moved the repeated code into a function, we only need to make the change in one place.
+
+### Exercise 5
+
+Delete the three test calls from that chunk, so that it only defines `rescale01()`. Then start a new chunk that prints `weather`, from **nycflights13**. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: vector-functions-5
+#| echo: false
+learnr2::question(
+  "Delete the three test calls from that chunk, so that it only defines rescale01(). Then start a new chunk that prints weather, from nycflights13. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: vector-functions-5-answer
+#| echo: true
+weather
+```
+
+###
+
+`weather` has 26,115 rows, one for each hour of 2013 at each of New York City's three airports: Newark (EWR), JFK, and LaGuardia (LGA).
+Three airports over the 8,760 hours of 2013 would make 26,280 rows, so 165 airport-hours are missing.
+
+### Exercise 6
+
+In the R Terminal, run `?nycflights13::weather`. Copy and paste the line of the Format section that describes the three wind variables.
+
+```{r}
+#| label: vector-functions-6
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?nycflights13::weather. Copy and paste the line of the Format section that describes the three wind variables.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+     wind_dir, wind_speed, wind_gust Wind direction (in degrees), speed
+          and gust speed (in mph).
+```
+
+###
+
+The Source section credits an "ASOS download from Iowa Environmental Mesonet." ASOS, the Automated Surface Observing System, is the network of automated weather stations at airports across the United States.
+
+### Exercise 7
+
+Replace the code in that chunk so that it adds two columns to `weather`, the temperature and the wind speed each rescaled with `rescale01()`, and keeps only the airport, the time, and the four temperature and wind speed columns. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: vector-functions-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it adds two columns to weather, the temperature and the wind speed each rescaled with rescale01(), and keeps only the airport, the time, and the four temperature and wind speed columns. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: vector-functions-7-answer
+#| echo: true
+weather |>
+  mutate(temp_01 = rescale01(temp), wind_01 = rescale01(wind_speed)) |>
+  select(origin, time_hour, temp, temp_01, wind_speed, wind_01)
+```
+
+###
+
+`rescale01()` is a *mutate function*: it returns one value for each value it is given, so it works inside `mutate()`.
+The rescaled temperatures look sensible, with 39°F at 0.315, but every rescaled wind speed in the first ten rows is close to 0.01.
+
+### Exercise 8
+
+Replace the code in that chunk so that it shows the five hours with the highest wind speeds, with the airport, the time, the wind speed, and the wind gust. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: vector-functions-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the five hours with the highest wind speeds, with the airport, the time, the wind speed, and the wind gust. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: vector-functions-8-answer
+#| echo: true
+weather |>
+  slice_max(wind_speed, n = 5) |>
+  select(origin, time_hour, wind_speed, wind_gust)
+```
+
+###
+
+Newark reported a wind speed of 1,048 mph at 3 a.m. on February 12, more than four times the world record for a gust measured at a weather station, 253 mph.
+Every other hour is at 42.6 mph or less, so this one impossible value squeezed all the other rescaled wind speeds below 0.041.
+
+### Exercise 9
+
+Add a function, `na_if_above()`, at the top of that chunk. It takes a vector and a limit, and turns every value above the limit into a missing value. Below it, go back to the table of Exercise 7, the airport, the time, and the original and rescaled temperature and wind speed, but first use `na_if_above()` to turn any wind speed above 200 mph into a missing value. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: vector-functions-9
+#| echo: false
+learnr2::question(
+  "Add a function, na_if_above(), at the top of that chunk. It takes a vector and a limit, and turns every value above the limit into a missing value. Below it, go back to the table of Exercise 7, the airport, the time, and the original and rescaled temperature and wind speed, but first use na_if_above() to turn any wind speed above 200 mph into a missing value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: vector-functions-9-answer
+#| echo: true
+na_if_above <- function(x, limit) {
+  if_else(x > limit, NA, x)
+}
+
+weather |>
+  mutate(wind_speed = na_if_above(wind_speed, 200)) |>
+  mutate(temp_01 = rescale01(temp), wind_01 = rescale01(wind_speed)) |>
+  select(origin, time_hour, temp, temp_01, wind_speed, wind_01)
+```
+
+###
+
+Sometimes your functions will be highly specialized for one data analysis step.
+With the impossible hour gone, the rescaled wind speeds spread out: 10.4 mph, which was 0.00988, is now 0.243.
+
+### Exercise 10
+
+Keep `na_if_above()`, and replace the code below it so that it gives one row for each month, with the average temperature and the average wind speed across the three airports. Use `na_if_above()` on the wind speed first, as before. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: vector-functions-10
+#| echo: false
+learnr2::question(
+  "Keep na_if_above(), and replace the code below it so that it gives one row for each month, with the average temperature and the average wind speed across the three airports. Use na_if_above() on the wind speed first, as before. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: vector-functions-10-answer
+#| echo: true
+na_if_above <- function(x, limit) {
+  if_else(x > limit, NA, x)
+}
+
+weather |>
+  mutate(wind_speed = na_if_above(wind_speed, 200)) |>
+  summarize(
+    temp = mean(temp, na.rm = TRUE),
+    wind_speed = mean(wind_speed, na.rm = TRUE),
+    .by = month
+  )
+```
+
+###
+
+Another important family of vector functions is summary functions, functions that return a single value for use in `summarize()`.
+March has the highest average wind speed, 12.9 mph, and August the lowest, 8.61 mph, while July is the warmest month, at 80.1°F.
+
+### Exercise 11
+
+Rescale both monthly averages with `rescale01()`, so that they share a scale from 0 to 1. Then plot them against the month, as two lines of different colors. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: vector-functions-11
+#| echo: false
+learnr2::question(
+  "Rescale both monthly averages with rescale01(), so that they share a scale from 0 to 1. Then plot them against the month, as two lines of different colors. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: vector-functions-11-answer
+#| echo: true
+#| fig-alt: "Line chart of rescaled monthly averages against month, from 1 to 12, with one line for temp and one for wind_speed. The temp line rises from 0 in month 2 to 1 in month 7, while the wind_speed line is highest in month 3 and lowest in month 8."
+na_if_above <- function(x, limit) {
+  if_else(x > limit, NA, x)
+}
+
+weather |>
+  mutate(wind_speed = na_if_above(wind_speed, 200)) |>
+  summarize(
+    temp = mean(temp, na.rm = TRUE),
+    wind_speed = mean(wind_speed, na.rm = TRUE),
+    .by = month
+  ) |>
+  mutate(temp = rescale01(temp), wind_speed = rescale01(wind_speed)) |>
+  pivot_longer(c(temp, wind_speed), names_to = "measure", values_to = "rescaled") |>
+  ggplot(aes(x = month, y = rescaled, color = measure)) +
+  geom_line()
+```
+
+###
+
+Temperature in °F and wind speed in mph cannot share an axis until each is rescaled to run from 0, its lowest month, to 1, its highest.
+To draw one line for each measure, the data was made longer, with one row for each month and measure.
+
+### Exercise 12
+
+Improve the plot. Name the months on the x-axis, call the two lines "Temperature" and "Wind speed", and give the y-axis a label that says the averages are rescaled. Add a title and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: vector-functions-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Name the months on the x-axis, call the two lines \"Temperature\" and \"Wind speed\", and give the y-axis a label that says the averages are rescaled. Add a title and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: vector-functions-12-answer
+#| echo: true
+#| fig-alt: "Line chart of the monthly average temperature and wind speed at New York City's airports in 2013, each rescaled from 0 for its lowest month to 1 for its highest. Wind speed falls as temperature rises: March is the windiest month and August the calmest, while July is the warmest."
+na_if_above <- function(x, limit) {
+  if_else(x > limit, NA, x)
+}
+
+weather |>
+  mutate(wind_speed = na_if_above(wind_speed, 200)) |>
+  summarize(
+    temp = mean(temp, na.rm = TRUE),
+    wind_speed = mean(wind_speed, na.rm = TRUE),
+    .by = month
+  ) |>
+  mutate(temp = rescale01(temp), wind_speed = rescale01(wind_speed)) |>
+  pivot_longer(c(temp, wind_speed), names_to = "measure", values_to = "rescaled") |>
+  ggplot(aes(x = month, y = rescaled, color = measure)) +
+  geom_line() +
+  scale_x_continuous(breaks = 1:12, labels = month.abb) +
+  scale_color_discrete(labels = c("Temperature", "Wind speed")) +
+  theme_minimal() +
+  labs(
+    title = "Monthly Temperature and Wind Speed at New York City Airports",
+    subtitle = "Wind speed falls as temperature rises:\nMarch is the windiest month, and August the calmest",
+    x = "Month",
+    y = "Monthly average, rescaled\n(0 = lowest month, 1 = highest)",
+    color = NULL,
+    caption = "Source: nycflights13 package, Iowa Environmental Mesonet, 2013"
+  )
+```
+
+###
+
+`rescale01()` keeps the shape of each line but throws away its units, which is why the y-axis label has to say that the values are rescaled.
+A *Z-score* is the other common way to rescale: subtract the mean and divide by the standard deviation, so that 0 means average.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Rescale temperature and wind speed
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: vector-functions-13
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Rescale temperature and wind speed In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+5c1e9a2 (HEAD -> main, origin/main) Rescale temperature and wind speed
+a83d0f7 Create analysis.qmd
+2f61b4c Initial commit
+```
+
+###
+
+A good rule of thumb is to consider writing a function whenever you've copied and pasted a block of code more than twice (i.e. you now have three copies of the same code).
+Your final chunk rescales two measures with one function, so a change to `rescale01()` reaches both.
+
+## Data frame and plot functions
+
+Vector functions are useful for pulling out code that's repeated within a dplyr verb.
+But you'll often also repeat the verbs themselves, particularly within a large pipeline.
+
+This topic wraps dplyr verbs and ggplot2 plots in functions, and uses them to find the one Star Wars character who hides the link between height and mass.
+
+### Exercise 1
+
+Start a new chunk that prints `starwars`, which comes with **dplyr**. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: data-frame-and-plot-functions-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that prints starwars, which comes with dplyr. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: data-frame-and-plot-functions-1-answer
+#| echo: true
+starwars
+```
+
+###
+
+`starwars` has 87 rows, one for each character, from SWAPI, the Star Wars API, with each character's height in centimeters and mass in kilograms.
+The last three of its 14 columns, `films`, `vehicles`, and `starships`, are *list-columns*, in which each cell holds a whole vector, such as every film a character appears in.
+
+### Exercise 2
+
+Replace the code in that chunk with a function, `grouped_mean()`, with three arguments, `df`, `group_var`, and `mean_var`. Its body pipes `df` into `group_by()` on `group_var` and then into `summarize()` to take the mean of `mean_var`, with the two argument names written just as they are. Below it, call `starwars |> grouped_mean(species, height)`.
+
+The code fails, which stops the render. Add `#| error: true` to the chunk, so that the page renders and shows the error. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: data-frame-and-plot-functions-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a function, grouped_mean(), with three arguments, df, group_var, and mean_var. Its body pipes df into group_by() on group_var and then into summarize() to take the mean of mean_var, with the two argument names written just as they are. Below it, call starwars |> grouped_mean(species, height). The code fails, which stops the render. Add #| error: true to the chunk, so that the page renders and shows the error. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: data-frame-and-plot-functions-2-answer
+#| echo: true
+#| error: true
+grouped_mean <- function(df, group_var, mean_var) {
+  df |>
+    group_by(group_var) |>
+    summarize(mean(mean_var))
+}
+
+starwars |> grouped_mean(species, height)
+```
+
+###
+
+`group_by()` looked for a column named `group_var`, the argument's own name, instead of `species`, the column the argument holds.
+This is a problem of indirection, and it arises because dplyr uses **tidy evaluation** to allow you to refer to the names of variables inside your data frame without any special treatment.
+
+### Exercise 3
+
+Embracing a variable means to wrap it in braces so (e.g.) `var` becomes `{{{ var }}}`.
+
+Fix `grouped_mean()` by embracing `group_var` and `mean_var` in its body. Remove `#| error: true` from the chunk. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: data-frame-and-plot-functions-3
+#| echo: false
+learnr2::question(
+  "Fix grouped_mean() by embracing group_var and mean_var in its body. Remove #| error: true from the chunk. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: data-frame-and-plot-functions-3-answer
+#| echo: true
+grouped_mean <- function(df, group_var, mean_var) {
+  df |>
+    group_by({{ group_var }}) |>
+    summarize(mean({{ mean_var }}))
+}
+
+starwars |> grouped_mean(species, height)
+```
+
+###
+
+Embracing a variable tells dplyr to use the value stored inside the argument, not the argument as the literal variable name.
+Each of the 38 species now has a mean height, but Droids get `NA`, because BB8 has no height and `mean()` returns `NA` when any value is missing.
+
+### Exercise 4
+
+Replace the code in that chunk with a function, `count_prop()`, that counts the values of a variable and adds a column with each value's proportion of the total. Give it a `sort` argument, which is `FALSE` unless the user sets it. Use it to count the species in `starwars`, from the most common to the least. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: data-frame-and-plot-functions-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a function, count_prop(), that counts the values of a variable and adds a column with each value's proportion of the total. Give it a sort argument, which is FALSE unless the user sets it. Use it to count the species in starwars, from the most common to the least. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: data-frame-and-plot-functions-4-answer
+#| echo: true
+count_prop <- function(df, var, sort = FALSE) {
+  df |>
+    count({{ var }}, sort = sort) |>
+    mutate(prop = n / sum(n))
+}
+
+starwars |> count_prop(species, sort = TRUE)
+```
+
+###
+
+Note that we use a default value for `sort` so that if the user doesn't supply their own value it will default to `FALSE`.
+Humans are 35 of the 87 characters, 40%, Droids the next most common, at 6, and 4 characters have no species recorded.
+
+### Exercise 5
+
+Replace the code in that chunk with a function, `summary6()`, that takes a data frame and a variable and returns six summaries of the variable: its minimum, mean, median, and maximum, ignoring missing values, the number of rows, and the number of missing values. Use it to summarize the mass of the characters. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: data-frame-and-plot-functions-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a function, summary6(), that takes a data frame and a variable and returns six summaries of the variable: its minimum, mean, median, and maximum, ignoring missing values, the number of rows, and the number of missing values. Use it to summarize the mass of the characters. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: data-frame-and-plot-functions-5-answer
+#| echo: true
+summary6 <- function(data, var) {
+  data |> summarize(
+    min = min({{ var }}, na.rm = TRUE),
+    mean = mean({{ var }}, na.rm = TRUE),
+    median = median({{ var }}, na.rm = TRUE),
+    max = max({{ var }}, na.rm = TRUE),
+    n = n(),
+    n_miss = sum(is.na({{ var }})),
+    .groups = "drop"
+  )
+}
+
+starwars |> summary6(mass)
+```
+
+###
+
+**Data-masking**: this is used in functions like `arrange()`, `filter()`, and `summarize()` that compute with variables.
+The mean mass, 97.3 kg, is well above the median, 79 kg, and the heaviest character weighs 1,358 kg.
+
+### Exercise 6
+
+Keep `summary6()`, and change the call so that it summarizes the mass of the characters of each sex. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: data-frame-and-plot-functions-6
+#| echo: false
+learnr2::question(
+  "Keep summary6(), and change the call so that it summarizes the mass of the characters of each sex. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: data-frame-and-plot-functions-6-answer
+#| echo: true
+summary6 <- function(data, var) {
+  data |> summarize(
+    min = min({{ var }}, na.rm = TRUE),
+    mean = mean({{ var }}, na.rm = TRUE),
+    median = median({{ var }}, na.rm = TRUE),
+    max = max({{ var }}, na.rm = TRUE),
+    n = n(),
+    n_miss = sum(is.na({{ var }})),
+    .groups = "drop"
+  )
+}
+
+starwars |>
+  group_by(sex) |>
+  summary6(mass)
+```
+
+###
+
+Because `summary6()` wraps `summarize()`, it works on grouped data and returns one row for each group, ungrouped, thanks to `.groups = "drop"`.
+The 1,358 kg belongs to the one hermaphroditic character, while no male character weighs more than 159 kg.
+
+### Exercise 7
+
+Replace the code in that chunk with a function, `unique_where()`, that takes a data frame, a condition, and a variable. It keeps the rows that meet the condition and returns the distinct values of the variable, in sorted order. Use it to find the names of the characters heavier than 1,000 kg. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: data-frame-and-plot-functions-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a function, unique_where(), that takes a data frame, a condition, and a variable. It keeps the rows that meet the condition and returns the distinct values of the variable, in sorted order. Use it to find the names of the characters heavier than 1,000 kg. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: data-frame-and-plot-functions-7-answer
+#| echo: true
+unique_where <- function(df, condition, var) {
+  df |>
+    filter({{ condition }}) |>
+    distinct({{ var }}) |>
+    arrange({{ var }})
+}
+
+starwars |> unique_where(mass > 1000, name)
+```
+
+###
+
+Here we embrace `condition` because it's passed to `filter()` and `var` because it's passed to `distinct()` and `arrange()`.
+Jabba Desilijic Tiure, better known as Jabba the Hutt, weighs 1,358 kg, more than eight times as much as Grievous, the next heaviest character, at 159 kg.
+
+### Exercise 8
+
+Replace the code in that chunk with a function, `histogram()`, that takes a data frame, a variable, and a bin width, and draws a histogram of the variable. Use it to plot the mass of the characters, with bins 10 kg wide. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: data-frame-and-plot-functions-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a function, histogram(), that takes a data frame, a variable, and a bin width, and draws a histogram of the variable. Use it to plot the mass of the characters, with bins 10 kg wide. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: data-frame-and-plot-functions-8-answer
+#| echo: true
+#| fig-alt: "Histogram of mass with bins 10 wide. Almost all the bars sit between about 15 and 160, with the tallest near 80, and a single bar stands alone at the far right, near 1,350."
+histogram <- function(df, var, binwidth = NULL) {
+  df |>
+    ggplot(aes(x = {{ var }})) +
+    geom_histogram(binwidth = binwidth)
+}
+
+starwars |> histogram(mass, 10)
+```
+
+###
+
+Fortunately, you can use the same techniques with ggplot2, because `aes()` is a data-masking function.
+The warning under the plot counts the 28 characters with no mass, the `n_miss` from `summary6()`, and the bar alone at the far right is Jabba.
+
+### Exercise 9
+
+Make `histogram()` give its plot a title built from its arguments, the name of the variable and the bin width, such as "A histogram of mass with binwidth 10". Add `#| warning: false` to the chunk, so that the warning no longer appears. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: data-frame-and-plot-functions-9
+#| echo: false
+learnr2::question(
+  "Make histogram() give its plot a title built from its arguments, the name of the variable and the bin width, such as \"A histogram of mass with binwidth 10\". Add #| warning: false to the chunk, so that the warning no longer appears. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: data-frame-and-plot-functions-9-answer
+#| echo: true
+#| fig-alt: "Histogram of mass with bins 10 wide, titled A histogram of mass with binwidth 10. Almost all the bars sit between about 15 and 160, and a single bar stands alone at the far right, near 1,350."
+#| warning: false
+histogram <- function(df, var, binwidth) {
+  label <- rlang::englue("A histogram of {{var}} with binwidth {binwidth}")
+
+  df |>
+    ggplot(aes(x = {{ var }})) +
+    geom_histogram(binwidth = binwidth) +
+    labs(title = label)
+}
+
+starwars |> histogram(mass, 10)
+```
+
+###
+
+rlang is a low-level package that's used by just about every other package in the tidyverse because it implements tidy evaluation (as well as many other useful tools).
+Its `englue()` fills in `{binwidth}` with the value of `binwidth`, and `{{{ var }}}` with the name of the variable that `var` holds, here `mass`.
+
+### Exercise 10
+
+Replace the code in that chunk with a function, `linearity_check()`, that takes a data frame and two variables, and draws a scatterplot of them with two fitted lines, both without standard errors: a smooth curve in red and a straight line in blue. Use it to plot height against mass. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: data-frame-and-plot-functions-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a function, linearity_check(), that takes a data frame and two variables, and draws a scatterplot of them with two fitted lines, both without standard errors: a smooth curve in red and a straight line in blue. Use it to plot height against mass. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: data-frame-and-plot-functions-10-answer
+#| echo: true
+#| fig-alt: "Scatterplot of height against mass for the Star Wars characters, with a red smooth curve and a blue straight line. Almost all the points sit at masses below 160, and one point sits alone near 1,350. The red curve arcs up past 300 and back down to reach that point, and the blue line rises only slightly."
+#| warning: false
+linearity_check <- function(df, x, y) {
+  df |>
+    ggplot(aes(x = {{ x }}, y = {{ y }})) +
+    geom_point() +
+    geom_smooth(method = "loess", formula = y ~ x, color = "red", se = FALSE) +
+    geom_smooth(method = "lm", formula = y ~ x, color = "blue", se = FALSE)
+}
+
+starwars |> linearity_check(mass, height)
+```
+
+###
+
+Jabba drags both lines toward his lone point: the red curve arcs up past 300 cm and back down, and the blue line barely rises.
+With Jabba, the correlation between height and mass is 0.13, and without him it is 0.75.
+
+### Exercise 11
+
+Keep only the characters lighter than 1,000 kg before calling `linearity_check()`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: data-frame-and-plot-functions-11
+#| echo: false
+learnr2::question(
+  "Keep only the characters lighter than 1,000 kg before calling linearity_check(). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: data-frame-and-plot-functions-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of height against mass for the Star Wars characters lighter than 1,000, with a red smooth curve and a blue straight line. Height rises with mass, and the red curve flattens above about 90 while the blue line keeps rising."
+#| warning: false
+linearity_check <- function(df, x, y) {
+  df |>
+    ggplot(aes(x = {{ x }}, y = {{ y }})) +
+    geom_point() +
+    geom_smooth(method = "loess", formula = y ~ x, color = "red", se = FALSE) +
+    geom_smooth(method = "lm", formula = y ~ x, color = "blue", se = FALSE)
+}
+
+starwars |>
+  filter(mass < 1000) |>
+  linearity_check(mass, height)
+```
+
+###
+
+The chapter draws this same plot after `filter(mass < 1000)` without saying why, and Jabba is the reason.
+The filter also drops the 28 characters with no mass, since `NA < 1000` is `NA`, not `TRUE`, so the plot shows 58 characters.
+
+### Exercise 12
+
+Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: data-frame-and-plot-functions-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: data-frame-and-plot-functions-12-answer
+#| echo: true
+#| fig-alt: "Scatterplot of height, in centimeters, against mass, in kilograms, for 58 Star Wars characters, with a red smooth curve and a blue straight line. Without Jabba the Hutt, heavier characters are taller, but height levels off above about 90 kg."
+#| warning: false
+linearity_check <- function(df, x, y) {
+  df |>
+    ggplot(aes(x = {{ x }}, y = {{ y }})) +
+    geom_point() +
+    geom_smooth(method = "loess", formula = y ~ x, color = "red", se = FALSE) +
+    geom_smooth(method = "lm", formula = y ~ x, color = "blue", se = FALSE)
+}
+
+starwars |>
+  filter(mass < 1000) |>
+  linearity_check(mass, height) +
+  theme_minimal() +
+  labs(
+    title = "Height and Mass of Star Wars Characters",
+    subtitle = "Without Jabba the Hutt, heavier characters are taller,\nbut height levels off above about 90 kg",
+    x = "Mass (kg)",
+    y = "Height (cm)",
+    caption = "Source: dplyr package, the Star Wars API (SWAPI)"
+  )
+```
+
+###
+
+Note that `histogram()` returns a ggplot2 plot, meaning you can still add on additional components if you want.
+`linearity_check()` returns one too, so the theme and the labels follow it with `+`, not `|>`.
+
+## Summary
+
+This tutorial covered [Chapter 25: Functions](https://r4ds.hadley.nz/functions.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how to write three kinds of functions, for vectors, for data frames, and for plots, and how *embracing* lets a function pass the names of variables on to **dplyr** and **ggplot2**.
+
+For recipes that pass variables from your own functions to **dplyr**, read the article [Programming with dplyr](https://dplyr.tidyverse.org/articles/programming.html). For functions that build **ggplot2** plots, read the [Programming with ggplot2](https://ggplot2-book.org/programming.html) chapter of the ggplot2 book.
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/functions/blob/main/analysis.qmd
+```
+
+###
+
+Ideally, the name of your function will be short, but clearly evoke what the function does.
+Generally, function names should be verbs, and arguments should be nouns.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/functions/
+```
+
+###
+
+Additionally, `function()` should always be followed by squiggly brackets (`{}`), and the contents should be indented by an additional two spaces.
+This makes it easier to see the hierarchy in your code by skimming the left-hand margin.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "functions")
+```
