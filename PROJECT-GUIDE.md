@@ -1,0 +1,103 @@
+# Project guide: wickham.r4ds
+
+`wickham.r4ds` is a learnr2 tutorial package with one tutorial per chapter of
+*R for Data Science* (2nd edition), covering how to import, tidy, transform,
+visualize, and communicate data with the tidyverse.
+
+## Read first: making-tutorials
+
+The rules for every tutorial live in
+**[learnr2-tutorials/making-tutorials](https://github.com/learnr2-tutorials/making-tutorials)**
+(locally: [`../making-tutorials/`](../making-tutorials/)): its
+[guide](https://github.com/learnr2-tutorials/making-tutorials/blob/main/guide.md) and
+[style rules](https://github.com/learnr2-tutorials/making-tutorials/blob/main/style.md).
+Read them first. They are the default wherever this file is silent.
+
+This file is the package's `PROJECT-GUIDE.md`, which the guide requires of every
+collection (§1, *The project guide*). It says only what is specific to this package:
+its source, what the guide leaves to the project, and the departures. `CLAUDE.md`
+only imports it. Both are build-ignored. When a lesson learned here applies to every
+collection, fix it in making-tutorials, not here.
+
+## The source
+
+**[*R for Data Science*](https://r4ds.hadley.nz)** (2nd edition) by Hadley Wickham,
+Mine Çetinkaya-Rundel, and Garrett Grolemund. Its source is
+[hadley/r4ds](https://github.com/hadley/r4ds): one Quarto file per chapter
+(`data-visualize.qmd`), written one sentence per line, with hand-made diagrams in
+`diagrams/` and screenshots in `screenshots/` and `images/`. Work from the `.qmd`, so
+that copied sentences are exact.
+
+**License: [CC BY-NC-ND 3.0 US](https://creativecommons.org/licenses/by-nc-nd/3.0/us/)**,
+on the book's website and in its repo's `LICENSE`. The guide's *unaltered or not at
+all* rules apply (§7, *The source's license*), with its NC-ND acknowledgment, naming
+CC BY-NC-ND 3.0 US. Check every tutorial with
+`python3 tools/verbatim.py <tutorial.qmd> <chapter.qmd>`: a sentence you meant to
+copy that comes back `OURS` has been altered. Leave out any figure the book credits
+to someone else, such as artwork by Allison Horst.
+
+Each chapter's tutorial:
+
+| # | Directory | Chapter | Source file |
+|---|---|---|---|
+| 1 | `data-visualization` | [Data Visualization](https://r4ds.hadley.nz/data-visualize.html) | `data-visualize.qmd` |
+| 2 | `workflow-basics` | [Workflow: Basics](https://r4ds.hadley.nz/workflow-basics.html) | `workflow-basics.qmd` |
+| 3 | `data-transformation` | [Data Transformation](https://r4ds.hadley.nz/data-transform.html) | `data-transform.qmd` |
+| 4 | `workflow-code-style` | [Workflow: Code Style](https://r4ds.hadley.nz/workflow-style.html) | `workflow-style.qmd` |
+| 5 | `data-tidying` | [Data Tidying](https://r4ds.hadley.nz/data-tidy.html) | `data-tidy.qmd` |
+| 6 | `workflow-scripts-projects` | [Workflow: Scripts and Projects](https://r4ds.hadley.nz/workflow-scripts.html) | `workflow-scripts.qmd` |
+| 7 | `data-import` | [Data Import](https://r4ds.hadley.nz/data-import.html) | `data-import.qmd` |
+| 8 | `workflow-getting-help` | [Workflow: Getting Help](https://r4ds.hadley.nz/workflow-help.html) | `workflow-help.qmd` |
+| 9 | `layers` | [Layers](https://r4ds.hadley.nz/layers.html) | `layers.qmd` |
+| 10 | `exploratory-data-analysis` | [Exploratory Data Analysis](https://r4ds.hadley.nz/EDA.html) | `EDA.qmd` |
+| 11 | `communication` | [Communication](https://r4ds.hadley.nz/communication.html) | `communication.qmd` |
+| 12 | `logical-vectors` | [Logical Vectors](https://r4ds.hadley.nz/logicals.html) | `logicals.qmd` |
+| 13 | `numbers` | [Numbers](https://r4ds.hadley.nz/numbers.html) | `numbers.qmd` |
+| 14 | `strings` | [Strings](https://r4ds.hadley.nz/strings.html) | `strings.qmd` |
+| 15 | `regular-expressions` | [Regular Expressions](https://r4ds.hadley.nz/regexps.html) | `regexps.qmd` |
+| 16 | `factors` | [Factors](https://r4ds.hadley.nz/factors.html) | `factors.qmd` |
+| 17 | `dates-and-times` | [Dates and Times](https://r4ds.hadley.nz/datetimes.html) | `datetimes.qmd` |
+| 18 | `missing-values` | [Missing Values](https://r4ds.hadley.nz/missing-values.html) | `missing-values.qmd` |
+| 19 | `joins` | [Joins](https://r4ds.hadley.nz/joins.html) | `joins.qmd` |
+| 20 | `spreadsheets` | [Spreadsheets](https://r4ds.hadley.nz/spreadsheets.html) | `spreadsheets.qmd` |
+| 21 | `databases` | [Databases](https://r4ds.hadley.nz/databases.html) | `databases.qmd` |
+| 22 | `arrow` | [Arrow](https://r4ds.hadley.nz/arrow.html) | `arrow.qmd` |
+| 23 | `hierarchical-data` | [Hierarchical Data](https://r4ds.hadley.nz/rectangling.html) | `rectangling.qmd` |
+| 24 | `web-scraping` | [Web Scraping](https://r4ds.hadley.nz/webscraping.html) | `webscraping.qmd` |
+| 25 | `functions` | [Functions](https://r4ds.hadley.nz/functions.html) | `functions.qmd` |
+| 26 | `iteration` | [Iteration](https://r4ds.hadley.nz/iteration.html) | `iteration.qmd` |
+| 27 | `base-r` | [A Field Guide to Base R](https://r4ds.hadley.nz/base-R.html) | `base-R.qmd` |
+| 28 | `quarto` | [Quarto](https://r4ds.hadley.nz/quarto.html) | `quarto.qmd` |
+| 29 | `quarto-formats` | [Quarto Formats](https://r4ds.hadley.nz/quarto-formats.html) | `quarto-formats.qmd` |
+
+## What this package sets
+
+- **Reference tutorial:** `inst/tutorials/data-visualization/`. Copy its patterns.
+- **Students arrive** having done `vscode.tutorials` through its Quarto tutorial. They
+  have not used the tidyverse: this book teaches it. Ask only about what this chapter
+  or an earlier one has taught.
+- **RStudio.** The book assumes RStudio. Our students use VS Code (guide §1). A book
+  sentence that names RStudio, its panes, or its keyboard shortcuts cannot be
+  adapted, so leave it out.
+- **The Workflow chapters** (2, 4, 6, and 8) are short and use little data. Their
+  tutorials still have two topics, and may analyze a dataset from the chapter just
+  before, which the student already knows. Record that in *Departures* the first
+  time a tutorial does it.
+- **Chapters 28 and 29, on Quarto,** teach a skill students already have (guide §1,
+  *Assumed skills*). Their tutorials go further than the assumed skills, into what
+  the chapters add: cross-references, parameters, figure options, and output formats.
+- **Data** comes from the R packages the book uses: **palmerpenguins**, **ggthemes**,
+  **nycflights13**, **babynames**, **gapminder**, **tidyverse**'s own datasets
+  (`diamonds`, `mpg`, `table1`), and others. A file the book reads from a URL is
+  copied into the tutorial's `data/` and downloaded from there.
+- **Chapters that need the network.** Arrow (22) works with a 9 GB file, Spreadsheets
+  (20) reads Google Sheets, and Web Scraping (24) reads live web pages. Their
+  tutorials must render with no network and run fast: save a small extract, a
+  sheet's contents, or a page's HTML in `data/`, record in `data/README.txt` how it
+  was made, and have the student read that copy. Show the book's own request in a
+  knowledge drop or as displayed code.
+
+## Departures from the guide
+
+None yet. Record any departure here: name the rule, say what this package does
+instead, and why. Mark a known gap that is not yet fixed *not yet done*.
