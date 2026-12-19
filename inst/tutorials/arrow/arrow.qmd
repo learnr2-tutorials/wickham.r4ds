@@ -1,0 +1,1188 @@
+---
+title: "Arrow"
+subtitle: "Opening a CSV file with arrow, querying it with dplyr, rewriting it as parquet files partitioned by year, and what a sample of Seattle's library checkouts shows about 2020."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 22
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(arrow)
+library(dbplyr, warn.conflicts = FALSE)
+library(duckdb)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 22: Arrow](https://r4ds.hadley.nz/arrow.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[arrow](https://arrow.apache.org/docs/r/)** opens a CSV file without loading it into memory, how to query it with **[dplyr](https://dplyr.tidyverse.org/)**, and how rewriting it as parquet files, one for each year, makes it smaller and faster to query.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `arrow`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Arrow"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named arrow. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Arrow\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+CSV files are designed to be easily read by humans.
+But CSV files aren't very efficient: you have to do quite a lot of work to read the data into R.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)**, **arrow**, **[dbplyr](https://dbplyr.tidyverse.org/)**, and **[duckdb](https://r.duckdb.org/)**, with `#| message: false` so the startup messages stay out of the rendered page. Install any of the four that you do not have. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse, arrow, dbplyr, and duckdb, with #| message: false so the startup messages stay out of the rendered page. Install any of the four that you do not have. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(arrow)
+library(dbplyr)
+library(duckdb)
+```
+
+###
+
+We'll use Apache Arrow via the [arrow package](https://arrow.apache.org/docs/r/), which provides a dplyr backend allowing you to analyze larger-than-memory datasets using familiar dplyr syntax.
+Later in the chapter, we'll also see some connections between arrow and duckdb, so we'll also need dbplyr and duckdb.
+
+### Exercise 3
+
+Create a `data` directory at the top level of the `arrow` repo.
+
+In the bash Terminal, run `ls`. CP/CR.
+
+```{r}
+#| label: introduction-3
+#| echo: false
+learnr2::question(
+  "Create a data directory at the top level of the arrow repo. In the bash Terminal, run ls. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis.html  analysis.qmd  analysis_files  data
+```
+
+###
+
+We begin by getting a dataset worthy of these tools: a dataset of item checkouts from Seattle public libraries, available online at [data.seattle.gov/Community/Checkouts-by-Title/tmmm-ytt6](https://data.seattle.gov/Community/Checkouts-by-Title/tmmm-ytt6).
+The data is a 9GB CSV file, so it will take some time to download.
+
+### Exercise 4
+
+The book's file is too large for a tutorial, so we made a small one from it: 3,000 of its rows, chosen at random, with all of its columns. Download the file at
+
+```default
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/arrow/data/seattle-library-checkouts.csv
+```
+
+into your `data` directory, keeping the name `seattle-library-checkouts.csv`.
+
+In the bash Terminal, run `ls data`. CP/CR.
+
+```{r}
+#| label: introduction-4
+#| echo: false
+learnr2::question(
+  "The book's file is too large for a tutorial, so we made a small one from it: 3,000 of its rows, chosen at random, with all of its columns. Download the file at https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/arrow/data/seattle-library-checkouts.csv into your data directory, keeping the name seattle-library-checkouts.csv. In the bash Terminal, run ls data. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+seattle-library-checkouts.csv
+```
+
+###
+
+I highly recommend using `curl::multi_download()` to get very large files as it's built for exactly this purpose: it gives you a progress bar and it can resume the download if it's interrupted.
+The book downloads its whole file with this code:
+
+```r
+curl::multi_download(
+  "https://r4ds.s3.us-west-2.amazonaws.com/seattle-library-checkouts.csv",
+  "data/seattle-library-checkouts.csv",
+  resume = TRUE
+)
+```
+
+## Opening a dataset
+
+This topic opens the sample with **arrow**, the way the book opens its 9 GB file, and finds out why a year's total of checkouts can mislead.
+At 9 GB, this file is large enough that we probably don't want to load the whole thing into memory.
+
+### Exercise 1
+
+In the bash Terminal, run `head -n 3 data/seattle-library-checkouts.csv`. CP/CR.
+
+```{r}
+#| label: opening-a-dataset-1
+#| echo: false
+learnr2::question(
+  "In the bash Terminal, run head -n 3 data/seattle-library-checkouts.csv. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+UsageClass,CheckoutType,MaterialType,CheckoutYear,CheckoutMonth,Checkouts,Title,ISBN,Creator,Subjects,Publisher,PublicationYear
+Physical,Horizon,BOOK,2016,6,1,The man within / Graham Greene ; introduction by Jonathan Yardley.,,"Greene, Graham, 1904-1991","Smugglers Fiction, Mystery fiction","Penguin Books,",2005.
+Physical,Horizon,BOOK,2016,6,1,The college dorm survival guide : how to survive and thrive in your new home away from home / Julia DeVillers.,,"DeVillers, Julia","Dormitories, Dormitories Social aspects, Interpersonal relations, College students","Three Rivers Press,",c2006.
+```
+
+###
+
+A CSV file is plain text: a header line that names the 12 columns, then one line for each row, with commas between the values.
+Each row counts the checkouts of one title in one month, so both of these printed books were checked out once in June 2016.
+
+### Exercise 2
+
+Add a chunk that opens `data/seattle-library-checkouts.csv` as an **arrow** dataset named `seattle_csv`, without reading it into memory, and prints `seattle_csv`. Tell **arrow** that the `ISBN` column holds text. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: opening-a-dataset-2
+#| echo: false
+learnr2::question(
+  "Add a chunk that opens data/seattle-library-checkouts.csv as an arrow dataset named seattle_csv, without reading it into memory, and prints seattle_csv. Tell arrow that the ISBN column holds text. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: opening-a-dataset-2-answer
+#| echo: true
+seattle_csv <- open_dataset(
+  sources = "data/seattle-library-checkouts.csv",
+  col_types = schema(ISBN = string()),
+  format = "csv"
+)
+seattle_csv
+```
+
+###
+
+The first line in the output tells you that `seattle_csv` is stored locally on-disk as a single CSV file; it will only be loaded into memory as needed.
+The remainder of the output tells you the column type that arrow has imputed for each column.
+
+### Exercise 3
+
+Replace the line that prints `seattle_csv` with one that shows every column, with its type and its first few values. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: opening-a-dataset-3
+#| echo: false
+learnr2::question(
+  "Replace the line that prints seattle_csv with one that shows every column, with its type and its first few values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: opening-a-dataset-3-answer
+#| echo: true
+seattle_csv <- open_dataset(
+  sources = "data/seattle-library-checkouts.csv",
+  col_types = schema(ISBN = string()),
+  format = "csv"
+)
+seattle_csv |> glimpse()
+```
+
+###
+
+Your sample has 3,000 rows and the same 12 columns as the book's file, which has 41,389,465 rows.
+Once the data has been scanned by `open_dataset()`, it records what it's found and stops; it will only read further rows as you specifically request them.
+
+### Exercise 4
+
+Delete the line that shows the columns, so that the chunk only opens the dataset. Start a new chunk that counts the rows with an ISBN in each year and month, sorted by year and month. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: opening-a-dataset-4
+#| echo: false
+learnr2::question(
+  "Delete the line that shows the columns, so that the chunk only opens the dataset. Start a new chunk that counts the rows with an ISBN in each year and month, sorted by year and month. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: opening-a-dataset-4-answer
+#| echo: true
+seattle_csv |>
+  filter(ISBN != "") |>
+  count(CheckoutYear, CheckoutMonth) |>
+  arrange(CheckoutYear, CheckoutMonth) |>
+  collect()
+```
+
+###
+
+The `ISBN` column contains blank values for the first 80,000 rows, so we have to specify the column type to help arrow work out the data structure.
+Your sample has an ISBN in only 110 of its 3,000 rows, every one of them from May 2022 or later.
+
+### Exercise 5
+
+Replace the code in that chunk so that it totals the checkouts in each year, sorted by year. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: opening-a-dataset-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it totals the checkouts in each year, sorted by year. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: opening-a-dataset-5-answer
+#| echo: true
+seattle_csv |>
+  group_by(CheckoutYear) |>
+  summarize(Checkouts = sum(Checkouts)) |>
+  arrange(CheckoutYear) |>
+  collect()
+```
+
+###
+
+We can start to use this dataset with dplyr verbs, using `collect()` to force arrow to perform the computation and return some data.
+Your totals run from 177 checkouts in 2005 to 1,429 in 2017.
+
+### Exercise 6
+
+Replace the table with a bar chart of the total checkouts in each year. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: opening-a-dataset-6
+#| echo: false
+learnr2::question(
+  "Replace the table with a bar chart of the total checkouts in each year. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: opening-a-dataset-6-answer
+#| echo: true
+#| fig-alt: "Bar chart of Checkouts by CheckoutYear, 2005 to 2022. Most years have between about 350 and 850 checkouts, 2005 has fewer than 200, and 2017 stands out with more than 1,400."
+seattle_csv |>
+  group_by(CheckoutYear) |>
+  summarize(Checkouts = sum(Checkouts)) |>
+  collect() |>
+  ggplot(aes(x = CheckoutYear, y = Checkouts)) +
+  geom_col()
+```
+
+###
+
+Three years look odd: 2005 is far below the rest, 2017 has more than twice the checkouts of 2016, and 2020 has more than 2019.
+Thanks to arrow, this code will work regardless of how large the underlying dataset is.
+
+### Exercise 7
+
+Replace the code in that chunk with a table of the number of different months in each year, sorted by year. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: opening-a-dataset-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a table of the number of different months in each year, sorted by year. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: opening-a-dataset-7-answer
+#| echo: true
+seattle_csv |>
+  summarize(months = n_distinct(CheckoutMonth), .by = CheckoutYear) |>
+  arrange(CheckoutYear) |>
+  collect()
+```
+
+###
+
+This dataset contains 41,389,465 rows that tell you how many times each book was checked out each month from April 2005 to October 2022.
+Your sample agrees: 2005 has only 9 months and 2022 only 10, so the totals for both years are short.
+
+### Exercise 8
+
+Replace the code in that chunk with the five rows that have the most checkouts, showing their title, year, month, and checkouts. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: opening-a-dataset-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with the five rows that have the most checkouts, showing their title, year, month, and checkouts. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: opening-a-dataset-8-answer
+#| echo: true
+seattle_csv |>
+  arrange(desc(Checkouts)) |>
+  head(5) |>
+  select(Title, CheckoutYear, CheckoutMonth, Checkouts) |>
+  collect()
+```
+
+###
+
+One row, 579 checkouts of Ta-Nehisi Coates's *We Were Eight Years in Power* in November 2017, is 41% of your sample's 2017 total of 1,429.
+In a sample of 3,000 rows, one bestseller can make a year look like a boom, and *The Giver of Stars*, with 207 checkouts in October 2020, lifts 2020 above 2019.
+
+### Exercise 9
+
+Replace the code in that chunk with a table that shows, for each year, the number of rows, the number of months, and the rows per month, sorted by year. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: opening-a-dataset-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a table that shows, for each year, the number of rows, the number of months, and the rows per month, sorted by year. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: opening-a-dataset-9-answer
+#| echo: true
+seattle_csv |>
+  summarize(
+    titles = n(),
+    months = n_distinct(CheckoutMonth),
+    .by = CheckoutYear
+  ) |>
+  mutate(titles_per_month = titles / months) |>
+  arrange(CheckoutYear) |>
+  collect()
+```
+
+###
+
+Each row of the data is one title borrowed at least once in one month, so counting rows measures how many titles were borrowed, and a bestseller counts once, like any other title.
+Dividing by the number of months puts 2005 and 2022 on the same footing as the full years.
+
+### Exercise 10
+
+Replace the table with a line plot, with a point for each year, of the rows per month in each year. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: opening-a-dataset-10
+#| echo: false
+learnr2::question(
+  "Replace the table with a line plot, with a point for each year, of the rows per month in each year. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: opening-a-dataset-10-answer
+#| echo: true
+#| fig-alt: "Line chart of titles_per_month by CheckoutYear, 2005 to 2022, with a point for each year. It climbs from about 8 in 2005 to about 18 in 2016, falls to about 11 in 2020, and rises to about 20 in 2022."
+seattle_csv |>
+  summarize(
+    titles = n(),
+    months = n_distinct(CheckoutMonth),
+    .by = CheckoutYear
+  ) |>
+  mutate(titles_per_month = titles / months) |>
+  collect() |>
+  ggplot(aes(x = CheckoutYear, y = titles_per_month)) +
+  geom_line() +
+  geom_point()
+```
+
+###
+
+Rows per month climb from 8.1 in 2005 to 18.5 in 2016, fall from 16.2 in 2019 to 10.8 in 2020, and recover.
+Unlike the totals of checkouts, this line has no spike in 2017, because Coates's book counts as one row, like any other.
+
+### Exercise 11
+
+Improve the plot. Add a title, axis labels, and a caption that names the source and says that the data are a sample. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: opening-a-dataset-11
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels, and a caption that names the source and says that the data are a sample. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: opening-a-dataset-11-answer
+#| echo: true
+#| fig-alt: "Line chart of the titles borrowed per month from the Seattle Public Library, in a sample of 3,000 rows, by year from 2005 to 2022. The number rises until 2016 and then falls by a third in 2020."
+seattle_csv |>
+  summarize(
+    titles = n(),
+    months = n_distinct(CheckoutMonth),
+    .by = CheckoutYear
+  ) |>
+  mutate(titles_per_month = titles / months) |>
+  collect() |>
+  ggplot(aes(x = CheckoutYear, y = titles_per_month)) +
+  geom_line() +
+  geom_point() +
+  theme_minimal() +
+  labs(
+    title = "Titles Borrowed per Month, Seattle Public Library, 2005-2022",
+    subtitle = "The number of titles borrowed each month fell by a third in 2020",
+    x = "Year",
+    y = "Titles per month in the sample",
+    caption = "Source: Seattle Public Library, random sample of 3,000 rows, April 2005 to October 2022"
+  )
+```
+
+###
+
+The fall came in physical items, which must be picked up at a library: your sample has 138 physical rows in 2019 and 53 in 2020, while digital rows rose from 56 to 77.
+In the full data, rows fell from 2,589,001 in 2019 to 1,721,376 in 2020, also a fall of a third.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Count Seattle library titles by year
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: opening-a-dataset-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Count Seattle library titles by year In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+4c81e2a (HEAD -> main, origin/main) Count Seattle library titles by year
+a9d03f7 Create analysis.qmd
+1e5b6c2 Initial commit
+```
+
+###
+
+As datasets get larger and larger, storing all the data in a single file gets increasingly painful and it's often useful to split large datasets across many files.
+When this structuring is done intelligently, this strategy can lead to significant improvements in performance because many analyses will only require a subset of the files.
+
+## The parquet format
+
+Like CSV, parquet is used for rectangular data, but instead of being a text format that you can read with any file editor, it's a custom binary format designed specifically for the needs of big data.
+This topic rewrites the sample as parquet files, one for each year, queries them with **dplyr**, and finds the months of 2020 in which no printed book in the sample was borrowed.
+
+### Exercise 1
+
+Start a new chunk that rewrites `seattle_csv` as parquet files in the directory `data/seattle-library-checkouts`, partitioned by `CheckoutYear`, so that each year gets its own file. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: the-parquet-format-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that rewrites seattle_csv as parquet files in the directory data/seattle-library-checkouts, partitioned by CheckoutYear, so that each year gets its own file. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+seattle_csv |>
+  group_by(CheckoutYear) |>
+  write_dataset(path = "data/seattle-library-checkouts", format = "parquet")
+```
+
+```{r}
+#| label: write-parquet
+#| include: false
+seattle_csv |>
+  group_by(CheckoutYear) |>
+  write_dataset(path = "data/seattle-library-checkouts", format = "parquet")
+```
+
+###
+
+To rewrite the data we define the partition using `dplyr::group_by()` and then save the partitions to a directory with `arrow::write_dataset()`.
+`write_dataset()` has two important arguments: a directory where we'll create the files and the format we'll use.
+
+### Exercise 2
+
+In the bash Terminal, run `ls data/seattle-library-checkouts`. CP/CR.
+
+```{r}
+#| label: the-parquet-format-2
+#| echo: false
+learnr2::question(
+  "In the bash Terminal, run ls data/seattle-library-checkouts. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+CheckoutYear=2005  CheckoutYear=2011  CheckoutYear=2017
+CheckoutYear=2006  CheckoutYear=2012  CheckoutYear=2018
+CheckoutYear=2007  CheckoutYear=2013  CheckoutYear=2019
+CheckoutYear=2008  CheckoutYear=2014  CheckoutYear=2020
+CheckoutYear=2009  CheckoutYear=2015  CheckoutYear=2021
+CheckoutYear=2010  CheckoutYear=2016  CheckoutYear=2022
+```
+
+###
+
+The file names use a "self-describing" convention used by the [Apache Hive](https://hive.apache.org) project.
+Hive-style partitions name folders with a "key=value" convention, so as you might guess, the `CheckoutYear=2005` directory contains all the data where `CheckoutYear` is 2005.
+
+### Exercise 3
+
+Start a new chunk with a table of every file inside `data/seattle-library-checkouts`, including the files inside its folders, with the size of each in KB. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: the-parquet-format-3
+#| echo: false
+learnr2::question(
+  "Start a new chunk with a table of every file inside data/seattle-library-checkouts, including the files inside its folders, with the size of each in KB. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: the-parquet-format-3-answer
+#| echo: true
+tibble(
+  files = list.files("data/seattle-library-checkouts", recursive = TRUE),
+  size_KB = file.size(file.path("data/seattle-library-checkouts", files)) / 1024
+)
+```
+
+###
+
+As a rough guide, arrow suggests that you avoid files smaller than 20MB and larger than 2GB and avoid partitions that produce more than 10,000 files.
+Your files are between 11.5 and 32.0 KB, far below that, because each holds one year of a 3,000-row sample.
+
+### Exercise 4
+
+Replace the code in that chunk with a table of two numbers: the total size, in KB, of the parquet files, and the size, in KB, of `data/seattle-library-checkouts.csv`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: the-parquet-format-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a table of two numbers: the total size, in KB, of the parquet files, and the size, in KB, of data/seattle-library-checkouts.csv. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: the-parquet-format-4-answer
+#| echo: true
+tibble(
+  parquet_KB = sum(file.size(list.files(
+    "data/seattle-library-checkouts", recursive = TRUE, full.names = TRUE
+  ))) / 1024,
+  csv_KB = file.size("data/seattle-library-checkouts.csv") / 1024
+)
+```
+
+###
+
+Parquet files are usually smaller than the equivalent CSV file.
+Your 18 files total 438 KB, about two thirds of the CSV file's 645 KB, much as the book's 9 GB file became about 4 GB.
+
+### Exercise 5
+
+Replace the code in that chunk with code that opens the directory `data/seattle-library-checkouts` as an **arrow** dataset named `seattle_pq` and prints `seattle_pq`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: the-parquet-format-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with code that opens the directory data/seattle-library-checkouts as an arrow dataset named seattle_pq and prints seattle_pq. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: the-parquet-format-5-answer
+#| echo: true
+seattle_pq <- open_dataset("data/seattle-library-checkouts")
+seattle_pq
+```
+
+###
+
+`CheckoutYear` is now the last column, and an `int32`, because **arrow** reads it from the folder names, not from inside the files.
+You should also try to partition by variables that you filter by; as you'll see shortly, that allows arrow to skip a lot of work by reading only the relevant files.
+
+### Exercise 6
+
+Delete the line that prints `seattle_pq`, so that the chunk only opens the dataset. Start a new chunk that builds, but does not run, a query named `query` that totals the checkouts of printed books (`MaterialType` is `"BOOK"`) in each month from 2018 on, sorted by year and month. Print `query`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: the-parquet-format-6
+#| echo: false
+learnr2::question(
+  "Delete the line that prints seattle_pq, so that the chunk only opens the dataset. Start a new chunk that builds, but does not run, a query named query that totals the checkouts of printed books (MaterialType is \"BOOK\") in each month from 2018 on, sorted by year and month. Print query. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: the-parquet-format-6-answer
+#| echo: true
+query <- seattle_pq |>
+  filter(CheckoutYear >= 2018, MaterialType == "BOOK") |>
+  group_by(CheckoutYear, CheckoutMonth) |>
+  summarize(TotalCheckouts = sum(Checkouts)) |>
+  arrange(CheckoutYear, CheckoutMonth)
+query
+```
+
+###
+
+Printing `query` runs nothing: it shows only the three columns that the query will return, and how they will be grouped and sorted.
+Like dbplyr, arrow only understands some R expressions, so you may not be able to write exactly the same code you usually would.
+
+### Exercise 7
+
+Replace the line that prints `query` with one that runs the query and returns its result to R. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: the-parquet-format-7
+#| echo: false
+learnr2::question(
+  "Replace the line that prints query with one that runs the query and returns its result to R. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: the-parquet-format-7-answer
+#| echo: true
+query <- seattle_pq |>
+  filter(CheckoutYear >= 2018, MaterialType == "BOOK") |>
+  group_by(CheckoutYear, CheckoutMonth) |>
+  summarize(TotalCheckouts = sum(Checkouts)) |>
+  arrange(CheckoutYear, CheckoutMonth)
+query |> collect()
+```
+
+###
+
+Your result has 53 rows, one for each month in which your sample has a printed book.
+January 2018 to October 2022 is 58 months, and the book's result, from the full file, has all 58.
+
+### Exercise 8
+
+Change the last line so that it shows only the rows for 2020. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: the-parquet-format-8
+#| echo: false
+learnr2::question(
+  "Change the last line so that it shows only the rows for 2020. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: the-parquet-format-8-answer
+#| echo: true
+query <- seattle_pq |>
+  filter(CheckoutYear >= 2018, MaterialType == "BOOK") |>
+  group_by(CheckoutYear, CheckoutMonth) |>
+  summarize(TotalCheckouts = sum(Checkouts)) |>
+  arrange(CheckoutYear, CheckoutMonth)
+query |>
+  collect() |>
+  filter(CheckoutYear == 2020)
+```
+
+###
+
+Your sample has no printed book checked out from April to July or in September 2020, and only 3 checkouts in August, against 44 in February.
+In the full data, printed books were checked out 317,946 times in February 2020 and only 70 times in April, after the COVID-19 pandemic closed the library's buildings.
+
+### Exercise 9
+
+Replace the code in that chunk with code that times how long **arrow** takes to total the checkouts of printed books in each month of 2021, newest month first, from the CSV file (`seattle_csv`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: the-parquet-format-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with code that times how long arrow takes to total the checkouts of printed books in each month of 2021, newest month first, from the CSV file (seattle_csv). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: the-parquet-format-9-answer
+#| echo: true
+seattle_csv |>
+  filter(CheckoutYear == 2021, MaterialType == "BOOK") |>
+  group_by(CheckoutMonth) |>
+  summarize(TotalCheckouts = sum(Checkouts)) |>
+  arrange(desc(CheckoutMonth)) |>
+  collect() |>
+  system.time()
+```
+
+###
+
+To find the rows from 2021, **arrow** had to read every row of the CSV file.
+On the book's 9 GB file, this query took 11.4 seconds.
+
+### Exercise 10
+
+Change the code so that it times the same query on the parquet files (`seattle_pq`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: the-parquet-format-10
+#| echo: false
+learnr2::question(
+  "Change the code so that it times the same query on the parquet files (seattle_pq). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: the-parquet-format-10-answer
+#| echo: true
+seattle_pq |>
+  filter(CheckoutYear == 2021, MaterialType == "BOOK") |>
+  group_by(CheckoutMonth) |>
+  summarize(TotalCheckouts = sum(Checkouts)) |>
+  arrange(desc(CheckoutMonth)) |>
+  collect() |>
+  system.time()
+```
+
+###
+
+Partitioning improves performance because this query uses `CheckoutYear == 2021` to filter the data, and arrow is smart enough to recognize that it only needs to read 1 of the 18 parquet files.
+With only 3,000 rows, both of your queries take well under a second, while the book's parquet query took 0.063 seconds against 11.4 for its CSV query.
+
+### Exercise 11
+
+Replace the code in that chunk with the total checkouts of printed books in each year from 2018 on, newest year first, computed by DuckDB instead of **arrow**: hand `seattle_pq` to DuckDB before filtering. Add `#| message: false` to the chunk, to hide DuckDB's message about where it keeps its files. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: the-parquet-format-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with the total checkouts of printed books in each year from 2018 on, newest year first, computed by DuckDB instead of arrow: hand seattle_pq to DuckDB before filtering. Add #| message: false to the chunk, to hide DuckDB's message about where it keeps its files. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: the-parquet-format-11-answer
+#| echo: true
+#| message: false
+seattle_pq |>
+  to_duckdb() |>
+  filter(CheckoutYear >= 2018, MaterialType == "BOOK") |>
+  group_by(CheckoutYear) |>
+  summarize(TotalCheckouts = sum(Checkouts)) |>
+  arrange(desc(CheckoutYear)) |>
+  collect()
+```
+
+###
+
+The neat thing about `to_duckdb()` is that the transfer doesn't involve any memory copying, and speaks to the goals of the arrow ecosystem: enabling seamless transitions from one computing environment to another.
+The warning says that SQL, the language DuckDB speaks, always leaves out missing values when it sums, which changes nothing here, since no row is missing its `Checkouts`.
+
+### Exercise 12
+
+Replace the code in that chunk with a count of the rows of each material type in `seattle_pq`, from most rows to fewest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: the-parquet-format-12
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a count of the rows of each material type in seattle_pq, from most rows to fewest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: the-parquet-format-12-answer
+#| echo: true
+seattle_pq |>
+  count(MaterialType, sort = TRUE) |>
+  collect()
+```
+
+###
+
+Printed books (`BOOK`, 1,562 rows) and ebooks (`EBOOK`, 481 rows) are the two largest material types.
+Some rows, such as `SOUNDDISC, VIDEODISC`, name two types for one item.
+
+### Exercise 13
+
+Replace the code in that chunk with a line plot, with a point for each year, of the total checkouts of printed books and of ebooks in each year from 2018 on, with one line for each. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: the-parquet-format-13
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a line plot, with a point for each year, of the total checkouts of printed books and of ebooks in each year from 2018 on, with one line for each. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: the-parquet-format-13-answer
+#| echo: true
+#| fig-alt: "Line chart of Checkouts by CheckoutYear, 2018 to 2022, colored by MaterialType, with one line for BOOK and one for EBOOK. The BOOK line falls from about 285 in 2018 to about 120 in 2020 and climbs back to about 300 in 2022, and the EBOOK line jumps from about 170 in 2019 to about 370 in 2020, above BOOK in 2020 and 2021."
+seattle_pq |>
+  filter(CheckoutYear >= 2018, MaterialType %in% c("BOOK", "EBOOK")) |>
+  summarize(Checkouts = sum(Checkouts), .by = c(CheckoutYear, MaterialType)) |>
+  collect() |>
+  ggplot(aes(x = CheckoutYear, y = Checkouts, color = MaterialType)) +
+  geom_line() +
+  geom_point()
+```
+
+###
+
+Book checkouts fall from 285 in 2018 to 119 in 2020, while ebook checkouts more than double, from 168 in 2019 to 366.
+Ebooks lead in 2020 and 2021, and printed books lead again in 2022.
+
+### Exercise 14
+
+Improve the plot. Add a title, axis labels, a legend titled "Format" that reads "Book" and "Ebook", and a caption that names the source and says that the data are a sample. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: the-parquet-format-14
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels, a legend titled \"Format\" that reads \"Book\" and \"Ebook\", and a caption that names the source and says that the data are a sample. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: the-parquet-format-14-answer
+#| echo: true
+#| fig-alt: "Line chart of the checkouts of printed books and of ebooks from the Seattle Public Library, in a sample of 3,000 rows, by year from 2018 to 2022. Ebook checkouts pass book checkouts in 2020 and 2021, and books lead again in 2022."
+seattle_pq |>
+  filter(CheckoutYear >= 2018, MaterialType %in% c("BOOK", "EBOOK")) |>
+  summarize(Checkouts = sum(Checkouts), .by = c(CheckoutYear, MaterialType)) |>
+  collect() |>
+  mutate(MaterialType = str_to_title(MaterialType)) |>
+  ggplot(aes(x = CheckoutYear, y = Checkouts, color = MaterialType)) +
+  geom_line() +
+  geom_point() +
+  theme_minimal() +
+  labs(
+    title = "Checkouts of Books and Ebooks, Seattle Public Library, 2018-2022",
+    subtitle = "Ebook checkouts passed printed book checkouts in 2020 and 2021",
+    x = "Year",
+    y = "Checkouts in the sample",
+    color = "Format",
+    caption = "Source: Seattle Public Library, random sample of 3,000 rows, to October 2022"
+  )
+```
+
+```{r}
+#| label: remove-written-files
+#| include: false
+unlink("data/seattle-library-checkouts", recursive = TRUE)
+```
+
+###
+
+Of 2020's 366 ebook checkouts, 207 are one row, *The Giver of Stars* in October, but even without it, ebooks (159) beat printed books (119).
+The full data agrees: 2,793,961 ebook checkouts against 1,241,999 book checkouts in 2020.
+
+## Summary
+
+This tutorial covered [Chapter 22: Arrow](https://r4ds.hadley.nz/arrow.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how **arrow** opens a CSV file without loading it into memory, how to query it with **dplyr**, and how rewriting it as parquet files, one for each year, makes it smaller and faster to query.
+
+For more about **arrow**, including the **dplyr** functions it supports, see its [documentation](https://arrow.apache.org/docs/r/). For the full dataset, see the Seattle Public Library's [Checkouts by Title](https://data.seattle.gov/Community/Checkouts-by-Title/tmmm-ytt6).
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/arrow/blob/main/analysis.qmd
+```
+
+###
+
+The book's parquet query ran about 180 times faster than its CSV query, 0.063 seconds against 11.4.
+This massive difference in performance is why it pays off to convert large CSVs to parquet!
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/arrow/
+```
+
+###
+
+Both arrow and dbplyr provide dplyr backends, so you might wonder when to use each.
+In many cases, the choice is made for you, as the data is already in a database or in parquet files, and you'll want to work with it as is.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "arrow")
+```

@@ -1,5 +1,9 @@
 # wickham.r4ds (development version)
 
+* Added the tutorial for Chapter 22, *Arrow* (`arrow`), which works with a
+  3,000-row random sample of the book's 9 GB file of Seattle library
+  checkouts, shipped in its `data/`.
+
 * Added the tutorial for Chapter 28, *Quarto* (`quarto`), with the book's
   Quarto workflow diagram.
 

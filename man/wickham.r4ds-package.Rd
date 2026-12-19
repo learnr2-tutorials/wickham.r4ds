@@ -39,6 +39,7 @@ AI, and submit evidence of each step.
 \item \strong{Joins} (joins): Chapter 19 --- primary and foreign keys, mutating and filtering joins, join_by(), cross, inequality, rolling, and overlap joins
 \item \strong{Spreadsheets} (spreadsheets): Chapter 20 --- readxl, column names, missing values and types, cell ranges, writexl, worksheets, googlesheets4
 \item \strong{Databases} (databases): Chapter 21 --- DBI and duckdb, lazy dbplyr tables, show_query() and collect(), SQL clauses, NULL, joins
+\item \strong{Arrow} (arrow): Chapter 22 --- opening a CSV dataset with arrow, dplyr queries and collect(), parquet files and partitioning, performance, and to_duckdb()
 \item \strong{Hierarchical Data} (hierarchical-data): Chapter 23 --- lists, list-columns, unnest_longer() and unnest_wider(), names_sep, relational tables from nested data, JSON and jsonlite
 \item \strong{Web Scraping} (web-scraping): Chapter 24 --- scraping ethics, HTML elements and attributes, CSS selectors (tag, class, id, descendant), html_element and html_elements, text and attributes, building a tibble from a page
 \item \strong{Functions} (functions): Chapter 25 --- vector functions, summary functions, data frame functions, embracing and tidy evaluation, data-masking, plot functions, labeling with rlang::englue()
