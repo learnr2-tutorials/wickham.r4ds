@@ -1,0 +1,1146 @@
+---
+title: "Joins"
+subtitle: "Keys, mutating and filtering joins, and non-equi joins with dplyr, the two airlines whose planes the FAA registry cannot find, and a party for every birthday."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 19
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(nycflights13)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 19: Joins](https://r4ds.hadley.nz/joins.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how keys connect a pair of data frames, how **[dplyr](https://dplyr.tidyverse.org/)**'s mutating joins add columns from one data frame to another and its filtering joins keep or drop rows, and how non-equi joins match rows by inequalities, the closest value, and date ranges.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `joins`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Joins"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named joins. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Joins\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+It's rare that a data analysis involves only a single data frame.
+Typically you have many data frames, and you must **join** them together to answer the questions that you're interested in.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)** and **[nycflights13](https://github.com/hadley/nycflights13)**, with `#| message: false` so the startup messages stay out of the rendered page. Install either one if you do not have it. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse and nycflights13, with #| message: false so the startup messages stay out of the rendered page. Install either one if you do not have it. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(nycflights13)
+```
+
+###
+
+In this chapter, we'll explore the five related datasets from nycflights13 using the join functions from dplyr.
+Besides `flights`, they are `airlines`, `airports`, `planes`, and `weather`.
+
+### Exercise 3
+
+Create a `data` directory at the top level of the `joins` repo.
+
+In the bash Terminal, run `ls`. CP/CR.
+
+```{r}
+#| label: introduction-3
+#| echo: false
+learnr2::question(
+  "Create a data directory at the top level of the joins repo. In the bash Terminal, run ls. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis.html  analysis.qmd  analysis_files  data
+```
+
+###
+
+The chapter introduces two important types of joins:
+
+-   Mutating joins, which add new variables to one data frame from matching observations in another.
+-   Filtering joins, which filter observations from one data frame based on whether or not they match an observation in another.
+
+### Exercise 4
+
+Download the file at
+
+```default
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/joins/data/employees.csv
+```
+
+into your `data` directory, keeping the name `employees.csv`.
+
+In the bash Terminal, run `ls data`. CP/CR.
+
+```{r}
+#| label: introduction-4
+#| echo: false
+learnr2::question(
+  "Download the file at https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/joins/data/employees.csv into your data directory, keeping the name employees.csv. In the bash Terminal, run ls data. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+employees.csv
+```
+
+###
+
+The file holds the chapter's 100 imaginary employees, each with a name drawn at random from the **[babynames](https://github.com/hadley/babynames)** package and a birthday drawn at random from 2022.
+The chapter makes them with `set.seed(123)` and `sample()`, and the file saves the result, so your employees are the same as ours.
+
+## Keys and basic joins
+
+This topic checks the keys that connect the five data frames of **nycflights13**, and then joins them to `flights`.
+It ends by finding the two airlines whose planes have almost no record in `planes`, and why.
+
+### Exercise 1
+
+Add a chunk that prints `planes`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: keys-and-basic-joins-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that prints planes. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: keys-and-basic-joins-1-answer
+#| echo: true
+planes
+```
+
+###
+
+A **primary key** is a variable or set of variables that uniquely identifies each observation.
+You can identify a plane by its tail number, making `tailnum` the primary key.
+
+### Exercise 2
+
+Now that we've identified the primary keys in each table, it's good practice to verify that they do indeed uniquely identify each observation.
+
+Replace the code in that chunk so that it shows every tail number that appears in more than one row of `planes`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: keys-and-basic-joins-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows every tail number that appears in more than one row of planes. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: keys-and-basic-joins-2-answer
+#| echo: true
+planes |>
+  count(tailnum) |>
+  filter(n > 1)
+```
+
+###
+
+No tail number appears twice, so the result has 0 rows, and `tailnum` is a primary key of all 3,322 planes.
+You should also check for missing values in your primary keys --- if a value is missing then it can't identify an observation!
+
+### Exercise 3
+
+`weather` records the weather at the three New York City airports, Newark (`EWR`), JFK (`JFK`), and LaGuardia (`LGA`), each hour of 2013.
+
+Replace the code in that chunk so that it shows every combination of `origin` and `time_hour` that appears in more than one row of `weather`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: keys-and-basic-joins-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows every combination of origin and time_hour that appears in more than one row of weather. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: keys-and-basic-joins-3-answer
+#| echo: true
+weather |>
+  count(origin, time_hour) |>
+  filter(n > 1)
+```
+
+###
+
+You can identify each observation by the combination of location and time, making `origin` and `time_hour` the compound primary key.
+When more than one variable is needed, the key is called a **compound key.**
+
+### Exercise 4
+
+`weather` also records the time in four separate columns: `year`, `month`, `day`, and `hour`.
+
+Change the check so that it uses `year`, `month`, `day`, `hour`, and `origin` in place of `origin` and `time_hour`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: keys-and-basic-joins-4
+#| echo: false
+learnr2::question(
+  "Change the check so that it uses year, month, day, hour, and origin in place of origin and time_hour. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: keys-and-basic-joins-4-answer
+#| echo: true
+weather |>
+  count(year, month, day, hour, origin) |>
+  filter(n > 1)
+```
+
+###
+
+At 2 a.m. on November 3, 2013, New York's clocks went back an hour for the end of daylight saving time, so the hour from 1 a.m. to 2 a.m. happened twice, and each airport has two rows for it.
+`time_hour` is a date-time, which tells those two hours apart, so it belongs in the key and `hour` does not.
+
+### Exercise 5
+
+Like `mutate()`, the join functions add variables to the right, so if your dataset has many variables, you won't see the new ones.
+
+Replace the code in that chunk with code that creates `flights2`, a narrower copy of `flights` with only six columns: `year`, `time_hour`, `origin`, `dest`, `tailnum`, and `carrier`. Print `flights2`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: keys-and-basic-joins-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with code that creates flights2, a narrower copy of flights with only six columns: year, time_hour, origin, dest, tailnum, and carrier. Print flights2. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: keys-and-basic-joins-5-answer
+#| echo: true
+flights2 <- flights |>
+  select(year, time_hour, origin, dest, tailnum, carrier)
+flights2
+```
+
+###
+
+![](images/fig-flights-relationships.png){width=90% fig-alt="The relationships between airports, planes, flights, weather, and airlines datasets from the nycflights13 package. airports$faa connected to the flights$origin and flights$dest. planes$tailnum is connected to the flights$tailnum. weather$time_hour and weather$origin are jointly connected to flights$time_hour and flights$origin. airlines$carrier is connected to flights$carrier. There are no direct connections between airports, planes, airlines, and weather data frames."}
+
+A **foreign key** is a variable (or set of variables) that corresponds to a primary key in another table.
+Five of the six columns you kept, `time_hour`, `origin`, `dest`, `tailnum`, and `carrier`, are foreign keys, or parts of one, for the other four data frames.
+
+### Exercise 6
+
+Start a new chunk that adds each airline's full name, from `airlines`, to `flights2`. Let the join choose its own key. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: keys-and-basic-joins-6
+#| echo: false
+learnr2::question(
+  "Start a new chunk that adds each airline's full name, from airlines, to flights2. Let the join choose its own key. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: keys-and-basic-joins-6-answer
+#| echo: true
+flights2 |>
+  left_join(airlines)
+```
+
+###
+
+By default, `left_join()` will use all variables that appear in both data frames as the join key, the so called **natural** join.
+The message above the result, `` Joining with `by = join_by(carrier)` ``, names the key it chose, the one column that `flights2` and `airlines` share.
+
+### Exercise 7
+
+Replace the code in that chunk so that it adds every column of `planes` to `flights2`, again letting the join choose its own key. Read the message above the result. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: keys-and-basic-joins-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it adds every column of planes to flights2, again letting the join choose its own key. Read the message above the result. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: keys-and-basic-joins-7-answer
+#| echo: true
+flights2 |>
+  left_join(planes)
+```
+
+###
+
+Both `flights` and `planes` have a `year` column but they mean different things: `flights$year` is the year the flight occurred and `planes$year` is the year the plane was built.
+So the join, on `year` and `tailnum`, matched only the 4,630 flights made by the 92 planes built in 2013, and every other row has `NA` in `type`.
+
+### Exercise 8
+
+Change the join so that it uses only `tailnum` as the key. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: keys-and-basic-joins-8
+#| echo: false
+learnr2::question(
+  "Change the join so that it uses only tailnum as the key. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: keys-and-basic-joins-8-answer
+#| echo: true
+flights2 |>
+  left_join(planes, join_by(tailnum))
+```
+
+###
+
+![](images/fig-join-left.png){width=90% fig-alt="A join diagram of a left join of x, with keys 1, 2, and 3, and y, with keys 1, 2, and 4. y gains a virtual row of NA, which matches key 3. The output has three rows, keys 1, 2, and 3, with val_y NA for key 3."}
+
+When `left_join()` fails to find a match for a row in `x`, it fills in the new variables with missing values.
+Note that the `year` variables are disambiguated in the output with a suffix (`year.x` and `year.y`), which tells you whether the variable came from the `x` or `y` argument.
+
+### Exercise 9
+
+`flights2` names the destination airport `dest`, and `airports` names the same code `faa`. Replace the code in that chunk so that it shows each destination in `flights2` that has no matching row in `airports`, listed once. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: keys-and-basic-joins-9
+#| echo: false
+learnr2::question(
+  "flights2 names the destination airport dest, and airports names the same code faa. Replace the code in that chunk so that it shows each destination in flights2 that has no matching row in airports, listed once. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: keys-and-basic-joins-9-answer
+#| echo: true
+flights2 |>
+  anti_join(airports, join_by(dest == faa)) |>
+  distinct(dest)
+```
+
+###
+
+Implicitly missing values don't show up as `NA`s but instead only exist as an absence.
+All four destinations, Aguadilla (`BQN`), San Juan (`SJU`), and Ponce (`PSE`) in Puerto Rico and St. Thomas (`STT`) in the US Virgin Islands, are missing because `airports` has no airport in Puerto Rico or the US Virgin Islands.
+
+### Exercise 10
+
+Replace the code in that chunk so that it counts, for each carrier, the flights in `flights2` whose tail number has no matching row in `planes`, with the largest count first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: keys-and-basic-joins-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it counts, for each carrier, the flights in flights2 whose tail number has no matching row in planes, with the largest count first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: keys-and-basic-joins-10-answer
+#| echo: true
+flights2 |>
+  anti_join(planes, join_by(tailnum)) |>
+  count(carrier, sort = TRUE)
+```
+
+###
+
+Two carriers, `MQ` and `AA`, account for 47,955 of the 52,606 flights with no plane, about 91%.
+The other eight carriers together have fewer than 5,000.
+
+### Exercise 11
+
+In the R Terminal, run `?nycflights13::planes`. Copy and paste the Description section.
+
+```{r}
+#| label: keys-and-basic-joins-11
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?nycflights13::planes. Copy and paste the Description section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Description:
+
+     Plane metadata for all plane tailnumbers found in the FAA aircraft
+     registry. American Airways (AA) and Envoy Air (MQ) report fleet
+     numbers rather than tail numbers so can't be matched.
+```
+
+###
+
+So `N3ALAA` and `N542MQ`, in the `tailnum` column, are fleet numbers, which cannot be matched to the tail numbers in the Federal Aviation Administration's registry.
+The airline is American Airlines, which the help page calls "American Airways".
+
+### Exercise 12
+
+Replace the code in that chunk with a bar chart of the proportion of each airline's flights in `flights2` whose plane has no match in `planes`. Label each bar with the airline's full name, from `airlines`, and sort the bars from the highest proportion to the lowest. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: keys-and-basic-joins-12
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a bar chart of the proportion of each airline's flights in flights2 whose plane has no match in planes. Label each bar with the airline's full name, from airlines, and sort the bars from the highest proportion to the lowest. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: keys-and-basic-joins-12-answer
+#| echo: true
+#| fig-alt: "Horizontal bar chart of prop_missing, the proportion of flights with no match in planes, for each of 16 airlines, sorted from highest to lowest. Envoy Air is near 1 and American Airlines Inc. near 0.7, and every other airline is below 0.1."
+flights2 |>
+  left_join(planes, join_by(tailnum)) |>
+  summarize(prop_missing = mean(is.na(type)), .by = carrier) |>
+  left_join(airlines, join_by(carrier)) |>
+  ggplot(aes(x = prop_missing, y = fct_reorder(name, prop_missing))) +
+  geom_col()
+```
+
+###
+
+The pipe uses two mutating joins: one adds `type` from `planes`, which is `NA` when a plane has no match, and the other adds `name` from `airlines`.
+The third-highest bar, Frontier Airlines, is at only 7%, against 96% for Envoy Air and 69% for American Airlines.
+
+### Exercise 13
+
+Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the proportions as percentages, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: keys-and-basic-joins-13
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the proportions as percentages, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: keys-and-basic-joins-13-answer
+#| echo: true
+#| fig-alt: "Horizontal bar chart of the percentage of each airline's 2013 flights from New York City whose plane has no record in planes, for 16 airlines, sorted from highest to lowest. Envoy Air, at nearly 100%, and American Airlines, at about 70%, stand far above the rest, which are all below 10%."
+flights2 |>
+  left_join(planes, join_by(tailnum)) |>
+  summarize(prop_missing = mean(is.na(type)), .by = carrier) |>
+  left_join(airlines, join_by(carrier)) |>
+  ggplot(aes(x = prop_missing, y = fct_reorder(name, prop_missing))) +
+  geom_col() +
+  scale_x_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Flights from New York City with No Plane Record, by Airline",
+    subtitle = "Most Envoy Air and American Airlines flights have no record,\nsince those airlines report fleet numbers, not tail numbers",
+    x = "Flights whose plane is not in planes",
+    y = "Airline",
+    caption = "Source: nycflights13 package, Bureau of Transportation Statistics\nand FAA aircraft registry, 2013"
+  )
+```
+
+###
+
+Endeavor Air's 5.7% are a different problem: all 1,044 of those flights have no tail number at all, so they could match no plane.
+An anti-join finds which keys fail to match, and a left join with a count of `NA`s, as here, shows how much each group is affected.
+
+### Exercise 14
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Find the flights with no plane record
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: keys-and-basic-joins-14
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Find the flights with no plane record In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+8c2e4a1 (HEAD -> main, origin/main) Find the flights with no plane record
+5d9b0f3 Create analysis.qmd
+1a7e6c2 Initial commit
+```
+
+###
+
+`inner_join()`, `right_join()`, `full_join()` have the same interface as `left_join()`.
+The difference is which rows they keep: left join keeps all the rows in `x`, the right join keeps all rows in `y`, the full join keeps all rows in either `x` or `y`, and the inner join only keeps rows that occur in both `x` and `y`.
+
+## How joins work
+
+This topic plans an office party once each quarter, and matches each of the 100 employees to a party with joins that use inequalities, not equality.
+Along the way it shows how a join decides how many rows its result has, and it finds a party for the two employees whose birthdays come before the first party of the year.
+
+### Exercise 1
+
+Start a new chunk that creates a tibble, `parties`, with two columns: `q`, the quarter, from 1 to 4, and `party`, the date of that quarter's party, which is 2022-01-10, 2022-04-04, 2022-07-11, and 2022-10-03. Print `parties`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: how-joins-work-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that creates a tibble, parties, with two columns: q, the quarter, from 1 to 4, and party, the date of that quarter's party, which is 2022-01-10, 2022-04-04, 2022-07-11, and 2022-10-03. Print parties. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: how-joins-work-1-answer
+#| echo: true
+parties <- tibble(
+  q = 1:4,
+  party = ymd(c("2022-01-10", "2022-04-04", "2022-07-11", "2022-10-03"))
+)
+parties
+```
+
+###
+
+Your company is rather cheap so instead of having individual parties, you only have a party once each quarter.
+The rules for determining when a party will be held are a little complex: parties are always on a Monday, you skip the first week of January since a lot of people are on holiday, and the first Monday of Q3 2022 is July 4, so that has to be pushed back a week.
+
+### Exercise 2
+
+Start a new chunk that reads `data/employees.csv` into a tibble, `employees`, and prints it. Keep the message about column types out of the rendered page. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: how-joins-work-2
+#| echo: false
+learnr2::question(
+  "Start a new chunk that reads data/employees.csv into a tibble, employees, and prints it. Keep the message about column types out of the rendered page. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: how-joins-work-2-answer
+#| echo: true
+employees <- read_csv("data/employees.csv", show_col_types = FALSE)
+employees
+```
+
+###
+
+Rolling joins are particularly useful when you have two tables of dates that don't perfectly line up and you want to find (e.g.) the closest date in table 1 that comes before (or after) some date in table 2.
+The birthdays run from January 4 to December 31, and for each employee we want the last party on or before their birthday.
+
+### Exercise 3
+
+Start a new chunk that pairs every employee with every party. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: how-joins-work-3
+#| echo: false
+learnr2::question(
+  "Start a new chunk that pairs every employee with every party. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: how-joins-work-3-answer
+#| echo: true
+employees |>
+  cross_join(parties)
+```
+
+###
+
+![](images/fig-join-cross.png){width=50% fig-alt="A join diagram showing a dot for every combination of x and y."}
+
+**Cross joins** match every pair of rows.
+This means the output will have `nrow(x) * nrow(y)` rows.
+
+### Exercise 4
+
+Change the join so that it pairs each employee only with the parties on or before their birthday. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: how-joins-work-4
+#| echo: false
+learnr2::question(
+  "Change the join so that it pairs each employee only with the parties on or before their birthday. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: how-joins-work-4-answer
+#| echo: true
+employees |>
+  inner_join(parties, join_by(birthday >= party))
+```
+
+###
+
+![](images/fig-join-gte.png){width=90% fig-alt="A join diagram illustrating join_by(key >= key). The first row of x matches one row of y and the second and thirds rows each match two rows. This means the output has five rows containing each of the following (key.x, key.y) pairs: (1, 1), (2, 1), (2, 2), (3, 1), (3, 2)."}
+
+Amparo's row in `employees` matches all four parties, since her birthday, November 11, comes after them all.
+If it matches more than 1 row in `y`, it's duplicated once for each match.
+
+### Exercise 5
+
+Change the join so that it pairs each employee with only the latest party on or before their birthday, and keeps every employee, even one with no party before their birthday. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: how-joins-work-5
+#| echo: false
+learnr2::question(
+  "Change the join so that it pairs each employee with only the latest party on or before their birthday, and keeps every employee, even one with no party before their birthday. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: how-joins-work-5-answer
+#| echo: true
+employees |>
+  left_join(parties, join_by(closest(birthday >= party)))
+```
+
+###
+
+![](images/fig-join-closest.png){width=70% fig-alt="A rolling join is a subset of an inequality join so some matches are grayed out indicating that they're not used because they're not the \"closest\"."}
+
+You can turn any inequality join into a rolling join by adding `closest()`.
+Now each employee has one row, so the result has 100 rows, and Amparo has only the October 3 party.
+
+### Exercise 6
+
+Replace the code in that chunk so that it shows only the employees who have no party on or before their birthday. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: how-joins-work-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows only the employees who have no party on or before their birthday. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: how-joins-work-6-answer
+#| echo: true
+employees |>
+  anti_join(parties, join_by(birthday >= party))
+```
+
+###
+
+![](images/fig-join-anti.png){width=80% fig-alt="An anti-join is the inverse of a semi-join so matches are drawn with red lines indicating that they will be dropped from the output."}
+
+**Semi-joins** keep all rows in `x` that have a match in `y`.
+**Anti-joins** are the opposite: they return all rows in `x` that don't have a match in `y`.
+
+### Exercise 7
+
+Maks and Nalani, born on January 7 and January 4, have no party, because the first party is on January 10. A fix is to give each party a period, from `start` to `end`, and to match a birthday to the party whose period contains it.
+
+Start a new chunk that replaces `parties` with a tibble of four columns: `q` and `party` as before, `start`, which is 2022-01-01, 2022-04-04, 2022-07-11, and 2022-10-03, and `end`, which is 2022-04-03, 2022-07-11, 2022-10-02, and 2022-12-31. Print `parties`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: how-joins-work-7
+#| echo: false
+learnr2::question(
+  "Start a new chunk that replaces parties with a tibble of four columns: q and party as before, start, which is 2022-01-01, 2022-04-04, 2022-07-11, and 2022-10-03, and end, which is 2022-04-03, 2022-07-11, 2022-10-02, and 2022-12-31. Print parties. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: how-joins-work-7-answer
+#| echo: true
+parties <- tibble(
+  q = 1:4,
+  party = ymd(c("2022-01-10", "2022-04-04", "2022-07-11", "2022-10-03")),
+  start = ymd(c("2022-01-01", "2022-04-04", "2022-07-11", "2022-10-03")),
+  end = ymd(c("2022-04-03", "2022-07-11", "2022-10-02", "2022-12-31"))
+)
+parties
+```
+
+###
+
+The first period now starts on January 1, nine days before its party, so it covers Maks and Nalani.
+`between(x, y_lower, y_upper)` is short for `x >= y_lower, x <= y_upper`.
+
+### Exercise 8
+
+Hadley is hopelessly bad at data entry so he also wanted to check that the party periods don't overlap.
+
+Replace the line that prints `parties` with code that joins `parties` to itself to find any two periods that overlap, and shows the `start` and `end` of each period in every overlapping pair. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: how-joins-work-8
+#| echo: false
+learnr2::question(
+  "Replace the line that prints parties with code that joins parties to itself to find any two periods that overlap, and shows the start and end of each period in every overlapping pair. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: how-joins-work-8-answer
+#| echo: true
+parties <- tibble(
+  q = 1:4,
+  party = ymd(c("2022-01-10", "2022-04-04", "2022-07-11", "2022-10-03")),
+  start = ymd(c("2022-01-01", "2022-04-04", "2022-07-11", "2022-10-03")),
+  end = ymd(c("2022-04-03", "2022-07-11", "2022-10-02", "2022-12-31"))
+)
+parties |>
+  inner_join(parties, join_by(overlaps(start, end, start, end), q < q)) |>
+  select(start.x, end.x, start.y, end.y)
+```
+
+###
+
+The second quarter's period ends on July 11, the day the third quarter's begins, so an employee born on July 11 would get two parties.
+The `q < q` keeps each pair once, as the second and third quarters, and stops each period from matching itself.
+
+### Exercise 9
+
+Fix the data entry: the second quarter's period should end on 2022-07-10. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: how-joins-work-9
+#| echo: false
+learnr2::question(
+  "Fix the data entry: the second quarter's period should end on 2022-07-10. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: how-joins-work-9-answer
+#| echo: true
+parties <- tibble(
+  q = 1:4,
+  party = ymd(c("2022-01-10", "2022-04-04", "2022-07-11", "2022-10-03")),
+  start = ymd(c("2022-01-01", "2022-04-04", "2022-07-11", "2022-10-03")),
+  end = ymd(c("2022-04-03", "2022-07-10", "2022-10-02", "2022-12-31"))
+)
+parties |>
+  inner_join(parties, join_by(overlaps(start, end, start, end), q < q)) |>
+  select(start.x, end.x, start.y, end.y)
+```
+
+###
+
+The check now finds 0 overlapping pairs.
+None of the 100 employees was born on July 11, so the mistake changed no one's party this year, and only a check of `parties` itself could find it.
+
+### Exercise 10
+
+This is a good place to use `unmatched = "error"` because we want to quickly find out if any employees didn't get assigned a party.
+
+Start a new chunk that matches each employee to the party whose period, from `start` to `end`, contains their birthday, and stops with an error if any employee has no match. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: how-joins-work-10
+#| echo: false
+learnr2::question(
+  "Start a new chunk that matches each employee to the party whose period, from start to end, contains their birthday, and stops with an error if any employee has no match. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: how-joins-work-10-answer
+#| echo: true
+employees |>
+  inner_join(
+    parties,
+    join_by(between(birthday, start, end)),
+    unmatched = "error"
+  )
+```
+
+###
+
+There was no error, and the result has 100 rows, so every employee has exactly one party.
+The first party celebrates 29 birthdays, the second 28, the third 24, and the fourth 19.
+
+### Exercise 11
+
+Replace the code in that chunk with a scatterplot of each employee's party date, on the y-axis, against their birthday, on the x-axis. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: how-joins-work-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a scatterplot of each employee's party date, on the y-axis, against their birthday, on the x-axis. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: how-joins-work-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of party against birthday for 100 employees. The points form four horizontal rows, one for each party, and each row covers about three months of birthdays."
+employees |>
+  inner_join(
+    parties,
+    join_by(between(birthday, start, end)),
+    unmatched = "error"
+  ) |>
+  ggplot(aes(x = birthday, y = party)) +
+  geom_point()
+```
+
+###
+
+Each row of points is one party, and, apart from the first, it stretches from that party's date to the day before the next one.
+The two points at the far left of the bottom row are Maks and Nalani, whose birthdays come before their party.
+
+### Exercise 12
+
+Improve the plot. Add a grey line where the party date equals the birthday, so that a point below the line is a birthday after its party. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: how-joins-work-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a grey line where the party date equals the birthday, so that a point below the line is a birthday after its party. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: how-joins-work-12-answer
+#| echo: true
+#| fig-alt: "Scatterplot of the party date against the birthday of 100 employees, with a grey diagonal line where the two dates are equal. The points form four horizontal rows, one for each quarterly party, and all but two lie on or below the line: two early-January birthdays sit just above it."
+employees |>
+  inner_join(
+    parties,
+    join_by(between(birthday, start, end)),
+    unmatched = "error"
+  ) |>
+  ggplot(aes(x = birthday, y = party)) +
+  geom_abline(color = "grey60") +
+  geom_point() +
+  theme_minimal() +
+  labs(
+    title = "Quarterly Party Date by Employee Birthday",
+    subtitle = "Each party comes on or before the birthdays it celebrates,\nexcept for two birthdays in the first nine days of January",
+    x = "Birthday (2022)",
+    y = "Party date (2022)",
+    caption = "Source: R for Data Science, Chapter 19, 100 simulated employees"
+  )
+```
+
+###
+
+The employees are imaginary, so the plot says nothing about real birthdays, but the method carries over to any two tables of dates, such as sales and price changes, or patients and clinic visits.
+An overlap join matched each birthday to a period, which a rolling join, matching only to the latest party before it, could not do for the birthdays before January 10.
+
+## Summary
+
+This tutorial covered [Chapter 19: Joins](https://r4ds.hadley.nz/joins.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how keys connect a pair of data frames, how **dplyr**'s mutating joins add columns from one data frame to another and its filtering joins keep or drop rows, and how non-equi joins match rows by inequalities, the closest value, and date ranges.
+
+For every argument of the join functions, read the **dplyr** reference pages for [mutating joins](https://dplyr.tidyverse.org/reference/mutate-joins.html) and [`join_by()`](https://dplyr.tidyverse.org/reference/join_by.html). For more about values that are missing only as an absence, which an anti-join finds, read [Chapter 18: Missing values](https://r4ds.hadley.nz/missing-values.html) of the book.
+
+Many sentences in this tutorial, and its figures, come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/joins/blob/main/analysis.qmd
+```
+
+###
+
+Now that it exists, we prefer `join_by()` since it provides a clearer and more flexible specification.
+In older code you will see `by = "tailnum"` for `join_by(tailnum)`, and `by = c("dest" = "faa")` for `join_by(dest == faa)`.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/joins/
+```
+
+###
+
+Surrogate keys can be particularly useful when communicating to other humans: it's much easier to tell someone to take a look at flight 2001 than to say look at UA430 which departed 9am 2013-01-03.
+`flights` has no single-column key, but its row number, added as a column, would be one.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "joins")
+```

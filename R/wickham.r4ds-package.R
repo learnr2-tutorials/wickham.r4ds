@@ -28,6 +28,7 @@
 #'   \item \strong{Regular Expressions} (regular-expressions): Chapter 15 --- pattern basics, str_detect() and str_count(), case sensitivity and flags, quantifiers, character classes, back references, anchors, precedence, testing a pattern
 #'   \item \strong{Factors} (factors): Chapter 16 --- factor levels, ordering by frequency and by another variable, recoding, lumping, and collapsing levels, ordered factors
 #'   \item \strong{Dates and Times} (dates-and-times): Chapter 17 --- date-times from components, rounding, day-of-week and minute components, periods and durations, time zones
+#'   \item \strong{Joins} (joins): Chapter 19 --- primary and foreign keys, mutating and filtering joins, join_by(), cross, inequality, rolling, and overlap joins
 #' }
 #'
 #' @section Running Tutorials:

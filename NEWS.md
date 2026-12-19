@@ -1,5 +1,8 @@
 # wickham.r4ds (development version)
 
+* Added the tutorial for Chapter 19, *Joins* (`joins`), with the chapter's 100
+  simulated employees in its `data/`.
+
 * Added the tutorial for Chapter 17, *Dates and Times* (`dates-and-times`).
 
 * Added the tutorial for Chapter 15, *Regular Expressions* (`regular-
