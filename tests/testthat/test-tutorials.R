@@ -74,13 +74,7 @@ test_that("tutorial images exist and are used", {
     refs <- unlist(regmatches(lines, gregexpr("images/[^)\"' ]+", lines)))
     files <- list.files(file.path(dir, "images"))
 
-    # A file the tutorial's own code writes at render (a hidden chunk that
-    # makes a file the student saves in an earlier exercise) is not shipped.
-    written <- vapply(refs, function(ref) {
-      any(grepl(paste0("(write_[a-z_]+|ggsave|saveRDS)\\(.*\"",
-                       gsub(".", "\\.", ref, fixed = TRUE), "\""), lines))
-    }, logical(1))
-    for (ref in refs[!written]) {
+    for (ref in refs) {
       expect_true(file.exists(file.path(dir, ref)), label = paste(name, ref))
     }
     for (file in files) {
