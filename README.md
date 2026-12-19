@@ -48,3 +48,4 @@ learnr2::run_tutorial(name = "data-visualization",
 The tutorials are being written, one per chapter, in the book's order. Each is listed here when it is added.
 
 - *Data Visualization* ("data-visualization"). Chapter 1: builds the chapter's penguin scatterplot layer by layer with **ggplot2**, mapping flipper length, body mass, and species to position, color, and shape; then plots distributions and relationships to find that Biscoe Island's penguins are heavier only because the Gentoo, the heaviest species, live there and nowhere else. <!-- 1 -->
+- *Data Transformation* ("data-transformation"). Chapter 3: dplyr's verbs for rows, columns, and groups, joined into pipelines. The first topic finds the fastest flights out of New York City in 2013 and finds that one recorded air time must be wrong; the second summarizes flights by month and by day, then shows that the best career batting averages belong to players who barely batted. <!-- 3 -->

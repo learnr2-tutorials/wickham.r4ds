@@ -1,0 +1,1146 @@
+---
+title: "Data Transformation"
+subtitle: "Rows, columns, and groups with dplyr, a suspiciously fast flight to Atlanta, and why the best batting averages belong to players who barely batted."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 3
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(nycflights13)
+library(Lahman)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 3: Data transformation](https://r4ds.hadley.nz/data-transform.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how the **[dplyr](https://dplyr.tidyverse.org/)** package transforms a data frame, with verbs that pick and sort rows, create and choose columns, and summarize groups, and how the pipe joins those verbs into one readable sequence of steps.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `data-transformation`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Data Transformation"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named data-transformation. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Data Transformation\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Visualization is an important tool for generating insight, but it's rare that you get the data in exactly the right form you need to make the graph you want.
+Often you'll need to create some new variables or summaries to answer your questions with your data, or maybe you just want to rename the variables or reorder the observations to make the data a little easier to work with.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)**, **[nycflights13](https://github.com/hadley/nycflights13)**, and **[Lahman](https://cdalzell.github.io/Lahman/)**, with `#| message: false` so the startup messages stay out of the rendered page. Install any of the three that you do not have. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse, nycflights13, and Lahman, with #| message: false so the startup messages stay out of the rendered page. Install any of the three that you do not have. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(nycflights13)
+library(Lahman)
+```
+
+###
+
+In this chapter, we'll focus on the dplyr package, another core member of the tidyverse.
+**Lahman** holds the Sean Lahman Baseball Database, with batting, pitching, and fielding statistics going back to 1871.
+
+## Rows and columns
+
+This topic finds the fastest flights that left New York City in 2013, using dplyr's verbs for rows and columns, joined into pipelines.
+One flight turns out to be faster than it should be.
+
+### Exercise 1
+
+Add a chunk that prints `flights`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: rows-and-columns-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that prints flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: rows-and-columns-1-answer
+#| echo: true
+flights
+```
+
+###
+
+`flights` is a tibble, a special type of data frame used by the tidyverse to avoid some common gotchas.
+It has 336,776 rows, one for each flight that departed New York City in 2013, and 19 columns.
+
+### Exercise 2
+
+Replace the code in that chunk so that it shows every column of `flights`, with its type and its first few values. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: rows-and-columns-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows every column of flights, with its type and its first few values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: rows-and-columns-2-answer
+#| echo: true
+glimpse(flights)
+```
+
+###
+
+In both views, the variable names are followed by abbreviations that tell you the type of each variable: `<int>` is short for integer, `<dbl>` is short for double (aka real numbers), `<chr>` for character (aka strings), and `<dttm>` for date-time.
+`dep_time` is an integer that packs a clock time into hours and minutes, so the first flight's 517 means 5:17 am.
+
+### Exercise 3
+
+In the R Terminal, run `?nycflights13::flights`. Copy and paste the entries for `air_time` and `distance` from the Format section.
+
+```{r}
+#| label: rows-and-columns-3
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?nycflights13::flights. Copy and paste the entries for air_time and distance from the Format section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+     air_time Amount of time spent in the air, in minutes.
+
+     distance Distance between airports, in miles.
+```
+
+###
+
+The data comes from the US [Bureau of Transportation Statistics](https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ&QO_fu146_anzr=b0-gvzr) and is documented in `?flights`.
+With air time in minutes and distance in miles, a flight's average speed in miles per hour is its distance divided by its air time, times 60.
+
+### Exercise 4
+
+Replace the code in that chunk so that it keeps only the flights that departed more than two hours late. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: rows-and-columns-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it keeps only the flights that departed more than two hours late. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: rows-and-columns-4-answer
+#| echo: true
+flights |>
+  filter(dep_delay > 120)
+```
+
+###
+
+When you run `filter()` dplyr executes the filtering operation, creating a new data frame, and then prints it.
+That new data frame keeps 9,723 of the 336,776 flights, about 3% of them.
+
+### Exercise 5
+
+Replace the code in that chunk so that it sorts all the flights from the longest departure delay to the shortest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: rows-and-columns-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it sorts all the flights from the longest departure delay to the shortest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: rows-and-columns-5-answer
+#| echo: true
+flights |>
+  arrange(desc(dep_delay))
+```
+
+###
+
+Note that the number of rows has not changed -- we're only arranging the data, we're not filtering it.
+The most delayed flight, Hawaiian Airlines (`HA`) flight 51 on January 9, left 1,301 minutes late, almost 22 hours.
+
+### Exercise 6
+
+Replace the code in that chunk so that it counts the flights on each route, from each origin airport to each destination, with the busiest route first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: rows-and-columns-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it counts the flights on each route, from each origin airport to each destination, with the busiest route first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: rows-and-columns-6-answer
+#| echo: true
+flights |>
+  count(origin, dest, sort = TRUE)
+```
+
+###
+
+There are 224 routes, and the two busiest are JFK to Los Angeles (`LAX`), with 11,262 flights, and LaGuardia (`LGA`) to Atlanta (`ATL`), with 10,263.
+To list the routes without counting them, the chapter uses `distinct()`, which keeps one row for each unique combination of the columns you name.
+
+### Exercise 7
+
+Replace the code in that chunk so that it adds two new columns to `flights`, as its first two columns: `gain`, the departure delay minus the arrival delay, which is how much time a delayed flight made up in the air, and `speed`, the average speed in miles per hour. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: rows-and-columns-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it adds two new columns to flights, as its first two columns: gain, the departure delay minus the arrival delay, which is how much time a delayed flight made up in the air, and speed, the average speed in miles per hour. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: rows-and-columns-7-answer
+#| echo: true
+flights |>
+  mutate(
+    gain = dep_delay - arr_delay,
+    speed = distance / air_time * 60,
+    .before = 1
+  )
+```
+
+###
+
+By default, `mutate()` adds new columns on the right-hand side of your dataset, which makes it difficult to see what's happening here.
+The first flight left 2 minutes late and arrived 11 minutes late, so its `gain` is -9: it lost 9 minutes in the air.
+
+### Exercise 8
+
+Replace the code in that chunk with one pipeline that finds the fastest flights to Houston's IAH airport. Show only each flight's date, departure time, carrier, flight number, and speed. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: rows-and-columns-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with one pipeline that finds the fastest flights to Houston's IAH airport. Show only each flight's date, departure time, carrier, flight number, and speed. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: rows-and-columns-8-answer
+#| echo: true
+flights |>
+  filter(dest == "IAH") |>
+  mutate(speed = distance / air_time * 60) |>
+  select(year:day, dep_time, carrier, flight, speed) |>
+  arrange(desc(speed))
+```
+
+###
+
+Even though this pipeline has four steps, it's easy to skim because the verbs come at the start of each line: start with the `flights` data, then filter, then mutate, then select, then arrange.
+The fastest flight to IAH, United (`UA`) flight 226 on July 9, averaged 522 miles per hour.
+
+### Exercise 9
+
+Change the pipeline so that it finds the fastest flights to any destination, and also shows each flight's origin, destination, distance, and air time. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: rows-and-columns-9
+#| echo: false
+learnr2::question(
+  "Change the pipeline so that it finds the fastest flights to any destination, and also shows each flight's origin, destination, distance, and air time. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: rows-and-columns-9-answer
+#| echo: true
+flights |>
+  mutate(speed = distance / air_time * 60) |>
+  select(year:day, dep_time, carrier, flight, origin, dest, distance, air_time, speed) |>
+  arrange(desc(speed))
+```
+
+###
+
+Delta (`DL`) flight 1499 from LaGuardia to Atlanta on May 25 averaged 703 miles per hour, 53 more than any other flight.
+Either the plane was remarkably fast, or its recorded air time of 65 minutes is wrong.
+
+### Exercise 10
+
+Replace the pipeline with one that keeps only the flights from LaGuardia (`LGA`) to Atlanta (`ATL`), shows each flight's date, departure time, carrier, flight number, and air time, and sorts them from the shortest air time to the longest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: rows-and-columns-10
+#| echo: false
+learnr2::question(
+  "Replace the pipeline with one that keeps only the flights from LaGuardia (LGA) to Atlanta (ATL), shows each flight's date, departure time, carrier, flight number, and air time, and sorts them from the shortest air time to the longest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: rows-and-columns-10-answer
+#| echo: true
+flights |>
+  filter(origin == "LGA", dest == "ATL") |>
+  select(year:day, dep_time, carrier, flight, air_time) |>
+  arrange(air_time)
+```
+
+###
+
+The next shortest of the 10,263 flights on this route took 86 minutes, 21 minutes longer than flight 1499.
+A gap that large points to an error in the recorded air time, not to a record-breaking flight.
+
+### Exercise 11
+
+Replace the code in that chunk with a scatterplot of each flight's speed against its distance. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: rows-and-columns-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a scatterplot of each flight's speed against its distance. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: rows-and-columns-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of speed, on the y-axis, against distance, on the x-axis, for every flight. The points form dense vertical bands, one for each route, with speed rising over the first 1,000 miles and a few points high above the rest, near 650 to 700."
+flights |>
+  mutate(speed = distance / air_time * 60) |>
+  ggplot(aes(x = distance, y = speed)) +
+  geom_point()
+```
+
+###
+
+Note the handy pattern for combining ggplot2 and dplyr.
+You just have to remember to switch from `|>`, for dataset processing, to `+` for adding layers to your plot.
+
+### Exercise 12
+
+The warning under your plot says that 9,430 rows were removed. Replace the code in that chunk so that it shows the flights that have no air time. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: rows-and-columns-12
+#| echo: false
+learnr2::question(
+  "The warning under your plot says that 9,430 rows were removed. Replace the code in that chunk so that it shows the flights that have no air time. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: rows-and-columns-12-answer
+#| echo: true
+flights |>
+  filter(is.na(air_time))
+```
+
+###
+
+Of these 9,430 flights, 8,255 have no departure time either, which marks a cancelled flight.
+A flight with no air time has no speed, so it cannot appear in the plot.
+
+### Exercise 13
+
+Put the scatterplot back in that chunk, and make the points partly transparent, so that the dense bands show where most flights are. Add `#| warning: false` to the chunk so that the warning no longer appears. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: rows-and-columns-13
+#| echo: false
+learnr2::question(
+  "Put the scatterplot back in that chunk, and make the points partly transparent, so that the dense bands show where most flights are. Add #| warning: false to the chunk so that the warning no longer appears. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: rows-and-columns-13-answer
+#| echo: true
+#| fig-alt: "Scatterplot of speed against distance with partly transparent points. Speed rises steeply over the first 1,000 miles and then much more slowly, and four faint points sit far above the rest, between 640 and 700."
+#| warning: false
+flights |>
+  mutate(speed = distance / air_time * 60) |>
+  ggplot(aes(x = distance, y = speed)) +
+  geom_point(alpha = 0.1)
+```
+
+###
+
+Speed rises steeply over the first 1,000 miles and then much more slowly.
+A short flight spends a larger share of its time climbing and descending, so its average speed is lower.
+
+### Exercise 14
+
+Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the distances with commas, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: rows-and-columns-14
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the distances with commas, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: rows-and-columns-14-answer
+#| echo: true
+#| fig-alt: "Scatterplot of average speed, in miles per hour, against distance, in miles, for flights from New York City in 2013. Longer flights are faster, and four short flights, between 600 and 1,000 miles, sit far above the rest, at speeds near 650 to 700 miles per hour."
+#| warning: false
+flights |>
+  mutate(speed = distance / air_time * 60) |>
+  ggplot(aes(x = distance, y = speed)) +
+  geom_point(alpha = 0.1) +
+  scale_x_continuous(labels = scales::label_comma()) +
+  theme_minimal() +
+  labs(
+    title = "Average Speed and Distance of Flights from New York City",
+    subtitle = "Longer flights are faster, and four short flights look too fast to be true",
+    x = "Distance (miles)",
+    y = "Average speed (mph)",
+    caption = "Source: nycflights13 package, Bureau of Transportation Statistics, 2013"
+  )
+```
+
+###
+
+The two columns of points at the right are the flights to Anchorage (`ANC`), 3,370 miles from Newark, and Honolulu (`HNL`), about 4,970 miles from Newark and JFK.
+The fastest flight to Honolulu averaged 530 miles per hour, far slower than the four suspect flights.
+
+### Exercise 15
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Find the fastest flights from New York City
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: rows-and-columns-15
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Find the fastest flights from New York City In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+5c2e9a1 (HEAD -> main, origin/main) Find the fastest flights from New York City
+a83f0d7 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+dplyr's verbs are organized into four groups based on what they operate on: **rows**, **columns**, **groups**, or **tables**.
+**nycflights13** also has four related tables, `airlines`, `airports`, `planes`, and `weather`, which the verbs for tables can join to `flights`.
+
+## Groups
+
+This topic summarizes groups of rows: flights by month, by destination, and by day, and then baseball players by career.
+It ends by asking why the best batting averages belong to players who barely batted.
+
+### Exercise 1
+
+Start a new chunk that computes the average departure delay of the flights in each month. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: groups-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that computes the average departure delay of the flights in each month. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: groups-1-answer
+#| echo: true
+flights |>
+  group_by(month) |>
+  summarize(
+    avg_delay = mean(dep_delay)
+  )
+```
+
+###
+
+Something has gone wrong, and all of our results are `NA`s (pronounced "N-A"), R's symbol for missing value.
+This happened because some of the observed flights had missing data in the delay column, and so when we calculated the mean including those values, we got an `NA` result.
+
+### Exercise 2
+
+Change the code so that the average ignores missing values. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: groups-2
+#| echo: false
+learnr2::question(
+  "Change the code so that the average ignores missing values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: groups-2-answer
+#| echo: true
+flights |>
+  group_by(month) |>
+  summarize(
+    avg_delay = mean(dep_delay, na.rm = TRUE)
+  )
+```
+
+###
+
+The most important grouped operation is a summary, which, if being used to calculate a single summary statistic, reduces the data frame to have a single row for each group.
+July has the worst average departure delay, 21.7 minutes, and November the best, 5.44 minutes.
+
+### Exercise 3
+
+Add a column with the number of flights in each month. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: groups-3
+#| echo: false
+learnr2::question(
+  "Add a column with the number of flights in each month. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: groups-3-answer
+#| echo: true
+flights |>
+  group_by(month) |>
+  summarize(
+    avg_delay = mean(dep_delay, na.rm = TRUE),
+    n = n()
+  )
+```
+
+###
+
+Means and counts can get you a surprisingly long way in data science!
+February, the shortest month, has the fewest flights, 24,951, and July the most, 29,425.
+
+### Exercise 4
+
+Replace the code in that chunk so that it finds the flight with the longest arrival delay to each destination, with the destination as the first column. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: groups-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it finds the flight with the longest arrival delay to each destination, with the destination as the first column. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: groups-4-answer
+#| echo: true
+flights |>
+  group_by(dest) |>
+  slice_max(arr_delay, n = 1) |>
+  relocate(dest)
+```
+
+###
+
+There are 105 destinations but 108 rows, because two flights tie for the longest delay to each of Charleston (`CHS`), Wilmington (`ILM`), and Fort Myers (`RSW`).
+If you want exactly one row per group you can set `with_ties = FALSE`.
+
+### Exercise 5
+
+Replace the code in that chunk so that it counts the flights on each day of 2013, by grouping on year, month, and day. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: groups-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it counts the flights on each day of 2013, by grouping on year, month, and day. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: groups-5-answer
+#| echo: true
+flights |>
+  group_by(year, month, day) |>
+  summarize(n = n())
+```
+
+###
+
+When you summarize a tibble grouped by more than one variable, each summary peels off the last group.
+So the result is still grouped by year and month, as the message and the `Groups: year, month [12]` line in the tibble's header both say.
+
+### Exercise 6
+
+Change the code so that the grouping applies only to this one summary, so that the message disappears. Sort the days from the fewest flights to the most. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: groups-6
+#| echo: false
+learnr2::question(
+  "Change the code so that the grouping applies only to this one summary, so that the message disappears. Sort the days from the fewest flights to the most. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: groups-6-answer
+#| echo: true
+flights |>
+  summarize(
+    n = n(),
+    .by = c(year, month, day)
+  ) |>
+  arrange(n)
+```
+
+###
+
+`.by` works with all verbs and has the advantage that you don't need to use the `.groups` argument to suppress the grouping message or `ungroup()` when you're done.
+The quietest day of 2013 was Thanksgiving, November 28, with 634 flights, while the day before it was the busiest, with 1,014.
+
+### Exercise 7
+
+Replace the code in that chunk so that it prints `Batting`, from the **Lahman** package, as a tibble. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: groups-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it prints Batting, from the Lahman package, as a tibble. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: groups-7-answer
+#| echo: true
+as_tibble(Batting)
+```
+
+###
+
+`Batting` has 128,598 rows, one for each stint a player had with a team in a season, from 1871 to 2025.
+`H` is the number of hits, and `AB` the number of at-bats, the times a player came to bat and tried to put the ball in play.
+
+### Exercise 8
+
+Replace the code in that chunk so that it makes one row for each player, with two columns: `performance`, the player's career batting average, which is total hits divided by total at-bats, and `n`, total at-bats. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: groups-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it makes one row for each player, with two columns: performance, the player's career batting average, which is total hits divided by total at-bats, and n, total at-bats. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: groups-8-answer
+#| echo: true
+Batting |>
+  group_by(playerID) |>
+  summarize(
+    performance = sum(H, na.rm = TRUE) / sum(AB, na.rm = TRUE),
+    n = sum(AB, na.rm = TRUE)
+  )
+```
+
+###
+
+Whenever you do any aggregation, it's always a good idea to include a count (`n()`).
+That way, you can ensure that you're not drawing conclusions based on very small amounts of data.
+
+### Exercise 9
+
+Sort the players from the highest batting average to the lowest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: groups-9
+#| echo: false
+learnr2::question(
+  "Sort the players from the highest batting average to the lowest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: groups-9-answer
+#| echo: true
+Batting |>
+  group_by(playerID) |>
+  summarize(
+    performance = sum(H, na.rm = TRUE) / sum(AB, na.rm = TRUE),
+    n = sum(AB, na.rm = TRUE)
+  ) |>
+  arrange(desc(performance))
+```
+
+###
+
+The top of the list holds 124 players with a perfect 1.000 average, none of whom batted more than 3 times.
+You can find a good explanation of this problem and how to overcome it at <http://varianceexplained.org/r/empirical_bayes_baseball/> and <https://www.evanmiller.org/how-not-to-sort-by-average-rating.html>.
+
+### Exercise 10
+
+Keep only the players with more than 100 at-bats, still sorted from the highest batting average to the lowest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: groups-10
+#| echo: false
+learnr2::question(
+  "Keep only the players with more than 100 at-bats, still sorted from the highest batting average to the lowest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: groups-10-answer
+#| echo: true
+Batting |>
+  group_by(playerID) |>
+  summarize(
+    performance = sum(H, na.rm = TRUE) / sum(AB, na.rm = TRUE),
+    n = sum(AB, na.rm = TRUE)
+  ) |>
+  filter(n > 100) |>
+  arrange(desc(performance))
+```
+
+###
+
+Among the 10,469 players with more than 100 at-bats, the best average, .401, belongs to `smithch12`, Charlie Smith, who played in the Negro Leagues from 1924 to 1930.
+Ty Cobb (`cobbty01`), sixth at .366, had 11,436 at-bats.
+
+### Exercise 11
+
+Replace the sorting with a scatterplot of batting average against at-bats for the players with more than 100 at-bats. Make the points partly transparent. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: groups-11
+#| echo: false
+learnr2::question(
+  "Replace the sorting with a scatterplot of batting average against at-bats for the players with more than 100 at-bats. Make the points partly transparent. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: groups-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of performance, on the y-axis, against n, on the x-axis, for players with more than 100 at-bats. Near the left edge the points spread from about 0.03 to 0.4, and as n grows they narrow into a band between about 0.25 and 0.35."
+Batting |>
+  group_by(playerID) |>
+  summarize(
+    performance = sum(H, na.rm = TRUE) / sum(AB, na.rm = TRUE),
+    n = sum(AB, na.rm = TRUE)
+  ) |>
+  filter(n > 100) |>
+  ggplot(aes(x = n, y = performance)) +
+  geom_point(alpha = 1 / 10)
+```
+
+###
+
+The variation in `performance` is larger among players with fewer at-bats.
+A player with 150 at-bats who gets 10 more hits raises his average by .067, while one with 10,000 at-bats raises it by .001.
+
+### Exercise 12
+
+Add a smooth curve through the points, with no confidence band around it. Add `#| message: false` to the chunk, so that the message about the curve's method no longer appears. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: groups-12
+#| echo: false
+learnr2::question(
+  "Add a smooth curve through the points, with no confidence band around it. Add #| message: false to the chunk, so that the message about the curve's method no longer appears. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: groups-12-answer
+#| echo: true
+#| fig-alt: "Scatterplot of performance against n for players with more than 100 at-bats, with a smooth blue curve. The curve rises steeply from about 0.2 at the left, then climbs slowly to about 0.3 at the right."
+#| message: false
+Batting |>
+  group_by(playerID) |>
+  summarize(
+    performance = sum(H, na.rm = TRUE) / sum(AB, na.rm = TRUE),
+    n = sum(AB, na.rm = TRUE)
+  ) |>
+  filter(n > 100) |>
+  ggplot(aes(x = n, y = performance)) +
+  geom_point(alpha = 1 / 10) +
+  geom_smooth(se = FALSE)
+```
+
+###
+
+There's a positive correlation between skill (`performance`) and opportunities to hit the ball (`n`) because teams want to give their best batters the most opportunities to hit the ball.
+The message you hid said that the curve is a `gam`, a generalized additive model, which ggplot2 fits when a plot has 1,000 points or more.
+
+### Exercise 13
+
+Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the at-bats with commas, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: groups-13
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the at-bats with commas, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: groups-13-answer
+#| echo: true
+#| fig-alt: "Scatterplot of career batting average against career at-bats for players with more than 100 at-bats, with a smooth curve. Averages vary widely among players with few at-bats and narrow as at-bats grow, while the curve rises from about 0.2 to about 0.3."
+#| message: false
+Batting |>
+  group_by(playerID) |>
+  summarize(
+    performance = sum(H, na.rm = TRUE) / sum(AB, na.rm = TRUE),
+    n = sum(AB, na.rm = TRUE)
+  ) |>
+  filter(n > 100) |>
+  ggplot(aes(x = n, y = performance)) +
+  geom_point(alpha = 1 / 10) +
+  geom_smooth(se = FALSE) +
+  scale_x_continuous(labels = scales::label_comma()) +
+  theme_minimal() +
+  labs(
+    title = "Career Batting Average and At-Bats of Baseball Players",
+    subtitle = "Averages vary most among players with few at-bats, and the best hitters bat most",
+    x = "Career at-bats",
+    y = "Career batting average",
+    caption = "Source: Lahman package, 1871-2025"
+  )
+```
+
+###
+
+The curve climbs from about .195 at 100 at-bats to about .257 at 2,000, and then more slowly, to about .295 at 10,000.
+The point farthest to the right is Pete Rose (`rosepe01`), with 14,053 at-bats and a .303 average.
+
+## Summary
+
+This tutorial covered [Chapter 3: Data transformation](https://r4ds.hadley.nz/data-transform.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how the **dplyr** package transforms a data frame, with verbs that pick and sort rows, create and choose columns, and summarize groups, and how the pipe joins those verbs into one readable sequence of steps.
+
+For how to rank players fairly when some have batted only a few times, read David Robinson's [post on empirical Bayes estimation with baseball statistics](http://varianceexplained.org/r/empirical_bayes_baseball/). For grouping within a single verb, see the [dplyr 1.1.0 blog post](https://www.tidyverse.org/blog/2023/02/dplyr-1-1-0-per-operation-grouping/).
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/data-transformation/blob/main/analysis.qmd
+```
+
+###
+
+The tools are roughly grouped into three categories: those that manipulate the rows (like `filter()` and `arrange()`), those that manipulate the columns (like `select()` and `mutate()`) and those that manipulate groups (like `group_by()` and `summarize()`).
+Alternatives to **dplyr** include **[data.table](https://rdatatable.gitlab.io/data.table/)**, with its own compact syntax and great speed, and **[arrow](https://arrow.apache.org/docs/r/)**, which runs dplyr verbs on files too large to fit in memory.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/data-transformation/
+```
+
+###
+
+If you've been using the tidyverse for a while, you might be familiar with the `%>%` pipe provided by the **magrittr** package.
+For simple cases, `|>` and `%>%` behave identically.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "data-transformation")
+```

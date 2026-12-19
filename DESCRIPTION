@@ -29,6 +29,9 @@ Imports:
 Suggests:
     ggthemes,
     knitr,
+    Lahman,
+    mgcv,
+    nycflights13,
     palmerpenguins,
     quarto,
     scales,

@@ -12,6 +12,7 @@
 #' @section Tutorials:
 #' \itemize{
 #'   \item \strong{Data Visualization} (data-visualization): Chapter 1 --- the penguins data, aesthetic mappings and geoms, global and local mappings, bar charts, histograms, density plots, box plots, stacked bars, and facets
+#'   \item \strong{Data Transformation} (data-transformation): Chapter 3 --- filter, arrange, count, mutate, select, the pipe, group_by and summarize, .by, slice_max, aggregates and sample size
 #' }
 #'
 #' @section Running Tutorials:
