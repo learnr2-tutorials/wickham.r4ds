@@ -2,6 +2,16 @@
 
 ## wickham.r4ds (development version)
 
+- Added the tutorial for Chapter 16, *Factors* (`factors`).
+
+- Added the tutorial for Chapter 12, *Logical Vectors*
+  (`logical-vectors`): the flights that never arrived, and each
+  airline’s on-time record.
+
+- Added the tutorial for Chapter 14, *Strings* (`strings`), which builds
+  and separates strings from the babynames data and follows the rise of
+  boys’ names ending in n.
+
 - Added the tutorial for Chapter 13, *Numbers* (`numbers`).
 
 - Added the tutorial for Chapter 11, *Communication* (`communication`).

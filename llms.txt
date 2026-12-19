@@ -140,12 +140,34 @@ Each is listed here when it is added.
   that beat the trend; the second rescales and combines plots of 53,940
   diamonds to show that Ideal-cut diamonds have the lowest median price
   because they are the smallest.
+- *Logical Vectors* (“logical-vectors”). Chapter 12: comparisons,
+  Boolean algebra, logical summaries, and conditional transformations
+  with `if_else()` and `case_when()`, applied to `flights`. The first
+  topic finds that the flights with no arrival delay are a mix of 8,255
+  cancelled flights and 1,175 that left New York and were probably
+  diverted; the second sorts every flight into cancelled, diverted, late
+  or on time and finds that Virgin America and Delta got 81% of their
+  flights in on time, against less than 65% for AirTran and ExpressJet.
 - *Numbers* (“numbers”). Chapter 13: counting, transforming and
   summarizing the numbers in nycflights13, from weighted counts,
   recycling and modular arithmetic to ranks, quantiles and spread. The
   first topic finds that cancellations climb through the day to 4% of
   flights at 7 p.m.; the second, that on every day of 2013 the median
   delay sat below the mean.
+- *Strings* (“strings”). Chapter 14: building strings from data with
+  stringr and separating them again with tidyr, which shows that Mary
+  led the girls’ names for 76 years and John and Michael the boys’ for
+  44 each; then the letters inside a string, encodings and locales,
+  which show that the share of boys whose names end in n rose from about
+  14% before 1960 to 36% in 2011.
+- *Factors* (“factors”). Chapter 16: how forcats changes the order and
+  the values of a factor’s levels, using the General Social Survey. The
+  first topic orders religions by TV watching and finds that the most
+  extreme averages come from the smallest groups, one pushed up by a
+  single 24-hour answer; the second recodes and collapses party
+  affiliation, then plots each party’s share by year to show
+  Independents as the largest group and Republicans falling from 29% in
+  2004 to 21% in 2014.
 
 # 
 

@@ -133,6 +133,10 @@ Each chapter’s tutorial:
   uses [`lm()`](https://rdrr.io/r/stats/lm.html) inside the pipe, such
   as `mutate(resid = exp(residuals(lm(log(price) ~ log(carat)))))`, and
   the Summary names what the book uses. tidymodels is not in Suggests.
+- **An error that is the lesson** follows the reference tutorial’s arc
+  for warnings: the student sees the error, keeps the page rendering
+  with `#| error: true`, and removes that option once the code works
+  (strings).
 - **A file the student writes is not shipped.** When a chapter has
   students save a file (`write_csv()`, `ggsave()`), our answer chunks
   never write into the tutorial’s folder at render, except as below; the

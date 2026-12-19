@@ -200,6 +200,8 @@
 <li>
 <strong>Models are base R.</strong> Where the book fits a model with tidymodels (Chapter 10’s <code>linear_reg() |&gt; fit()</code> and <code>augment()</code>), the tutorial uses <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> inside the pipe, such as <code>mutate(resid = exp(residuals(lm(log(price) ~ log(carat)))))</code>, and the Summary names what the book uses. tidymodels is not in Suggests.</li>
 <li>
+<strong>An error that is the lesson</strong> follows the reference tutorial’s arc for warnings: the student sees the error, keeps the page rendering with <code>#| error: true</code>, and removes that option once the code works (strings).</li>
+<li>
 <strong>A file the student writes is not shipped.</strong> When a chapter has students save a file (<code>write_csv()</code>, <code>ggsave()</code>), our answer chunks never write into the tutorial’s folder at render, except as below; the evidence is an <code>ls</code> listing. If later answer chunks read that file, a hidden chunk (<code>#| include: false</code>) writes it before them and another removes it at the end, and the tests accept a <code>data/</code> path that the tutorial’s own code writes. The package does not ship a copy.</li>
 <li>
 <strong>Chapters that need the network.</strong> Arrow (22) works with a 9 GB file, Spreadsheets

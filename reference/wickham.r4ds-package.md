@@ -57,9 +57,21 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   ggrepel, scales and guides, log and viridis scales, themes, patchwork
   layouts
 
+- **Logical Vectors** (logical-vectors): Chapter 12 — comparisons,
+  missing values, Boolean algebra, \\
+
 - **Numbers** (numbers): Chapter 13 — counts and weighted counts,
   recycling, modular arithmetic, ranks, center, quantiles, spread,
   distributions, and positions
+
+- **Strings** (strings): Chapter 14 — str_c(), str_glue(), and
+  str_flatten(); separating strings into rows and columns, and debugging
+  the separation; str_length() and str_sub(); encodings, accented
+  letters, and locale-dependent sorting
+
+- **Factors** (factors): Chapter 16 — factor levels, ordering by
+  frequency and by another variable, recoding, lumping, and collapsing
+  levels, ordered factors
 
 ## Running Tutorials
 
