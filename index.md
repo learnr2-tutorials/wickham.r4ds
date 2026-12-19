@@ -73,9 +73,22 @@ Each is listed here when it is added.
   then plots distributions and relationships to find that Biscoe
   Island’s penguins are heavier only because the Gentoo, the heaviest
   species, live there and nowhere else.
+- *Workflow: Basics* (“workflow-basics”). Chapter 2: arithmetic,
+  objects, vectors, comments that explain why, object names and the
+  errors a typo causes, and calling functions with and without argument
+  names. The first topic computes each penguin’s bill length divided by
+  its depth and finds three humps, one per species; the second shows
+  that longer bills look shallower across all penguins but are deeper
+  within every species.
 - *Data Transformation* (“data-transformation”). Chapter 3: dplyr’s
   verbs for rows, columns, and groups, joined into pipelines. The first
   topic finds the fastest flights out of New York City in 2013 and finds
   that one recorded air time must be wrong; the second summarizes
   flights by month and by day, then shows that the best career batting
   averages belong to players who barely batted.
+- *Data Tidying* (“data-tidying”). Chapter 5: what makes a dataset tidy,
+  and pivoting longer and wider with **tidyr**. The Billboard chart,
+  made longer, shows that songs ranked below 50 leave after exactly 20
+  weeks; the WHO tuberculosis counts, made longer and then wider, show
+  that each method of diagnosis was counted in different years and that
+  reporting countries jump from 4 to 134 in 1995.

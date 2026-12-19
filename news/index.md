@@ -2,6 +2,12 @@
 
 ## wickham.r4ds (development version)
 
+- Added the tutorial for Chapter 2, *Workflow: Basics*
+  (`workflow-basics`). DESCRIPTION now requires ggthemes 8.0.0 or later.
+
+- Added the tutorial for Chapter 5, *Data Tidying* (`data-tidying`),
+  with the Billboard top 100 of 2000 and the WHO tuberculosis counts.
+
 - Added the tutorial for Chapter 3, *Data Transformation*
   (`data- transformation`).
 

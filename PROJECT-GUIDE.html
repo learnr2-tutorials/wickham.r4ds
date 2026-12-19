@@ -194,6 +194,8 @@
 <li>
 <strong>Chapters 28 and 29, on Quarto,</strong> teach a skill students already have (guide §1, <em>Assumed skills</em>). Their tutorials go further than the assumed skills, into what the chapters add: cross-references, parameters, figure options, and output formats.</li>
 <li>
+<strong>ggthemes 8.0.0 or later</strong> (DESCRIPTION requires it). Write <code>scale_color_colorblind()</code>: the British spelling is deprecated.</li>
+<li>
 <strong>Data</strong> comes from the R packages the book uses: <strong>palmerpenguins</strong>, <strong>ggthemes</strong>, <strong>nycflights13</strong>, <strong>babynames</strong>, <strong>gapminder</strong>, <strong>tidyverse</strong>’s own datasets (<code>diamonds</code>, <code>mpg</code>, <code>table1</code>), and others. A file the book reads from a URL is copied into the tutorial’s <code>data/</code> and downloaded from there.</li>
 <li>
 <strong>Chapters that need the network.</strong> Arrow (22) works with a 9 GB file, Spreadsheets
@@ -204,9 +206,9 @@
 <h2 id="departures-from-the-guide">Departures from the guide<a class="anchor" aria-label="anchor" href="#departures-from-the-guide"></a></h2>
 <p>Each entry names the rule, says what this package does instead, and why. Mark a known gap that is not yet fixed <em>not yet done</em>.</p>
 <ul><li>
-<strong>Our own alt text for a book figure</strong> (guide §6, <em>Alt text</em>, which keeps the book’s). The book’s alt text often refers to its surrounding text, such as “following the steps outlined above”, which the tutorial does not show, and the license forbids adapting it. So we write our own.</li>
+<strong>A Workflow chapter’s tutorial analyzes the previous chapter’s data</strong> (guide §7, <em>Its data</em>). <code>workflow-basics</code> uses <code>penguins</code> from Chapter 1, since Chapter 2 has no dataset of its own. The project guide’s rule on Workflow chapters allows this.</li>
 <li>
-<strong>Density plots along the way keep their y-axis</strong> (style rules §6). The rule is for finished plots. A rough plot a student builds on keeps the default axis.</li>
+<strong>Our own alt text for a book figure</strong> (guide §6, <em>Alt text</em>, which keeps the book’s). The book’s alt text often refers to its surrounding text, such as “following the steps outlined above”, which the tutorial does not show, and the license forbids adapting it. So we write our own.</li>
 </ul></div>
 </div>
 

@@ -18,9 +18,16 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   data, aesthetic mappings and geoms, global and local mappings, bar
   charts, histograms, density plots, box plots, stacked bars, and facets
 
+- **Workflow: Basics** (workflow-basics): Chapter 2 — arithmetic,
+  objects and vectors, comments, object names and errors, calling
+  functions
+
 - **Data Transformation** (data-transformation): Chapter 3 — filter,
   arrange, count, mutate, select, the pipe, group_by and summarize, .by,
   slice_max, aggregates and sample size
+
+- **Data Tidying** (data-tidying): Chapter 5 — tidy data, pivoting
+  longer, many variables in column names, pivoting wider
 
 ## Running Tutorials
 
