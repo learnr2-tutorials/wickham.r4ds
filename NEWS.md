@@ -1,5 +1,8 @@
 # wickham.r4ds (development version)
 
+* Added the tutorial for Chapter 20, *Spreadsheets* (`spreadsheets`), with the
+  book's `students.xlsx` and `penguins.xlsx` in its `data/`.
+
 * Added the tutorial for Chapter 23, *Hierarchical Data* (`hierarchical-
   data`), which rectangles `gh_repos`, `gh_users` and `got_chars` from
   **repurrrsive** and reads JSON with **jsonlite**.

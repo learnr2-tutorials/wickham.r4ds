@@ -1,0 +1,1148 @@
+---
+title: "Spreadsheets"
+subtitle: "Reading Excel spreadsheets with readxl, fixing the names, missing values, and types it gets wrong, reading one block of cells or one worksheet, writing a spreadsheet with writexl, and the googlesheets4 code that does the same with a Google Sheet."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 20
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(readxl)
+library(writexl)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 20: Spreadsheets](https://r4ds.hadley.nz/spreadsheets.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[readxl](https://readxl.tidyverse.org/)** reads an Excel spreadsheet, how to fix the column names, missing values, and column types it gets wrong, how to read one block of cells or one worksheet, how **[writexl](https://docs.ropensci.org/writexl/)** writes a spreadsheet, and how **[googlesheets4](https://googlesheets4.tidyverse.org/)** does the same work with a Google Sheet.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `spreadsheets`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Spreadsheets"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named spreadsheets. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Spreadsheets\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+If you or your collaborators are using spreadsheets for organizing data, we strongly recommend reading the paper "Data Organization in Spreadsheets" by Karl Broman and Kara Woo: <https://doi.org/10.1080/00031305.2017.1375989>.
+The best practices presented in this paper will save you much headache when you import data from a spreadsheet into R to analyze and visualize.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)**, **readxl**, and **writexl**, with `#| message: false` so the startup messages stay out of the rendered page. Install **writexl** if you do not have it. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse, readxl, and writexl, with #| message: false so the startup messages stay out of the rendered page. Install writexl if you do not have it. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(readxl)
+library(writexl)
+```
+
+###
+
+In this section, you'll learn how to load data from Excel spreadsheets in R with the **readxl** package.
+This package is non-core tidyverse, so you need to load it explicitly, but it is installed automatically when you install the tidyverse package.
+
+### Exercise 3
+
+Create a `data` directory at the top level of the `spreadsheets` repo.
+
+In the bash Terminal, run `ls`. CP/CR.
+
+```{r}
+#| label: introduction-3
+#| echo: false
+learnr2::question(
+  "Create a data directory at the top level of the spreadsheets repo. In the bash Terminal, run ls. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+spreadsheets $ ls
+analysis.html  analysis.qmd  analysis_files  data
+```
+
+###
+
+An Excel file, unlike a CSV file, is not plain text: an `.xlsx` file is a zipped bundle of XML files.
+So `cat` cannot show you what is in one, and R needs a package such as **readxl** to read it.
+
+### Exercise 4
+
+Download the file at
+
+```default
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/spreadsheets/data/students.xlsx
+```
+
+into your `data` directory, keeping the name `students.xlsx`. An Excel file is binary, so if you download it with `download.file()`, set `mode = "wb"`, or Windows may damage the file.
+
+In the bash Terminal, run `ls data`. CP/CR.
+
+```{r}
+#| label: introduction-4
+#| echo: false
+learnr2::question(
+  "Download the file at https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/spreadsheets/data/students.xlsx into your data directory, keeping the name students.xlsx. An Excel file is binary, so if you download it with download.file(), set mode = \"wb\", or Windows may damage the file. In the bash Terminal, run ls data. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+spreadsheets $ ls data
+students.xlsx
+```
+
+###
+
+`students.xlsx` holds the same six students as `students.csv` in the Data Import tutorial.
+This spreadsheet can be downloaded as an Excel file from <https://docs.google.com/spreadsheets/d/1V1nPp1tzOuutXFLb3G9Eyxi3qxeEhnOXUzL5_BcCQ0w/>.
+
+### Exercise 5
+
+Download the file at
+
+```default
+https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/spreadsheets/data/penguins.xlsx
+```
+
+into your `data` directory, keeping the name `penguins.xlsx`.
+
+In the bash Terminal, run `ls data`. CP/CR.
+
+```{r}
+#| label: introduction-5
+#| echo: false
+learnr2::question(
+  "Download the file at https://github.com/learnr2-tutorials/wickham.r4ds/raw/refs/heads/main/inst/tutorials/spreadsheets/data/penguins.xlsx into your data directory, keeping the name penguins.xlsx. In the bash Terminal, run ls data. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+spreadsheets $ ls data
+penguins.xlsx  students.xlsx
+```
+
+###
+
+The data come from the **palmerpenguins** package, and you can download this spreadsheet as an Excel file from <https://docs.google.com/spreadsheets/d/1aFu8lnD_g0yjF5O-K6SFgSEWiHPpgvFCF0NY9D6LXnY/>.
+Each worksheet contains information on penguins from a different island where data were collected.
+
+## Excel
+
+Microsoft Excel is a widely used spreadsheet software program where data are organized in worksheets inside of spreadsheet files.
+This topic reads a spreadsheet of six students, fixing what **readxl** gets wrong one step at a time, and then a spreadsheet with notes above and below its data, ending on a plot of ten lives.
+
+### Exercise 1
+
+Add a chunk that reads `data/students.xlsx` and prints it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: excel-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that reads data/students.xlsx and prints it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: excel-1-answer
+#| echo: true
+read_excel("data/students.xlsx")
+```
+
+###
+
+`read_excel()` will read the file in as a tibble.
+We have six students in the data and five variables on each student.
+
+### Exercise 2
+
+The column names follow four different styles. As you read the file, name the columns `student_id`, `full_name`, `favourite_food`, `meal_plan`, and `age`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: excel-2
+#| echo: false
+learnr2::question(
+  "The column names follow four different styles. As you read the file, name the columns student_id, full_name, favourite_food, meal_plan, and age. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: excel-2-answer
+#| echo: true
+read_excel(
+  "data/students.xlsx",
+  col_names = c("student_id", "full_name", "favourite_food", "meal_plan", "age")
+)
+```
+
+###
+
+Unfortunately, this didn't quite do the trick.
+We now have the variable names we want, but what was previously the header row now shows up as the first observation in the data.
+
+### Exercise 3
+
+Skip the file's header row, so that the old names no longer appear as data. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: excel-3
+#| echo: false
+learnr2::question(
+  "Skip the file's header row, so that the old names no longer appear as data. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: excel-3-answer
+#| echo: true
+read_excel(
+  "data/students.xlsx",
+  col_names = c("student_id", "full_name", "favourite_food", "meal_plan", "age"),
+  skip = 1
+)
+```
+
+###
+
+With the header row gone, `student_id` is a number, `<dbl>`, again, instead of text.
+In the `favourite_food` column, one of the observations is `N/A`, which stands for "not available" but it's currently not recognized as an `NA` (note the contrast between this `N/A` and the age of the fourth student in the list).
+
+### Exercise 4
+
+Read the file so that both empty cells and `N/A` become missing values. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: excel-4
+#| echo: false
+learnr2::question(
+  "Read the file so that both empty cells and N/A become missing values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: excel-4-answer
+#| echo: true
+read_excel(
+  "data/students.xlsx",
+  col_names = c("student_id", "full_name", "favourite_food", "meal_plan", "age"),
+  skip = 1,
+  na = c("", "N/A")
+)
+```
+
+###
+
+By default, only `""` (empty string, or, in the case of reading from a spreadsheet, an empty cell or a cell with the formula `=NA()`) is recognized as an `NA`.
+Jayendra Lyne's favourite food is now `<NA>`, like Leon Rossini's age, whose cell is empty.
+
+### Exercise 5
+
+`age` is text, `<chr>`, but it should be a number. As you read the file, give the type of every column: `student_id` and `age` are numbers, and the other three are text. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: excel-5
+#| echo: false
+learnr2::question(
+  "age is text, <chr>, but it should be a number. As you read the file, give the type of every column: student_id and age are numbers, and the other three are text. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: excel-5-answer
+#| echo: true
+read_excel(
+  "data/students.xlsx",
+  col_names = c("student_id", "full_name", "favourite_food", "meal_plan", "age"),
+  skip = 1,
+  na = c("", "N/A"),
+  col_types = c("numeric", "text", "text", "text", "numeric")
+)
+```
+
+###
+
+However, this didn't quite produce the desired result either.
+By specifying that `age` should be numeric, we have turned the one cell with the non-numeric entry (which had the value `five`) into an `NA`.
+
+### Exercise 6
+
+The warning under the table names the cell that held `five`, `E6`. Read `age` as text instead. Then change `five` to `5`, and make `age` a number. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: excel-6
+#| echo: false
+learnr2::question(
+  "The warning under the table names the cell that held five, E6. Read age as text instead. Then change five to 5, and make age a number. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: excel-6-answer
+#| echo: true
+read_excel(
+  "data/students.xlsx",
+  col_names = c("student_id", "full_name", "favourite_food", "meal_plan", "age"),
+  skip = 1,
+  na = c("", "N/A"),
+  col_types = c("numeric", "text", "text", "text", "text")
+) |>
+  mutate(
+    age = if_else(age == "five", "5", age),
+    age = parse_number(age)
+  )
+```
+
+###
+
+It took us multiple steps and trial-and-error to load the data in exactly the format we want, and this is not unexpected.
+`age` is now `<dbl>`, and Chidiegwu Dunkel is 5.
+
+### Exercise 7
+
+Make `meal_plan` a factor. Then, instead of printing the data, save it as an Excel file, `students-clean.xlsx`, at the top level of your repo. Render.
+
+In the bash Terminal, run `ls`. CP/CR.
+
+```{r}
+#| label: excel-7
+#| echo: false
+learnr2::question(
+  "Make meal_plan a factor. Then, instead of printing the data, save it as an Excel file, students-clean.xlsx, at the top level of your repo. Render. In the bash Terminal, run ls. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+spreadsheets $ ls
+analysis.html  analysis.qmd  analysis_files  data  students-clean.xlsx
+```
+
+###
+
+**writexl** wrote the data to a single worksheet, named `Sheet1`, with the column names in its first row.
+The writexl package is a light-weight solution for writing a simple Excel spreadsheet, but if you're interested in additional features like writing to sheets within a spreadsheet and styling, you will want to use the [openxlsx package](https://ycphs.github.io/openxlsx).
+
+### Exercise 8
+
+Start a new chunk that reads `students-clean.xlsx` and prints it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: excel-8
+#| echo: false
+learnr2::question(
+  "Start a new chunk that reads students-clean.xlsx and prints it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: write-students-clean
+#| include: false
+read_excel(
+  "data/students.xlsx",
+  col_names = c("student_id", "full_name", "favourite_food", "meal_plan", "age"),
+  skip = 1,
+  na = c("", "N/A"),
+  col_types = c("numeric", "text", "text", "text", "text")
+) |>
+  mutate(
+    age = if_else(age == "five", "5", age),
+    age = parse_number(age),
+    meal_plan = factor(meal_plan)
+  ) |>
+  write_xlsx("students-clean.xlsx")
+```
+
+```{r}
+#| label: excel-8-answer
+#| echo: true
+read_excel("students-clean.xlsx")
+```
+
+```{r}
+#| label: remove-students-clean
+#| include: false
+file.remove("students-clean.xlsx")
+```
+
+###
+
+Just like reading from a CSV, information on data type is lost when we read the data back in.
+`meal_plan` came back as text, `<chr>`, not the factor you saved, while `age` stayed a number.
+
+### Exercise 9
+
+**readxl** comes with an example spreadsheet, `deaths.xlsx`. Start a new chunk that finds where that file is on your computer, reads it, and prints it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: excel-9
+#| echo: false
+learnr2::question(
+  "readxl comes with an example spreadsheet, deaths.xlsx. Start a new chunk that finds where that file is on your computer, reads it, and prints it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: excel-9-answer
+#| echo: true
+readxl_example("deaths.xlsx") |>
+  read_excel()
+```
+
+###
+
+The top three rows and the bottom four rows are not part of the data frame.
+It's possible to eliminate these extraneous rows using the `skip` and `n_max` arguments, but we recommend using cell ranges.
+
+### Exercise 10
+
+The data start in cell `A5`, with the column names, and end in cell `F15`. Read only that block of cells. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: excel-10
+#| echo: false
+learnr2::question(
+  "The data start in cell A5, with the column names, and end in cell F15. Read only that block of cells. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: excel-10-answer
+#| echo: true
+readxl_example("deaths.xlsx") |>
+  read_excel(range = "A5:F15")
+```
+
+###
+
+When working with spreadsheet data, it's important to keep in mind that the underlying data can be very different than what you see in the cell.
+Excel stores a date as a number of days, so David Bowie's date of birth, now `1947-01-08`, was the number `17175` in the first read.
+
+### Exercise 11
+
+Extend that code with a plot that draws each person's life as a horizontal line, from date of birth to date of death, with one line for each name. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: excel-11
+#| echo: false
+learnr2::question(
+  "Extend that code with a plot that draws each person's life as a horizontal line, from date of birth to date of death, with one line for each name. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: excel-11-answer
+#| echo: true
+#| fig-alt: "Ten horizontal lines, one for each name on the y-axis, each running from a date of birth between about 1917 and 1963 to a date of death near 2017. The names are in alphabetical order, from Alan Rickman at the bottom to Zsa Zsa Gábor at the top."
+readxl_example("deaths.xlsx") |>
+  read_excel(range = "A5:F15") |>
+  ggplot(aes(x = `Date of birth`, xend = `Date of death`, y = Name)) +
+  geom_segment()
+```
+
+###
+
+The dates make a time axis because **readxl** read them as date-times, `<dttm>`, not as text or plain numbers.
+The names run in alphabetical order, so the start of each line jumps back and forth, while every line ends at about the same place.
+
+### Exercise 12
+
+Improve the plot. Order the names by date of birth, color each line by profession, capitalize the professions, and make the lines thicker. Add a title, an x-axis label, a legend titled "Profession", and a caption naming the source, and drop the y-axis label, since the names explain themselves. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: excel-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Order the names by date of birth, color each line by profession, capitalize the professions, and make the lines thicker. Add a title, an x-axis label, a legend titled \"Profession\", and a caption naming the source, and drop the y-axis label, since the names explain themselves. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: excel-12-answer
+#| echo: true
+#| fig-alt: "Horizontal lines showing the lives of ten famous people in the arts, ordered by date of birth from Zsa Zsa Gábor, born in 1917, at the bottom to George Michael, born in 1963, at the top, and colored by profession: actor, author, or musician. Every line ends in 2016 or early 2017."
+readxl_example("deaths.xlsx") |>
+  read_excel(range = "A5:F15") |>
+  mutate(
+    Name = fct_reorder(Name, `Date of birth`),
+    Profession = str_to_title(Profession)
+  ) |>
+  ggplot(aes(x = `Date of birth`, xend = `Date of death`, y = Name, color = Profession)) +
+  geom_segment(linewidth = 2) +
+  theme_minimal() +
+  labs(
+    title = "Lives of Ten Famous People in the Arts",
+    subtitle = "Born between 1917 and 1963, all ten died in 2016 or early 2017",
+    x = "Year",
+    y = NULL,
+    color = "Profession",
+    caption = "Source: deaths.xlsx, an example spreadsheet in the readxl package"
+  )
+```
+
+###
+
+Zsa Zsa Gábor, born in 1917, lived the longest, to 99, and George Michael, born in 1963, died the youngest, at 53.
+The deaths run from David Bowie's, on 10 January 2016, to Chuck Berry's, on 18 March 2017.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Read the students and deaths spreadsheets
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: excel-13
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Read the students and deaths spreadsheets In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+spreadsheets $ git log --oneline -3
+5e2b7c1 (HEAD -> main, origin/main) Read the students and deaths spreadsheets
+3b7a9f0 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+Data science is an iterative process, and the process of iteration can be even more tedious when reading data in from spreadsheets compared to other plain text, rectangular data files because humans tend to input data into spreadsheets and use them not just for data storage but also for sharing and communication.
+
+## Google Sheets
+
+Google Sheets is another widely used spreadsheet program.
+**googlesheets4** reads a Google Sheet over the web, so this topic reads a copy of the chapter's penguins Google Sheet, saved as an Excel file, and shows the **googlesheets4** code that reads the sheet itself. It ends by finding how much heavier male penguins are than female ones.
+
+### Exercise 1
+
+Open the chapter's penguins Google Sheet in your browser:
+
+```default
+https://docs.google.com/spreadsheets/d/1aFu8lnD_g0yjF5O-K6SFgSEWiHPpgvFCF0NY9D6LXnY/
+```
+
+You can view it without signing in to Google.
+
+Take a screenshot of the sheet, with its worksheet tabs at the bottom, and paste it below.
+
+```{r}
+#| label: google-sheets-1
+#| echo: false
+learnr2::question(
+  "Open the chapter's penguins Google Sheet in your browser: https://docs.google.com/spreadsheets/d/1aFu8lnD_g0yjF5O-K6SFgSEWiHPpgvFCF0NY9D6LXnY/ You can view it without signing in to Google. Take a screenshot of the sheet, with its worksheet tabs at the bottom, and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+![](images/fig-import-spreadsheets-penguins-islands.png){width=90% fig-alt="A look at the penguins spreadsheet in Excel. The spreadsheet contains three worksheets: Torgersen Island, Biscoe Island, and Dream Island."}
+
+###
+
+Just like with Excel, in Google Sheets data are organized in worksheets (also called sheets) inside of spreadsheet files.
+Our screenshot shows the same spreadsheet open in Excel, with the same three worksheets as tabs at the bottom and the text `NA` in row 5.
+
+### Exercise 2
+
+Start a new chunk that lists the names of the worksheets in `data/penguins.xlsx`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: google-sheets-2
+#| echo: false
+learnr2::question(
+  "Start a new chunk that lists the names of the worksheets in data/penguins.xlsx. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-sheets-2-answer
+#| echo: true
+excel_sheets("data/penguins.xlsx")
+```
+
+###
+
+These URLs are not pleasant to work with, so you'll often want to identify a sheet by its ID.
+**googlesheets4** lists the worksheets of the Google Sheet itself from its ID, the long string after `/d/` in its URL:
+
+```r
+sheet_names("1aFu8lnD_g0yjF5O-K6SFgSEWiHPpgvFCF0NY9D6LXnY")
+```
+
+### Exercise 3
+
+Replace the code in that chunk so that it reads the `Torgersen Island` worksheet and prints it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: google-sheets-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it reads the Torgersen Island worksheet and prints it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-sheets-3-answer
+#| echo: true
+read_excel("data/penguins.xlsx", sheet = "Torgersen Island")
+```
+
+###
+
+Some variables that appear to contain numerical data are read in as characters due to the character string `"NA"` not being recognized as a true `NA`.
+Read as text, the third penguin's bill, which Excel shows as 40.3 mm long, prints as `40.29999999999…`, because Excel stores every number as a floating-point number.
+
+### Exercise 4
+
+Replace the code in that chunk with a scatterplot of body mass against flipper length for the penguins on that worksheet, read as before. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: google-sheets-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a scatterplot of body mass against flipper length for the penguins on that worksheet, read as before. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-sheets-4-answer
+#| echo: true
+#| fig-alt: "Scatterplot of body_mass_g against flipper_length_mm in which every distinct value is its own evenly spaced category on each axis, from 176 to 210 and NA on the x-axis and from 2900 to 4700 and NA on the y-axis. One point sits at NA on both axes."
+read_excel("data/penguins.xlsx", sheet = "Torgersen Island") |>
+  ggplot(aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point()
+```
+
+###
+
+Because both columns are text, **[ggplot2](https://ggplot2.tidyverse.org/)** gives each distinct value its own evenly spaced place on the axis, so 3875 sits as far from 3900 as 2900 sits from 3050.
+The text `NA` gets a place too, at the end of each axis, for the penguin in row 4.
+
+### Exercise 5
+
+Read the worksheet again so that the text `NA` becomes a missing value, and keep the plot. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: google-sheets-5
+#| echo: false
+learnr2::question(
+  "Read the worksheet again so that the text NA becomes a missing value, and keep the plot. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-sheets-5-answer
+#| echo: true
+#| fig-alt: "Scatterplot of body_mass_g against flipper_length_mm for the Adelie penguins of Torgersen Island, with numeric axes. Body mass, from about 2,900 to 4,700 grams, rises loosely with flipper length, from about 176 to 210 millimeters."
+read_excel("data/penguins.xlsx", sheet = "Torgersen Island", na = "NA") |>
+  ggplot(aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point()
+```
+
+###
+
+The chapter reads this worksheet straight from the Google Sheet:
+
+```r
+read_sheet("1aFu8lnD_g0yjF5O-K6SFgSEWiHPpgvFCF0NY9D6LXnY", sheet = "Torgersen Island")
+```
+
+With no `na` argument, `read_sheet()` makes each measurement column a list, `<list>`, holding a number in most cells and the text `NA` in row 4.
+
+### Exercise 6
+
+Replace the code in that chunk: read all three worksheets, each with `NA` as a missing value, stack them into one data frame, and print it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: google-sheets-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk: read all three worksheets, each with NA as a missing value, stack them into one data frame, and print it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-sheets-6-answer
+#| echo: true
+bind_rows(
+  read_excel("data/penguins.xlsx", sheet = "Torgersen Island", na = "NA"),
+  read_excel("data/penguins.xlsx", sheet = "Biscoe Island", na = "NA"),
+  read_excel("data/penguins.xlsx", sheet = "Dream Island", na = "NA")
+)
+```
+
+###
+
+Each worksheet has the same number of columns but different numbers of rows.
+Torgersen's 52 rows, Biscoe's 168, and Dream's 124 stack into 344 penguins, the same 344 as in **palmerpenguins**.
+
+### Exercise 7
+
+Count the penguins of each species and sex. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: google-sheets-7
+#| echo: false
+learnr2::question(
+  "Count the penguins of each species and sex. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-sheets-7-answer
+#| echo: true
+bind_rows(
+  read_excel("data/penguins.xlsx", sheet = "Torgersen Island", na = "NA"),
+  read_excel("data/penguins.xlsx", sheet = "Biscoe Island", na = "NA"),
+  read_excel("data/penguins.xlsx", sheet = "Dream Island", na = "NA")
+) |>
+  count(species, sex)
+```
+
+###
+
+The Adelie and Chinstrap penguins split evenly, 73 females and 73 males, and 34 and 34.
+Eleven penguins have no sex recorded, 6 Adelie and 5 Gentoo, because the `NA` you turned into missing values is in their `sex` cells too.
+
+### Exercise 8
+
+Replace the count with the median body mass of each species and sex, ignoring missing body masses. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: google-sheets-8
+#| echo: false
+learnr2::question(
+  "Replace the count with the median body mass of each species and sex, ignoring missing body masses. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-sheets-8-answer
+#| echo: true
+bind_rows(
+  read_excel("data/penguins.xlsx", sheet = "Torgersen Island", na = "NA"),
+  read_excel("data/penguins.xlsx", sheet = "Biscoe Island", na = "NA"),
+  read_excel("data/penguins.xlsx", sheet = "Dream Island", na = "NA")
+) |>
+  summarize(median_mass = median(body_mass_g, na.rm = TRUE), .by = c(species, sex))
+```
+
+###
+
+In every species the median male outweighs the median female: by 600 g for Adelie, 400 g for Chinstrap, and 800 g for Gentoo.
+The Gentoo with no sex recorded have a median of 4,688 g, close to the 4,700 g of the Gentoo females.
+
+### Exercise 9
+
+Replace the code in that chunk with a box plot of body mass for each species, with a separate box for each sex. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: google-sheets-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a box plot of body mass for each species, with a separate box for each sex. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-sheets-9-answer
+#| echo: true
+#| fig-alt: "Box plots of body_mass_g for Adelie, Chinstrap, and Gentoo penguins, with boxes filled by sex: female, male, and NA. In each species the male box sits above the female box, and Adelie and Gentoo also have a gray box for NA."
+bind_rows(
+  read_excel("data/penguins.xlsx", sheet = "Torgersen Island", na = "NA"),
+  read_excel("data/penguins.xlsx", sheet = "Biscoe Island", na = "NA"),
+  read_excel("data/penguins.xlsx", sheet = "Dream Island", na = "NA")
+) |>
+  ggplot(aes(x = species, y = body_mass_g, fill = sex)) +
+  geom_boxplot()
+```
+
+###
+
+The warning under your plot says that 2 rows were removed: the two penguins with no measurements at all, an Adelie on Torgersen Island and a Gentoo on Biscoe Island.
+Both are also among the 11 with no sex recorded, which **ggplot2** draws as the gray `NA` boxes.
+
+### Exercise 10
+
+Remove the penguins with no sex recorded before plotting. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: google-sheets-10
+#| echo: false
+learnr2::question(
+  "Remove the penguins with no sex recorded before plotting. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-sheets-10-answer
+#| echo: true
+#| fig-alt: "Box plots of body_mass_g for Adelie, Chinstrap, and Gentoo penguins, with a female box and a male box for each species. In every species the male box sits above the female box."
+bind_rows(
+  read_excel("data/penguins.xlsx", sheet = "Torgersen Island", na = "NA"),
+  read_excel("data/penguins.xlsx", sheet = "Biscoe Island", na = "NA"),
+  read_excel("data/penguins.xlsx", sheet = "Dream Island", na = "NA")
+) |>
+  filter(!is.na(sex)) |>
+  ggplot(aes(x = species, y = body_mass_g, fill = sex)) +
+  geom_boxplot()
+```
+
+###
+
+The plot now shows 333 penguins, and the warning is gone, since the two penguins with no body mass had no sex recorded either.
+Each box holds at least 34 penguins: 73 of each sex for Adelie, 34 for Chinstrap, and 58 females and 61 males for Gentoo.
+
+### Exercise 11
+
+Improve the plot. Capitalize the values of sex. Add a title, axis labels with units, a legend titled "Sex", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the body masses with commas, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: google-sheets-11
+#| echo: false
+learnr2::question(
+  "Improve the plot. Capitalize the values of sex. Add a title, axis labels with units, a legend titled \"Sex\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the body masses with commas, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-sheets-11-answer
+#| echo: true
+#| fig-alt: "Box plots of body mass, in grams, for Adelie, Chinstrap, and Gentoo penguins, with a female box and a male box for each species. In every species the median male is 400 to 800 grams heavier than the median female, and Gentoo penguins of both sexes are the heaviest."
+bind_rows(
+  read_excel("data/penguins.xlsx", sheet = "Torgersen Island", na = "NA"),
+  read_excel("data/penguins.xlsx", sheet = "Biscoe Island", na = "NA"),
+  read_excel("data/penguins.xlsx", sheet = "Dream Island", na = "NA")
+) |>
+  filter(!is.na(sex)) |>
+  mutate(sex = str_to_title(sex)) |>
+  ggplot(aes(x = species, y = body_mass_g, fill = sex)) +
+  geom_boxplot() +
+  scale_y_continuous(labels = scales::label_comma()) +
+  theme_minimal() +
+  labs(
+    title = "Body Mass of Palmer Penguins by Species and Sex",
+    subtitle = "In every species, the median male is 400 to 800 g heavier than\nthe median female",
+    x = "Species",
+    y = "Body mass (g)",
+    fill = "Sex",
+    caption = "Source: penguins spreadsheet, R for Data Science (2nd edition),\nPalmer Station LTER, 2007-2009"
+  )
+```
+
+###
+
+A typical Gentoo female, at 4,700 g, outweighs a typical male of either other species, at 4,000 g or less.
+In no species do the female and male boxes overlap, though their whiskers do.
+
+## Summary
+
+This tutorial covered [Chapter 20: Spreadsheets](https://r4ds.hadley.nz/spreadsheets.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how **readxl** reads an Excel spreadsheet, how to fix the column names, missing values, and column types it gets wrong, how to read one block of cells or one worksheet, how **writexl** writes a spreadsheet, and how **googlesheets4** does the same work with a Google Sheet.
+
+For how to lay out a spreadsheet so that it is easy to read into R, see the paper by Karl Broman and Kara Woo, ["Data Organization in Spreadsheets"](https://doi.org/10.1080/00031305.2017.1375989). Sometimes data is stored in more exotic ways, like the color of the cell background, or whether or not the text is bold. In such cases, you might find the [tidyxl package](https://nacnudus.github.io/tidyxl/) useful.
+
+Many sentences in this tutorial, and its figure, come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/spreadsheets/blob/main/analysis.qmd
+```
+
+###
+
+On the other hand, writing to an Excel file requires a different package and function (`writexl::write_xlsx()`) while you can write to a Google Sheet with the googlesheets4 package, with `write_sheet()`.
+Its first argument is the data frame to write, and its second, `ss`, names the Google Sheet to write to.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/spreadsheets/
+```
+
+###
+
+While you can read from a public Google Sheet without authenticating with your Google account and with `gs4_deauth()`, reading a private sheet or writing to a sheet requires authentication so that googlesheets4 can view and manage *your* Google Sheets.
+When you attempt to read in a sheet that requires authentication, googlesheets4 will direct you to a web browser with a prompt to sign in to your Google account and grant permission to operate on your behalf with Google Sheets.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "spreadsheets")
+```
