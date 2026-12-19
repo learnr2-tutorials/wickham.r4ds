@@ -1,0 +1,1065 @@
+---
+title: "Workflow: Basics"
+subtitle: "Arithmetic, objects, and vectors, comments that say why, the errors one wrong character causes, calling functions, and why longer bills look shallower until the penguins are split by species."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 2
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(palmerpenguins)
+library(ggthemes)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 2: Workflow: basics](https://r4ds.hadley.nz/workflow-basics.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how R does arithmetic, stores values in objects, and applies arithmetic to whole vectors, how to write comments that explain why, how R treats object names, and how to call a function with and without the names of its arguments.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `workflow-basics`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Workflow: Basics"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named workflow-basics. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Workflow: Basics\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Frustration is natural when you start programming in R because it is such a stickler for punctuation, and even one character out of place can cause it to complain.
+But while you should expect to be a little frustrated, take comfort in that this experience is typical and temporary: it happens to everyone, and the only way to get over it is to keep trying.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)**, **[palmerpenguins](https://allisonhorst.github.io/palmerpenguins/)**, and **[ggthemes](https://jrnold.github.io/ggthemes/)**, with `#| message: false` so the startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse, palmerpenguins, and ggthemes, with #| message: false so the startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(palmerpenguins)
+library(ggthemes)
+```
+
+###
+
+The `penguins` data from the Data Visualization tutorial returns here: 344 penguins, measured on three islands of the Palmer Archipelago from 2007 to 2009. This tutorial uses two of its measurements, the length and the depth of each penguin's bill, both in millimeters.
+
+## Coding basics
+
+This topic uses R as a calculator, stores values in objects, and does arithmetic on whole vectors at once. It ends by computing the shape of each penguin's bill from two of its measurements.
+
+### Exercise 1
+
+Add a chunk that computes 1 / 200 * 30, (59 + 73 + 2) / 3, and the sine of pi / 2, each on its own line. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: coding-basics-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that computes 1 / 200 * 30, (59 + 73 + 2) / 3, and the sine of pi / 2, each on its own line. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: coding-basics-1-answer
+#| echo: true
+1 / 200 * 30
+(59 + 73 + 2) / 3
+sin(pi / 2)
+```
+
+###
+
+The `[1]` before each answer marks the first element of the result, and `pi` is a number R already knows. Without the parentheses, R would divide only the 2 by 3, since it divides before it adds, and the answer would be 132.6667, not 44.66667.
+
+### Exercise 2
+
+Replace the code in that chunk with one line that stores 3 times 4 in an object named `x`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: coding-basics-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with one line that stores 3 times 4 in an object named x. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: coding-basics-2-answer
+#| echo: true
+x <- 3 * 4
+```
+
+###
+
+Note that the value of `x` is not printed, it's just stored.
+Your rendered page shows nothing at all for this chunk.
+
+### Exercise 3
+
+Add a line that prints `x`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: coding-basics-3
+#| echo: false
+learnr2::question(
+  "Add a line that prints x. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: coding-basics-3-answer
+#| echo: true
+x <- 3 * 4
+x
+```
+
+###
+
+All R statements where you create objects, **assignment** statements, have the same form:
+
+```r
+object_name <- value
+```
+
+When reading that code, say "object name gets value" in your head.
+
+### Exercise 4
+
+Replace the code in that chunk with code that stores the first six prime numbers, 2, 3, 5, 7, 11, and 13, in one object named `primes`, and prints it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: coding-basics-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with code that stores the first six prime numbers, 2, 3, 5, 7, 11, and 13, in one object named primes, and prints it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: coding-basics-4-answer
+#| echo: true
+primes <- c(2, 3, 5, 7, 11, 13)
+primes
+```
+
+###
+
+`primes` is a **vector**, a set of values of one type, in order. `x` is a vector too, with one element, which is why its value printed after a `[1]`.
+
+### Exercise 5
+
+Add lines that print `primes` times 2 and `primes` minus 1. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: coding-basics-5
+#| echo: false
+learnr2::question(
+  "Add lines that print primes times 2 and primes minus 1. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: coding-basics-5-answer
+#| echo: true
+primes <- c(2, 3, 5, 7, 11, 13)
+primes * 2
+primes - 1
+```
+
+###
+
+Arithmetic on a vector is applied to every element, so one short line doubled all six primes. Each column of `penguins` is a vector too, so the same rule works on all 344 penguins at once.
+
+### Exercise 6
+
+Replace the code in that chunk with a histogram of the penguins' body mass in kilograms, not grams, with bins 0.2 kg wide. Add `#| warning: false` to the chunk, since two penguins have no body mass. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: coding-basics-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a histogram of the penguins' body mass in kilograms, not grams, with bins 0.2 kg wide. Add #| warning: false to the chunk, since two penguins have no body mass. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: coding-basics-6-answer
+#| echo: true
+#| fig-alt: "Histogram of body_mass_g / 1000 with bins 0.2 kilograms wide. The x-axis runs from about 2.7 to 6.3, and the distribution has one peak, between 3.5 and 4, with a long tail to the right."
+#| warning: false
+ggplot(penguins, aes(x = body_mass_g / 1000)) +
+  geom_histogram(binwidth = 0.2)
+```
+
+###
+
+Dividing by 1000 converted all 344 body masses at once, so the x-axis now runs from 2.7 to 6.3 kg. The two missing masses stay missing, because `NA` divided by 1000 is still `NA`.
+
+### Exercise 7
+
+Add a comment on the line above the plot code that says what the code does. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: coding-basics-7
+#| echo: false
+learnr2::question(
+  "Add a comment on the line above the plot code that says what the code does. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: coding-basics-7-answer
+#| echo: true
+#| fig-alt: "Histogram of body_mass_g / 1000 with bins 0.2 kilograms wide, unchanged by the comment. The distribution has one peak, between 3.5 and 4 kilograms, with a long tail to the right."
+#| warning: false
+# Histogram of body mass in kilograms
+ggplot(penguins, aes(x = body_mass_g / 1000)) +
+  geom_histogram(binwidth = 0.2)
+```
+
+###
+
+R will ignore any text after `#` for that line.
+This allows you to write **comments**, text that is ignored by R but read by other humans.
+
+### Exercise 8
+
+Replace the code in that chunk, and its comment, with a histogram of each penguin's bill length divided by its bill depth, with bins 0.05 wide. Keep `#| warning: false`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: coding-basics-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk, and its comment, with a histogram of each penguin's bill length divided by its bill depth, with bins 0.05 wide. Keep #| warning: false. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: coding-basics-8-answer
+#| echo: true
+#| fig-alt: "Histogram of bill_length_mm / bill_depth_mm with bins 0.05 wide, running from about 1.6 to 3.6. It has three humps: a tall one near 2.2, a small one near 2.6, and another tall one near 3.2."
+#| warning: false
+ggplot(penguins, aes(x = bill_length_mm / bill_depth_mm)) +
+  geom_histogram(binwidth = 0.05)
+```
+
+###
+
+A ratio of 2 means a bill twice as long as it is deep, and a ratio of 3 a bill three times as long. The histogram has three humps, a tall one near 2.2, a small one near 2.6, and another tall one near 3.2, so the penguins seem to come in three bill shapes.
+
+### Exercise 9
+
+Add a comment above the plot code that explains why it divides bill length by bill depth. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: coding-basics-9
+#| echo: false
+learnr2::question(
+  "Add a comment above the plot code that explains why it divides bill length by bill depth. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: coding-basics-9-answer
+#| echo: true
+#| fig-alt: "Histogram of bill_length_mm / bill_depth_mm with bins 0.05 wide, unchanged by the comment. It has three humps, near 2.2, 2.6, and 3.2."
+#| warning: false
+# Length over depth measures the shape of a bill, whatever its size:
+# long, thin bills have high ratios.
+ggplot(penguins, aes(x = bill_length_mm / bill_depth_mm)) +
+  geom_histogram(binwidth = 0.05)
+```
+
+###
+
+Use comments to explain the *why* of your code, not the *how* or the *what*.
+The *what* and *how* of your code are always possible to figure out, even if it might be tedious, by carefully reading it.
+
+### Exercise 10
+
+Fill the bars by species. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: coding-basics-10
+#| echo: false
+learnr2::question(
+  "Fill the bars by species. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: coding-basics-10-answer
+#| echo: true
+#| fig-alt: "Histogram of bill_length_mm / bill_depth_mm with bins 0.05 wide, with the bars filled by species. Adelie penguins make up the hump near 2.2, Chinstrap penguins the small hump near 2.6, and Gentoo penguins the hump near 3.2."
+#| warning: false
+# Length over depth measures the shape of a bill, whatever its size:
+# long, thin bills have high ratios.
+ggplot(penguins, aes(x = bill_length_mm / bill_depth_mm, fill = species)) +
+  geom_histogram(binwidth = 0.05)
+```
+
+###
+
+Each hump is a species. Every Adelie penguin has a ratio below 2.5 and every Gentoo penguin a ratio above 2.5, while the Chinstrap penguins, from 2.35 to 3.26, overlap both.
+
+### Exercise 11
+
+Improve the plot. Add a title, an x-axis label that says what the ratio is, a y-axis label, a legend titled "Species", and a caption naming the source and the number of penguins shown. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: coding-basics-11
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, an x-axis label that says what the ratio is, a y-axis label, a legend titled \"Species\", and a caption naming the source and the number of penguins shown. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: coding-basics-11-answer
+#| echo: true
+#| fig-alt: "Histogram of bill length divided by bill depth, with the bars filled by species. Gentoo bills are about three times as long as they are deep, and Adelie bills about twice, with Chinstrap bills in between."
+#| warning: false
+# Length over depth measures the shape of a bill, whatever its size:
+# long, thin bills have high ratios.
+ggplot(penguins, aes(x = bill_length_mm / bill_depth_mm, fill = species)) +
+  geom_histogram(binwidth = 0.05) +
+  scale_fill_colorblind() +
+  theme_minimal() +
+  labs(
+    title = "Bill Shape of Palmer Penguins",
+    subtitle = "Gentoo bills are about three times as long as they are deep,\nAdelie bills about twice",
+    x = "Bill length divided by bill depth",
+    y = "Number of penguins",
+    fill = "Species",
+    caption = "342 penguins with both bill measurements\nSource: palmerpenguins package, Palmer Station LTER, 2007-2009"
+  )
+```
+
+###
+
+The median ratio is 3.17 for Gentoo penguins, 2.66 for Chinstrap penguins, and 2.14 for Adelie penguins. The caption counts 342 penguins, not 344, because the two with no bill measurements have no ratio.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Plot bill shape by species
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: coding-basics-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Plot bill shape by species In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+5c1e9a7 (HEAD -> main, origin/main) Plot bill shape by species
+3b7a9f0 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+If you describe every step in the comments, and then change the code, you will have to remember to update the comments as well or it will be confusing when you return to your code in the future.
+Your comment on the ratio says why, so it stays true when the bins, the colors, or the labels change.
+
+## Names and functions
+
+R holds you to every character of an object's name, and every function call has the same form. This topic ends by asking whether penguins with longer bills also have deeper ones.
+
+### Exercise 1
+
+Add a new chunk that stores 2 to the power of 3 in an object named `r_rocks`, and prints it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-and-functions-1
+#| echo: false
+learnr2::question(
+  "Add a new chunk that stores 2 to the power of 3 in an object named r_rocks, and prints it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-and-functions-1-answer
+#| echo: true
+r_rocks <- 2^3
+r_rocks
+```
+
+###
+
+Object names must start with a letter and can only contain letters, numbers, `_`, and `.`.
+We recommend **snake_case**, where you separate lowercase words with `_`.
+
+### Exercise 2
+
+Add a line that prints `r_rock`, without the final "s". In the bash Terminal, run `quarto render analysis.qmd`. The render stops with an error.
+
+CP/CR.
+
+```{r}
+#| label: names-and-functions-2
+#| echo: false
+learnr2::question(
+  "Add a line that prints r_rock, without the final \"s\". In the bash Terminal, run quarto render analysis.qmd. The render stops with an error. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+processing file: analysis.qmd
+1/7
+2/7 [unnamed-chunk-1]
+3/7
+4/7 [unnamed-chunk-2]
+5/7
+6/7 [unnamed-chunk-3]
+Error:
+! object 'r_rock' not found
+
+Quitting from analysis.qmd:33-37 [unnamed-chunk-3]
+Execution halted
+WARN: Error encountered when rendering files
+```
+
+###
+
+This illustrates the implied contract between you and R: R will do the tedious computations for you, but in exchange, you must be completely precise in your instructions.
+If not, you're likely to get an error that says the object you're looking for was not found.
+
+### Exercise 3
+
+Add `#| error: true` to the chunk. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-and-functions-3
+#| echo: false
+learnr2::question(
+  "Add #| error: true to the chunk. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-and-functions-3-answer
+#| echo: true
+#| error: true
+r_rocks <- 2^3
+r_rocks
+r_rock
+```
+
+###
+
+With `#| error: true`, Quarto shows the error in the page and goes on rendering, while without it the render stops and Live Server keeps showing the last page that rendered. Use it to look at an error, then take it out, so that a real mistake cannot hide in a finished page.
+
+### Exercise 4
+
+Add a line that prints `R_rocks`, with a capital "R". Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-and-functions-4
+#| echo: false
+learnr2::question(
+  "Add a line that prints R_rocks, with a capital \"R\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-and-functions-4-answer
+#| echo: true
+#| error: true
+r_rocks <- 2^3
+r_rocks
+r_rock
+R_rocks
+```
+
+###
+
+To R, `r_rocks` and `R_rocks` are as different as `r_rocks` and `primes`. The same goes for letters that only look alike: `my_varıable`, with a dotless `ı`, is not `my_variable`.
+
+### Exercise 5
+
+Replace the code in that chunk, and remove `#| error: true`, with code that makes the sequence of whole numbers from 1 to 10, giving the name of each argument. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-and-functions-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk, and remove #| error: true, with code that makes the sequence of whole numbers from 1 to 10, giving the name of each argument. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-and-functions-5-answer
+#| echo: true
+seq(from = 1, to = 10)
+```
+
+###
+
+R has a large collection of built-in functions that are called like this:
+
+```r
+function_name(argument1 = value1, argument2 = value2, ...)
+```
+
+For `seq()`, the first argument is `from` and the second is `to`.
+
+### Exercise 6
+
+Change the code so that it makes the same sequence without naming the arguments. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-and-functions-6
+#| echo: false
+learnr2::question(
+  "Change the code so that it makes the same sequence without naming the arguments. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-and-functions-6-answer
+#| echo: true
+seq(1, 10)
+```
+
+###
+
+R matches unnamed arguments by position, so `1` goes to `from` and `10` goes to `to`. Swap them, `seq(10, 1)`, and you get the numbers from 10 down to 1.
+
+### Exercise 7
+
+In the R Terminal, run `?seq`. Copy and paste the Usage section.
+
+```{r}
+#| label: names-and-functions-7
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?seq. Copy and paste the Usage section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Usage:
+
+     seq(...)
+
+     ## Default S3 method:
+     seq(from = 1, to = 1, by = ((to - from)/(length.out - 1)),
+         length.out = NULL, along.with = NULL, ...)
+
+     seq.int(from, to, by, length.out, along.with, ...)
+
+     seq_along(along.with)
+     seq_len(length.out)
+```
+
+###
+
+Each `name = value` in the Usage section is a default, the value an argument takes when you leave it out. The Details section adds a warning: "The interpretation of the unnamed arguments of `seq` and `seq.int` is *not* standard, and it is recommended always to name the arguments when programming."
+
+### Exercise 8
+
+Replace the code in that chunk with code that stores the text `hello world` in `x` and prints it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: names-and-functions-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with code that stores the text hello world in x and prints it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-and-functions-8-answer
+#| echo: true
+x <- "hello world"
+x
+```
+
+###
+
+Quotation marks and parentheses must always come in a pair.
+Without the quotation marks, R would read `hello` and `world` as the names of two objects, with nothing between them, and stop with an error.
+
+### Exercise 9
+
+In the R Terminal, type `seq(1, 10` with no closing parenthesis, and press Enter. Then type `)` and press Enter.
+
+CP/CR.
+
+```{r}
+#| label: names-and-functions-9
+#| echo: false
+learnr2::question(
+  "In the R Terminal, type seq(1, 10 with no closing parenthesis, and press Enter. Then type ) and press Enter. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+> seq(1, 10
++ )
+ [1]  1  2  3  4  5  6  7  8  9 10
+```
+
+###
+
+The `+` tells you that R is waiting for more input; it doesn't think you're done yet.
+Usually, this means you've forgotten either a `"` or a `)`.
+
+### Exercise 10
+
+Replace the code in that chunk with a scatterplot of bill depth against bill length. Add `#| warning: false` to the chunk, since two penguins have no bill measurements. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: names-and-functions-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a scatterplot of bill depth against bill length. Add #| warning: false to the chunk, since two penguins have no bill measurements. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-and-functions-10-answer
+#| echo: true
+#| fig-alt: "Scatterplot of bill_depth_mm, from about 13 to 21.5, against bill_length_mm, from about 32 to 60. The points form a loose cloud with no single clear trend, and several clumps."
+#| warning: false
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm)) +
+  geom_point()
+```
+
+###
+
+Bill length runs from 32.1 to 59.6 mm and bill depth from 13.1 to 21.5 mm. The points form clumps rather than one cloud, the first hint that the species differ.
+
+### Exercise 11
+
+Add a smooth curve through the points. Add `#| message: false` to the chunk, so that the message about the method and the formula no longer appears. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: names-and-functions-11
+#| echo: false
+learnr2::question(
+  "Add a smooth curve through the points. Add #| message: false to the chunk, so that the message about the method and the formula no longer appears. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-and-functions-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of bill_depth_mm against bill_length_mm with a smooth curve and a gray band around it. The curve rises to about 18.3 at a bill length of 38, falls to about 15.5 at 46, and rises again to about 19 at 60."
+#| warning: false
+#| message: false
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm)) +
+  geom_point() +
+  geom_smooth()
+```
+
+###
+
+For example, `geom_smooth()` has an argument called `span`, which controls the smoothness of the curve, with larger values yielding a smoother curve.
+Suppose you decide to change the value of `span` from its default of 0.75 to 0.9: it's easy for a future reader to understand *what* is happening, but unless you note your thinking in a comment, no one will understand *why* you changed the default.
+
+### Exercise 12
+
+Change the curve to a straight line from a linear model. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: names-and-functions-12
+#| echo: false
+learnr2::question(
+  "Change the curve to a straight line from a linear model. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-and-functions-12-answer
+#| echo: true
+#| fig-alt: "Scatterplot of bill_depth_mm against bill_length_mm with one straight line of best fit, which slopes gently down from left to right."
+#| warning: false
+#| message: false
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm)) +
+  geom_point() +
+  geom_smooth(method = "lm")
+```
+
+###
+
+The curve rose, fell between bill lengths of about 38 and 46 mm, and rose again. The argument `method = "lm"` replaces it with a straight line, which slopes down: across all the penguins, a bill 10 mm longer is about 0.85 mm shallower.
+
+### Exercise 13
+
+Color the points by species, and draw one line for each species. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: names-and-functions-13
+#| echo: false
+learnr2::question(
+  "Color the points by species, and draw one line for each species. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-and-functions-13-answer
+#| echo: true
+#| fig-alt: "Scatterplot of bill_depth_mm against bill_length_mm with points colored by species and one straight line for each species. All three lines slope up. The Gentoo points and line sit below the Adelie and Chinstrap ones."
+#| warning: false
+#| message: false
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm, color = species)) +
+  geom_point() +
+  geom_smooth(method = "lm")
+```
+
+###
+
+All three lines slope up: within each species, a bill 10 mm longer is about 2 mm deeper. The single line sloped down only because it mixed the species, and the Gentoo penguins, with the longest, thinnest bills, pulled its right end down.
+
+### Exercise 14
+
+Improve the plot. Add a title, axis labels with units, a legend titled "Species", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: names-and-functions-14
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, a legend titled \"Species\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: names-and-functions-14-answer
+#| echo: true
+#| fig-alt: "Scatterplot of bill depth, in millimeters, against bill length, in millimeters, with Adelie, Chinstrap, and Gentoo penguins in different colors and one straight line per species. Within each species, penguins with longer bills have deeper bills."
+#| warning: false
+#| message: false
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm, color = species)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  scale_color_colorblind() +
+  theme_minimal() +
+  labs(
+    title = "Bill Depth and Bill Length of Palmer Penguins",
+    subtitle = "Within each species, penguins with longer bills have deeper bills",
+    x = "Bill length (mm)",
+    y = "Bill depth (mm)",
+    color = "Species",
+    caption = "Source: palmerpenguins package, Palmer Station LTER, 2007-2009"
+  )
+```
+
+###
+
+Across all the penguins, longer bills looked shallower, but within every species they are deeper. A trend that reverses when the data are split into groups is known as **Simpson's paradox**.
+
+## Summary
+
+This tutorial covered [Chapter 2: Workflow: basics](https://r4ds.hadley.nz/workflow-basics.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how R does arithmetic, stores values in objects, and applies arithmetic to whole vectors, how to write comments that explain why, how R treats object names, and how to call a function with and without the names of its arguments.
+
+For more on choosing names and laying out code, read [Chapter 4: Workflow: code style](https://r4ds.hadley.nz/workflow-style.html) of the book and the [tidyverse style guide](https://style.tidyverse.org/).
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/workflow-basics/blob/main/analysis.qmd
+```
+
+###
+
+For data analysis code, use comments to explain your overall plan of attack and record important insights as you encounter them.
+There's no way to re-capture this knowledge from the code itself.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/workflow-basics/
+```
+
+###
+
+Code can be miserable to read on a good day, so giveyoureyesabreak and use spaces.
+Every answer in this tutorial puts a space on each side of `<-`, `=`, and `+`, and after each comma.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "workflow-basics")
+```

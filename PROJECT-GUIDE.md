@@ -106,6 +106,8 @@ Each chapter's tutorial:
 - **Chapters 28 and 29, on Quarto,** teach a skill students already have (guide §1,
   *Assumed skills*). Their tutorials go further than the assumed skills, into what
   the chapters add: cross-references, parameters, figure options, and output formats.
+- **ggthemes 8.0.0 or later** (DESCRIPTION requires it). Write
+  `scale_color_colorblind()`: the British spelling is deprecated.
 - **Data** comes from the R packages the book uses: **palmerpenguins**, **ggthemes**,
   **nycflights13**, **babynames**, **gapminder**, **tidyverse**'s own datasets
   (`diamonds`, `mpg`, `table1`), and others. A file the book reads from a URL is
@@ -122,6 +124,9 @@ Each chapter's tutorial:
 Each entry names the rule, says what this package does instead, and why. Mark a known
 gap that is not yet fixed *not yet done*.
 
+- **A Workflow chapter's tutorial analyzes the previous chapter's data** (guide §7,
+  *Its data*). `workflow-basics` uses `penguins` from Chapter 1, since Chapter 2 has no
+  dataset of its own. The project guide's rule on Workflow chapters allows this.
 - **Our own alt text for a book figure** (guide §6, *Alt text*, which keeps the book's).
   The book's alt text often refers to its surrounding text, such as "following the
   steps outlined above", which the tutorial does not show, and the license forbids
