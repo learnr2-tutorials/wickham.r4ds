@@ -24,6 +24,7 @@ AI, and submit evidence of each step.
 \item \strong{Workflow: Code Style} (workflow-code-style): Chapter 4 --- names, spaces, pipes, the styler package, ggplot2 code style, long pipes, sectioning comments
 \item \strong{Data Tidying} (data-tidying): Chapter 5 --- tidy data, pivoting longer, many variables in column names, pivoting wider
 \item \strong{Data Import} (data-import): Chapter 7 --- reading CSV files, missing values, non-syntactic names, column types and problems(), reading multiple files, writing CSV and RDS files, data entry
+\item \strong{Workflow: Getting Help} (workflow-getting-help): Chapter 8 --- Google and Stack Overflow, help pages, reprexes with the reprex package, dput()
 \item \strong{Layers} (layers): Chapter 9 --- aesthetic mappings, geoms, facets, stats, position adjustments, coordinate systems
 \item \strong{Exploratory Data Analysis} (exploratory-data-analysis): Chapter 10 --- variation, unusual values, missing values, covariation of categorical and numerical variables, overplotting and 2d bins, removing a relationship with a model
 }

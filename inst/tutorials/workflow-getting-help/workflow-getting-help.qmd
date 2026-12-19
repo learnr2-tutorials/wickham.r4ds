@@ -1,0 +1,1053 @@
+---
+title: "Workflow: Getting Help"
+subtitle: "Searching Google and Stack Overflow for an error message, reading a help page, making a reprex with the reprex package, and why delays build through the day and cancellations peaked on February 8, 2013."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 8
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(nycflights13)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 8: Workflow: getting help](https://r4ds.hadley.nz/workflow-help.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to search Google and Stack Overflow for help with an error message, how to read a function's help page, and how to make a minimal reproducible example, a reprex, with the **[reprex](https://reprex.tidyverse.org/)** package.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `workflow-getting-help`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Workflow: Getting Help"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named workflow-getting-help. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Workflow: Getting Help\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+This book is not an island; there is no single resource that will allow you to master R.
+As you begin to apply the techniques described in this book to your own data, you will soon find questions that we do not answer.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)** and **[nycflights13](https://github.com/tidyverse/nycflights13)**, with `#| message: false` so the startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse and nycflights13, with #| message: false so the startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(nycflights13)
+```
+
+###
+
+The `flights` data from the Data Transformation tutorial returns here: 336,776 flights that left New York City's three airports in 2013. The **reprex** package, which this tutorial uses in the R Terminal, is installed as part of the tidyverse, so it needs no `library()` line here.
+
+## Google is your friend
+
+This topic asks how the average departure delay changes over the day. On the way, a plot fails with an error message, and Google, Stack Overflow, and a help page explain it.
+
+### Exercise 1
+
+Add a chunk that shows only three columns of `flights`: the scheduled departure time, the hour of the scheduled departure, and the departure delay. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: google-is-your-friend-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that shows only three columns of flights: the scheduled departure time, the hour of the scheduled departure, and the departure delay. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-is-your-friend-1-answer
+#| echo: true
+flights |>
+  select(sched_dep_time, hour, dep_delay)
+```
+
+###
+
+`hour` is the hours part of `sched_dep_time`, so a flight scheduled for 5:15 am has an `hour` of 5. `dep_delay` is in minutes, and a negative delay, such as the -6 in the fifth row, is a flight that left early.
+
+### Exercise 2
+
+Replace the code in that chunk with code that counts the flights scheduled in each hour. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: google-is-your-friend-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with code that counts the flights scheduled in each hour. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-is-your-friend-2-answer
+#| echo: true
+flights |>
+  count(hour)
+```
+
+###
+
+Flights are scheduled in 19 hours, from 5 am to 11 pm, plus one lone flight at 1 am. The busiest hour is 8 am, with 27,242 flights.
+
+### Exercise 3
+
+Change the code so that, for each hour, it computes the average departure delay, leaving out the missing delays, and the number of flights. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: google-is-your-friend-3
+#| echo: false
+learnr2::question(
+  "Change the code so that, for each hour, it computes the average departure delay, leaving out the missing delays, and the number of flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-is-your-friend-3-answer
+#| echo: true
+flights |>
+  summarize(
+    avg_delay = mean(dep_delay, na.rm = TRUE),
+    n = n(),
+    .by = hour
+  )
+```
+
+###
+
+The average for hour 1 is `NaN`, "not a number": its one flight has no departure delay, so once the missing delay is left out there is nothing to average. That flight, US Airways flight 1632 from Newark on July 27, never left, the same cancelled flight that the Workflow: Code Style tutorial found.
+
+### Exercise 4
+
+Remove hour 1 from the result. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: google-is-your-friend-4
+#| echo: false
+learnr2::question(
+  "Remove hour 1 from the result. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-is-your-friend-4-answer
+#| echo: true
+flights |>
+  summarize(
+    avg_delay = mean(dep_delay, na.rm = TRUE),
+    n = n(),
+    .by = hour
+  ) |>
+  filter(hour != 1)
+```
+
+###
+
+The 19 hours come in the order in which each first appears in `flights`, which puts 6 pm fifth. The average delay ranges from 0.688 minutes at 5 am to 24.8 minutes at 7 pm.
+
+### Exercise 5
+
+Add a bar chart of the average delay in each hour, with the hour on the x-axis and the average delay on the y-axis. Make the bars with `geom_bar()`. In the bash Terminal, run `quarto render analysis.qmd`. The render stops with an error.
+
+CP/CR.
+
+```{r}
+#| label: google-is-your-friend-5
+#| echo: false
+learnr2::question(
+  "Add a bar chart of the average delay in each hour, with the hour on the x-axis and the average delay on the y-axis. Make the bars with geom_bar(). In the bash Terminal, run quarto render analysis.qmd. The render stops with an error. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+processing file: analysis.qmd
+1/5
+2/5 [unnamed-chunk-1]
+3/5
+4/5 [unnamed-chunk-2]
+Error in `geom_bar()`:
+! Problem while computing stat.
+ℹ Error occurred in the 1st layer.
+Caused by error in `setup_params()`:
+! `stat_count()` must only have an x or y aesthetic.
+Backtrace:
+     ▆
+  1. ├─base::withVisible(knit_print(x, ...))
+...
+ 22.                       └─rlang::abort(...)
+
+Quitting from analysis.qmd:14-24 [unnamed-chunk-2]
+Execution halted
+WARN: Error encountered when rendering files
+```
+
+###
+
+Google is particularly useful for error messages.
+If you get an error message and you have no idea what it means, try googling it!
+
+### Exercise 6
+
+Google the last line of the error message, `` `stat_count()` must only have an x or y aesthetic ``, adding "R" and "ggplot2" to the search. Open the results until you find a page that explains the error.
+
+Paste the URL of that page below.
+
+```{r}
+#| label: google-is-your-friend-6
+#| echo: false
+learnr2::question(
+  "Google the last line of the error message, `stat_count()` must only have an x or y aesthetic, adding \"R\" and \"ggplot2\" to the search. Open the results until you find a page that explains the error. Paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://stackoverflow.com/questions/39679057/r-ggplot2-stat-count-must-not-be-used-with-a-y-aesthetic-error-in-bar-graph
+```
+
+###
+
+Chances are that someone else has been confused by it in the past, and there will be help somewhere on the web.
+The error's wording has changed over the years, from "must not be used with a y aesthetic" to "must only have an x or y aesthetic", so the pages you find may quote an older version of it.
+
+### Exercise 7
+
+If Google doesn't help, try [Stack Overflow](https://stackoverflow.com).
+Start by spending a little time searching for an existing answer, including `[R]`, to restrict your search to questions and answers that use R.
+
+Search Stack Overflow for `[r] stat_count`. Open the question with the most votes.
+
+Paste the URL of that question below.
+
+```{r}
+#| label: google-is-your-friend-7
+#| echo: false
+learnr2::question(
+  "If Google doesn't help, try Stack Overflow. Start by spending a little time searching for an existing answer, including [R], to restrict your search to questions and answers that use R. Search Stack Overflow for [r] stat_count. Open the question with the most votes. Paste the URL of that question below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://stackoverflow.com/questions/39679057/r-ggplot2-stat-count-must-not-be-used-with-a-y-aesthetic-error-in-bar-graph
+```
+
+###
+
+The accepted answer, from 2016, fixes the plot with `stat = "identity"`. A later answer, from 2019, uses `geom_col()` instead, so read past the accepted answer, since newer answers often reflect newer versions of a package.
+
+### Exercise 8
+
+Both answers quote the help page for `geom_bar()`. In the R Terminal, run `?ggplot2::geom_bar`. Copy and paste the Description section.
+
+```{r}
+#| label: google-is-your-friend-8
+#| echo: false
+learnr2::question(
+  "Both answers quote the help page for geom_bar(). In the R Terminal, run ?ggplot2::geom_bar. Copy and paste the Description section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+There are two types of bar charts: geom_bar() and geom_col().
+geom_bar() makes the height of the bar proportional to the number of
+cases in each group (or if the weight aesthetic is supplied, the sum of
+the weights). If you want the heights of the bars to represent values in
+the data, use geom_col() instead. geom_bar() uses stat_count() by
+default: it counts the number of cases at each x position. geom_col()
+uses stat_identity(): it leaves the data as is.
+```
+
+###
+
+`geom_bar()` counts the rows at each value of x and makes the count the height of the bar, so it has no use for a y aesthetic. Your data already holds one row per hour, with its average delay, which is the case for `geom_col()`.
+
+### Exercise 9
+
+Fix the plot the way the help page suggests. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: google-is-your-friend-9
+#| echo: false
+learnr2::question(
+  "Fix the plot the way the help page suggests. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-is-your-friend-9-answer
+#| echo: true
+#| fig-alt: "Bar chart of avg_delay against hour, with one bar for each hour from 5 to 23. The bars grow from almost nothing at 5 to about 25 at 19, 20, and 21, then shrink at 22 and 23."
+flights |>
+  summarize(
+    avg_delay = mean(dep_delay, na.rm = TRUE),
+    n = n(),
+    .by = hour
+  ) |>
+  filter(hour != 1) |>
+  ggplot(aes(x = hour, y = avg_delay)) +
+  geom_col()
+```
+
+###
+
+The bars grow almost every hour, from 0.688 minutes at 5 am to 24.8 minutes at 7 pm, and stay near 24 until 9 pm. The x-axis labels only every fifth hour, so a reader has to count bars to find 7 pm.
+
+### Exercise 10
+
+Typically adding "R" to a query is enough to restrict it to relevant results: if the search isn't useful, it often means that there aren't any R-specific results available.
+Additionally, adding package names like "tidyverse" or "ggplot2" will help narrow down the results to code that will feel more familiar to you as well, e.g., "how to make a boxplot in R" vs. "how to make a boxplot in R with ggplot2".
+
+Google how to put a label at every value on the x-axis in R with ggplot2. Use what you find to label every hour from 5 to 23. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: google-is-your-friend-10
+#| echo: false
+learnr2::question(
+  "Typically adding \"R\" to a query is enough to restrict it to relevant results: if the search isn't useful, it often means that there aren't any R-specific results available. Additionally, adding package names like \"tidyverse\" or \"ggplot2\" will help narrow down the results to code that will feel more familiar to you as well, e.g., \"how to make a boxplot in R\" vs. \"how to make a boxplot in R with ggplot2\". Google how to put a label at every value on the x-axis in R with ggplot2. Use what you find to label every hour from 5 to 23. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-is-your-friend-10-answer
+#| echo: true
+#| fig-alt: "Bar chart of avg_delay against hour, with every hour from 5 to 23 labeled on the x-axis. The bars grow from almost nothing at 5 to about 25 at 19, 20, and 21, then shrink at 22 and 23."
+flights |>
+  summarize(
+    avg_delay = mean(dep_delay, na.rm = TRUE),
+    n = n(),
+    .by = hour
+  ) |>
+  filter(hour != 1) |>
+  ggplot(aes(x = hour, y = avg_delay)) +
+  geom_col() +
+  scale_x_continuous(breaks = 5:23)
+```
+
+###
+
+Searches that name **ggplot2** often lead to its own [reference pages](https://ggplot2.tidyverse.org/reference/), where each function's page ends with examples you can run. The `breaks` of a scale are the values that get a tick mark and a label.
+
+### Exercise 11
+
+Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: google-is-your-friend-11
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: google-is-your-friend-11-answer
+#| echo: true
+#| fig-alt: "Bar chart of the average departure delay, in minutes, against the scheduled hour of departure, from 5 to 23, for flights from New York City in 2013. Delays build through the day, from under 1 minute at 5 am to about 25 minutes between 7 and 9 pm."
+flights |>
+  summarize(
+    avg_delay = mean(dep_delay, na.rm = TRUE),
+    n = n(),
+    .by = hour
+  ) |>
+  filter(hour != 1) |>
+  ggplot(aes(x = hour, y = avg_delay)) +
+  geom_col() +
+  scale_x_continuous(breaks = 5:23) +
+  theme_minimal() +
+  labs(
+    title = "Average Departure Delay by Hour of the Day",
+    subtitle = "Delays build through the day, from under 1 minute at 5 am\nto about 25 minutes between 7 and 9 pm",
+    x = "Scheduled hour of departure (24-hour clock)",
+    y = "Average departure delay (minutes)",
+    caption = "Source: nycflights13 package, Bureau of Transportation Statistics, 2013"
+  )
+```
+
+###
+
+A delay early in the day can push back every later flight that uses the same plane or crew, so delays pile up as the day goes on. The 1,061 flights scheduled at 11 pm average 14.0 minutes, about 10 minutes less than those at 7 pm.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Plot departure delay by hour
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: google-is-your-friend-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Plot departure delay by hour In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+8d3f2a1 (HEAD -> main, origin/main) Plot departure delay by hour
+4b6c0e9 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+Each flight counts toward the hour it was scheduled to leave, not the hour it left. A flight scheduled for 7:59 pm that left at 8:30 pm adds a delay of 31 minutes to 7 pm.
+
+## Making a reprex
+
+If your googling doesn't find anything useful, it's a really good idea to prepare a **reprex,** short for minimal **repr**oducible **ex**ample.
+This topic makes a reprex for a puzzle in `flights`, solves the puzzle, and then finds the days of 2013 with the most cancelled flights.
+
+### Exercise 1
+
+Cancelled flights have no departure time. Start a new chunk that tries to keep only the cancelled flights, with exactly this code:
+
+```r
+flights |> filter(dep_time == NA)
+```
+
+Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: making-a-reprex-1
+#| echo: false
+learnr2::question(
+  "Cancelled flights have no departure time. Start a new chunk that tries to keep only the cancelled flights, with exactly this code: flights |> filter(dep_time == NA) Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: making-a-reprex-1-answer
+#| echo: true
+flights |> filter(dep_time == NA)
+```
+
+###
+
+The Data Transformation tutorial found 8,255 flights with no departure time, but this code keeps none of them, and R reports no error. With no error message, Google has nothing to search for.
+
+### Exercise 2
+
+Create a new file, `reprex.R`, in the top level of your repo, holding only the one line of code from that chunk.
+
+In the R Terminal, run:
+
+```r
+reprex::reprex(input = "reprex.R")
+```
+
+**reprex** writes its output to a new file, `reprex_reprex.md`. It may also open a preview of the output, which you can close. In the bash Terminal, run `cat reprex_reprex.md`. CP/CR.
+
+```{r}
+#| label: making-a-reprex-2
+#| echo: false
+learnr2::question(
+  "Create a new file, reprex.R, in the top level of your repo, holding only the one line of code from that chunk. In the R Terminal, run: reprex::reprex(input = \"reprex.R\") reprex writes its output to a new file, reprex_reprex.md. It may also open a preview of the output, which you can close. In the bash Terminal, run cat reprex_reprex.md. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+````{verbatim}
+``` r
+flights |> filter(dep_time == NA)
+#> Error:
+#> ! object 'flights' not found
+```
+
+<sup>Created on 2026-12-18 with [reprex v2.1.1](https://reprex.tidyverse.org)</sup>
+````
+
+###
+
+**reprex** runs your code in a fresh R session, which has not loaded **nycflights13**, so there is no `flights` for it to filter.
+This means that you need to capture everything, i.e. include any `library()` calls and create all necessary objects.
+
+### Exercise 3
+
+Add the two `library()` lines from your setup chunk to the top of `reprex.R`. Run the same `reprex()` command in the R Terminal. When **reprex** asks whether to overwrite the old output, type `1`, for yes, and press Enter. In the bash Terminal, run `cat reprex_reprex.md` again.
+
+CP/CR.
+
+```{r}
+#| label: making-a-reprex-3
+#| echo: false
+learnr2::question(
+  "Add the two library() lines from your setup chunk to the top of reprex.R. Run the same reprex() command in the R Terminal. When reprex asks whether to overwrite the old output, type 1, for yes, and press Enter. In the bash Terminal, run cat reprex_reprex.md again. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+````{verbatim}
+``` r
+library(tidyverse)
+library(nycflights13)
+
+flights |> filter(dep_time == NA)
+#> # A tibble: 0 × 19
+#> # ℹ 19 variables: year <int>, month <int>, day <int>, dep_time <int>,
+#> #   sched_dep_time <int>, dep_delay <dbl>, arr_time <int>,
+#> #   sched_arr_time <int>, arr_delay <dbl>, carrier <chr>, flight <int>,
+#> #   tailnum <chr>, origin <chr>, dest <chr>, air_time <dbl>, distance <dbl>,
+#> #   hour <dbl>, minute <dbl>, time_hour <dttm>
+```
+
+<sup>Created on 2026-12-18 with [reprex v2.1.1](https://reprex.tidyverse.org)</sup>
+````
+
+###
+
+This text is formatted in a special way, called Markdown, which can be pasted to sites like Stack Overflow or GitHub and they will automatically render it to look like code.
+Anyone else can copy, paste, and run this immediately.
+
+### Exercise 4
+
+This is a good time to check that you're using the latest version of each package; you may have discovered a bug that's been fixed since you installed or last updated the package.
+For packages in the tidyverse, the easiest way to check is to run `tidyverse_update()`.
+
+In the R Terminal, run `tidyverse::tidyverse_update()`. CP/CR.
+
+```{r}
+#| label: making-a-reprex-4
+#| echo: false
+learnr2::question(
+  "This is a good time to check that you're using the latest version of each package; you may have discovered a bug that's been fixed since you installed or last updated the package. For packages in the tidyverse, the easiest way to check is to run tidyverse_update(). In the R Terminal, run tidyverse::tidyverse_update(). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+> tidyverse::tidyverse_update()
+All tidyverse packages up-to-date
+```
+
+###
+
+When some packages are out of date, `tidyverse_update()` lists each one, with the version you have and the version on CRAN, and prints the `install.packages()` command that updates them. **reprex** also records its own version on the last line of its output, here v2.1.1, so whoever helps you knows what you ran.
+
+### Exercise 5
+
+The easiest way to include **data** is to use `dput()` to generate the R code needed to recreate it.
+
+In the R Terminal, run the command below, which prints the code that recreates the departure times of the last eight flights in `flights`. CP/CR.
+
+```r
+nycflights13::flights |> dplyr::select(dep_time) |> tail(8) |> dput()
+```
+
+```{r}
+#| label: making-a-reprex-5
+#| echo: false
+learnr2::question(
+  "The easiest way to include data is to use dput() to generate the R code needed to recreate it. In the R Terminal, run the command below, which prints the code that recreates the departure times of the last eight flights in flights. CP/CR. nycflights13::flights |> dplyr::select(dep_time) |> tail(8) |> dput()",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+> nycflights13::flights |> dplyr::select(dep_time) |> tail(8) |> dput()
+structure(list(dep_time = c(2307L, 2349L, NA, NA, NA, NA, NA,
+NA)), row.names = c(NA, -8L), class = c("tbl_df", "tbl", "data.frame"
+))
+```
+
+###
+
+Try to use the smallest subset of your data that still reveals the problem.
+The last eight flights, all on September 30, include two that left, at 11:07 pm and 11:49 pm, and six that were cancelled, since `flights` lists a day's cancelled flights after the ones that left.
+
+### Exercise 6
+
+In `reprex.R`, replace the `library(nycflights13)` line with a line that assigns the code you just printed to `flights`, so the file makes its own small `flights`. Keep `library(tidyverse)` and the line with `filter()`.
+
+In the R Terminal, run `show_file("reprex.R")`. CP/CR.
+
+```{r}
+#| label: making-a-reprex-6
+#| echo: false
+learnr2::question(
+  "In reprex.R, replace the library(nycflights13) line with a line that assigns the code you just printed to flights, so the file makes its own small flights. Keep library(tidyverse) and the line with filter(). In the R Terminal, run show_file(\"reprex.R\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+library(tidyverse)
+
+flights <- structure(list(dep_time = c(2307L, 2349L, NA, NA, NA, NA, NA,
+NA)), row.names = c(NA, -8L), class = c("tbl_df", "tbl", "data.frame"
+))
+
+flights |> filter(dep_time == NA)
+```
+
+###
+
+This usually involves creating a much smaller and simpler R object than the one you're facing in real life or even using built-in data.
+Your `flights` now has 8 rows and one column, not 336,776 rows and 19 columns, and the reprex no longer needs **nycflights13** at all.
+
+### Exercise 7
+
+Use comments to indicate where your problem lies.
+
+Add a comment above the line with `filter()` that says what you expected and what you got. Run the `reprex()` command in the R Terminal again, and overwrite the old output. In the bash Terminal, run `cat reprex_reprex.md`.
+
+CP/CR.
+
+```{r}
+#| label: making-a-reprex-7
+#| echo: false
+learnr2::question(
+  "Use comments to indicate where your problem lies. Add a comment above the line with filter() that says what you expected and what you got. Run the reprex() command in the R Terminal again, and overwrite the old output. In the bash Terminal, run cat reprex_reprex.md. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+````{verbatim}
+``` r
+library(tidyverse)
+
+flights <- structure(list(dep_time = c(2307L, 2349L, NA, NA, NA, NA, NA,
+NA)), row.names = c(NA, -8L), class = c("tbl_df", "tbl", "data.frame"
+))
+
+# I expected the 6 cancelled flights, but I get no rows
+flights |> filter(dep_time == NA)
+#> # A tibble: 0 × 1
+#> # ℹ 1 variable: dep_time <int>
+```
+
+<sup>Created on 2026-12-18 with [reprex v2.1.1](https://reprex.tidyverse.org)</sup>
+````
+
+###
+
+The shorter your code is, the easier it is to understand and the easier it is to fix.
+Your reprex is now a few lines that anyone can run, and it shows the same empty result as your analysis.
+
+### Exercise 8
+
+`filter()` keeps the rows where its condition is `TRUE`. In `reprex.R`, replace the line with `filter()` with a line that adds a column to `flights` holding the result of `dep_time == NA` for each row, and change the comment to match. Run the `reprex()` command again, and overwrite the old output. In the bash Terminal, run `cat reprex_reprex.md`.
+
+CP/CR.
+
+```{r}
+#| label: making-a-reprex-8
+#| echo: false
+learnr2::question(
+  "filter() keeps the rows where its condition is TRUE. In reprex.R, replace the line with filter() with a line that adds a column to flights holding the result of dep_time == NA for each row, and change the comment to match. Run the reprex() command again, and overwrite the old output. In the bash Terminal, run cat reprex_reprex.md. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+````{verbatim}
+``` r
+library(tidyverse)
+
+flights <- structure(list(dep_time = c(2307L, 2349L, NA, NA, NA, NA, NA,
+NA)), row.names = c(NA, -8L), class = c("tbl_df", "tbl", "data.frame"
+))
+
+# Which rows does the comparison mark as TRUE?
+flights |> mutate(cancelled = dep_time == NA)
+#> # A tibble: 8 × 2
+#>   dep_time cancelled
+#>      <int> <lgl>
+#> 1     2307 NA
+#> 2     2349 NA
+#> 3       NA NA
+#> 4       NA NA
+#> 5       NA NA
+#> 6       NA NA
+#> 7       NA NA
+#> 8       NA NA
+```
+
+<sup>Created on 2026-12-18 with [reprex v2.1.1](https://reprex.tidyverse.org)</sup>
+````
+
+###
+
+80% of the time, creating an excellent reprex reveals the source of your problem.
+Here, `dep_time == NA` is `NA` in every row, even for 2307, because R cannot say whether a value equals one it does not know, and so `filter()` found no row that was `TRUE`.
+
+### Exercise 9
+
+Back in `analysis.qmd`, fix the code in the last chunk so that it keeps the flights whose departure time is missing. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: making-a-reprex-9
+#| echo: false
+learnr2::question(
+  "Back in analysis.qmd, fix the code in the last chunk so that it keeps the flights whose departure time is missing. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: making-a-reprex-9-answer
+#| echo: true
+flights |>
+  filter(is.na(dep_time))
+```
+
+###
+
+`is.na()` asks whether each value is missing, a question that always has a `TRUE` or `FALSE` answer, so all 8,255 cancelled flights come through. It's amazing how often the process of writing up a self-contained and minimal example allows you to answer your own question.
+
+### Exercise 10
+
+Add a column with each flight's date, made from its year, month, and day. Then count the cancelled flights on each date, sorted from the most to the fewest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: making-a-reprex-10
+#| echo: false
+learnr2::question(
+  "Add a column with each flight's date, made from its year, month, and day. Then count the cancelled flights on each date, sorted from the most to the fewest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: making-a-reprex-10-answer
+#| echo: true
+flights |>
+  filter(is.na(dep_time)) |>
+  mutate(date = make_date(year, month, day)) |>
+  count(date, sort = TRUE)
+```
+
+###
+
+The table has 358 rows, so 7 days of 2013 had no cancelled flights at all. February 8, with 472 cancelled flights, and February 9, with 393, are far ahead of May 23, the next worst day, with 221.
+
+### Exercise 11
+
+Replace the sorted table with a line plot of the number of cancelled flights on each date, across the year. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: making-a-reprex-11
+#| echo: false
+learnr2::question(
+  "Replace the sorted table with a line plot of the number of cancelled flights on each date, across the year. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: making-a-reprex-11-answer
+#| echo: true
+#| fig-alt: "Line plot of n against date, across 2013. Most days have few cancelled flights, with one spike far taller than the rest in early February, near 470, and smaller spikes in March, May, the summer, September, and December."
+flights |>
+  filter(is.na(dep_time)) |>
+  mutate(date = make_date(year, month, day)) |>
+  count(date) |>
+  ggplot(aes(x = date, y = n)) +
+  geom_line()
+```
+
+###
+
+The weather data in **nycflights13** explains the spike: on February 8, Newark recorded 0.71 inches of precipitation and all three airports reported visibility of half a mile, as a blizzard reached New York. On the median day of 2013, only 7 flights were cancelled.
+
+### Exercise 12
+
+Improve the plot. Add a title, a y-axis label, and a caption naming the source, and remove the x-axis label, since the dates speak for themselves. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: making-a-reprex-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, a y-axis label, and a caption naming the source, and remove the x-axis label, since the dates speak for themselves. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: making-a-reprex-12-answer
+#| echo: true
+#| fig-alt: "Line plot of the number of cancelled flights from New York City on each day of 2013. Most days have few cancellations, but they peaked at 472 on February 8, when a blizzard hit New York."
+flights |>
+  filter(is.na(dep_time)) |>
+  mutate(date = make_date(year, month, day)) |>
+  count(date) |>
+  ggplot(aes(x = date, y = n)) +
+  geom_line() +
+  theme_minimal() +
+  labs(
+    title = "Cancelled Flights from New York City by Day, 2013",
+    subtitle = "Cancellations peaked at 472 on February 8, when a blizzard hit New York",
+    x = NULL,
+    y = "Cancelled flights",
+    caption = "Source: nycflights13 package, Bureau of Transportation Statistics, 2013"
+  )
+```
+
+###
+
+Airlines cancelled 472 of the 930 flights scheduled for February 8 and 393 of the 684 scheduled for February 9, more than half on each day. The plot leaves out the 7 days with no cancellations, since a day with no cancelled flights has no rows to count.
+
+## Summary
+
+This tutorial covered [Chapter 8: Workflow: getting help](https://r4ds.hadley.nz/workflow-help.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how to search Google and Stack Overflow for help with an error message, how to read a function's help page, and how to make a minimal reproducible example, a reprex, with the **reprex** package.
+
+Investing a little time in learning R each day will pay off handsomely in the long run.
+One way is to follow what the tidyverse team is doing on the [tidyverse blog](https://www.tidyverse.org/blog/).
+To keep up with the R community more broadly, we recommend reading [R Weekly](https://rweekly.org): it's a community effort to aggregate the most interesting news in the R community each week.
+For more on making a good reprex, read [reprex do's and don'ts](https://reprex.tidyverse.org/articles/reprex-dos-and-donts.html) on the **reprex** website.
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/workflow-getting-help/blob/main/analysis.qmd
+```
+
+###
+
+Finish by checking that you have actually made a reproducible example by starting a fresh R session and copying and pasting your script.
+**reprex** makes that check every time it runs, since it runs your script in a fresh R session.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/workflow-getting-help/
+```
+
+###
+
+Creating reprexes is not trivial, and it will take some practice to learn to create good, truly minimal reprexes.
+However, learning to ask questions that include the code, and investing the time to make it reproducible will continue to pay off as you learn and master R.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "workflow-getting-help")
+```

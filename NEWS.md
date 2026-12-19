@@ -1,5 +1,8 @@
 # wickham.r4ds (development version)
 
+* Added the tutorial for Chapter 8, *Workflow: Getting Help* (`workflow-
+  getting-help`).
+
 * Added the tutorial for Chapter 10, *Exploratory Data Analysis*
   (`exploratory-data-analysis`).
 
