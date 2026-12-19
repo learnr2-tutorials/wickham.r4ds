@@ -33,6 +33,10 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
 - **Data Tidying** (data-tidying): Chapter 5 — tidy data, pivoting
   longer, many variables in column names, pivoting wider
 
+- **Data Import** (data-import): Chapter 7 — reading CSV files, missing
+  values, non-syntactic names, column types and problems(), reading
+  multiple files, writing CSV and RDS files, data entry
+
 ## Running Tutorials
 
 To run a tutorial, use:

@@ -2,6 +2,9 @@
 
 ## wickham.r4ds (development version)
 
+- Added the tutorial for Chapter 7, *Data Import* (`data-import`), with
+  the chapter’s four CSV files in its `data/`.
+
 - Added the tutorial for Chapter 4, *Workflow: Code Style*
   (`workflow-code- style`).
 

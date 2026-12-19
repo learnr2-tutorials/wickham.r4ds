@@ -99,6 +99,13 @@ Each is listed here when it is added.
   weeks; the WHO tuberculosis counts, made longer and then wider, show
   that each method of diagnosis was counted in different years and that
   reporting countries jump from 4 to 134 in 1995.
+- *Data Import* (“data-import”). Chapter 7: reading a CSV file with
+  readr, then fixing the missing values, column names and column types
+  it gets wrong (`N/A`, non-syntactic names, an age typed as “five”),
+  ending in a plot of six students’ ages; then stacking three monthly
+  sales files into one data frame, and finding that a CSV file forgets
+  the column types you set while an RDS file keeps them, ending in a
+  plot of sales falling from January to March.
 
 # 
 
