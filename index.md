@@ -1,0 +1,68 @@
+# R for Data Science Tutorials
+
+Package website: <https://learnr2-tutorials.github.io/wickham.r4ds/>
+
+## About this package
+
+**wickham.r4ds** is a collection of tutorials, one per chapter,
+accompanying [*R for Data Science*](https://r4ds.hadley.nz) (2nd
+edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett
+Grolemund. Students work through each chapter’s ideas in R, using AI to
+build an analysis in their own Quarto document. Built with
+**[learnr2](https://github.com/PPBDS/learnr2)**: each tutorial is a
+Quarto document rendered to a static web page.
+
+The tutorials use sentences and figures from the book, unaltered, under
+its [CC BY-NC-ND 3.0 US
+license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/). That
+material may not be used commercially or shared in altered form.
+Everything else in the package is MIT licensed.
+
+## Installation
+
+Install the development version from [GitHub](https://github.com/) with:
+
+``` r
+
+remotes::install_github("learnr2-tutorials/wickham.r4ds", dependencies = TRUE)
+```
+
+This also installs **learnr2** from CRAN and every package the tutorials
+use. Rendering a tutorial requires the [Quarto
+CLI](https://quarto.org/docs/get-started/).
+
+## Suggested paths
+
+The [book’s
+introduction](https://r4ds.hadley.nz/intro.html#how-this-book-is-organized)
+explains its order: it starts with visualizing and transforming data
+that is already tidy, and turns to importing and tidying later. There is
+one tutorial per chapter, so the book’s parts are also paths through the
+tutorials.
+
+- **Everyone:** the *Whole game* tutorials, Chapters 1 to 8. Every later
+  tutorial assumes them.
+- **Then, in any order, the parts a course needs:** *Visualize*
+  (Chapters 9 to 11), *Transform* (12 to 19), *Import* (20 to 24),
+  *Program* (25 to 27), and *Communicate* (28 and 29). Within a part,
+  take the tutorials in order.
+- **Students who already know Quarto** may skip Chapters 28 and 29.
+
+No tutorial relies on setup done in another.
+
+## Tutorials
+
+The recommended way to launch tutorials is with the [R Tutorials
+extension for VS
+Code](https://open-vsx.org/extension/PPBDS/vscode-r-tutorials), which
+lists every installed tutorial and lets you start one with a click.
+
+As a backup, you can launch a tutorial from the R console with
+[`learnr2::run_tutorial()`](https://ppbds.github.io/learnr2/reference/run_tutorial.html),
+providing the short name of the tutorial and the package name.
+
+    learnr2::run_tutorial(name = "data-visualization",
+                         package = "wickham.r4ds")
+
+The tutorials are being written, one per chapter, in the book’s order.
+Each is listed here when it is added.

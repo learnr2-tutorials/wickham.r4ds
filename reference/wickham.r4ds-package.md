@@ -1,0 +1,36 @@
+# Tutorials for R for Data Science
+
+The wickham.r4ds package provides interactive tutorials on importing,
+tidying, transforming, visualizing, and communicating data with the
+tidyverse.
+
+## Details
+
+A collection of interactive tutorials, one per chapter, accompanying *R
+for Data Science* by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett
+Grolemund. Tutorials are built with the learnr2 package: Quarto
+documents rendered to static web pages. Students do the work in their
+own `analysis.qmd`, using AI, and submit evidence of each step.
+
+## Tutorials
+
+## Running Tutorials
+
+To run a tutorial, use:
+`learnr2::run_tutorial(name = "tutorial_name", package = "wickham.r4ds")`
+
+## See also
+
+Useful links:
+
+- <https://learnr2-tutorials.github.io/wickham.r4ds/>
+
+- <https://github.com/learnr2-tutorials/wickham.r4ds>
+
+- Report bugs at
+  <https://github.com/learnr2-tutorials/wickham.r4ds/issues>
+
+## Author
+
+**Maintainer**: David Kane <dave.kane@gmail.com>
+([ORCID](https://orcid.org/0000-0002-6660-3934)) \[copyright holder\]
