@@ -248,3 +248,12 @@ Each is listed here when it is added.
   spreadsheets into one data frame, writes a CSV file and a plot for
   each continent, and shows that Africa’s median life expectancy stopped
   rising after 1987, when 18 of its 52 countries began a decline.
+- *A Field Guide to Base R* (“base-r”). Chapter 27: selecting with `[`,
+  `[[` and `$`, the apply family, `for` loops and base R’s
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
+  [`hist()`](https://rdrr.io/r/graphics/hist.html), all on `diamonds`.
+  The first topic finds that big diamonds have low clarity: the two
+  lowest clarities make up 6% of diamonds under 0.5 carats but 39 of the
+  40 of 3 carats or more; the second finds that price per carat jumps at
+  round weights, rising 33% from just under 0.5 carats to just over it
+  and 16% at 1 carat.

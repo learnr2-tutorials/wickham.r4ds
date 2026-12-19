@@ -116,6 +116,10 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   and list_rbind(), data in the file name, group_nest(), walk2() with
   write_csv() and ggsave()
 
+- **A Field Guide to Base R** (base-r): Chapter 27 — subsetting with \[,
+  \[\[ and \$, tibbles versus data frames, sapply(), vapply(), tapply(),
+  for loops, base plots
+
 ## Running Tutorials
 
 To run a tutorial, use:
