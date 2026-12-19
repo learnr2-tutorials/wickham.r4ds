@@ -33,6 +33,10 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
 - **Data Tidying** (data-tidying): Chapter 5 — tidy data, pivoting
   longer, many variables in column names, pivoting wider
 
+- **Workflow: Scripts and Projects** (workflow-scripts-projects):
+  Chapter 6 — scripts, render vs. the R Terminal, source of truth,
+  working directory, relative and absolute paths, saving files with code
+
 - **Data Import** (data-import): Chapter 7 — reading CSV files, missing
   values, non-syntactic names, column types and problems(), reading
   multiple files, writing CSV and RDS files, data entry

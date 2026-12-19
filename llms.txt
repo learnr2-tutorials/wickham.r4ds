@@ -99,6 +99,12 @@ Each is listed here when it is added.
   weeks; the WHO tuberculosis counts, made longer and then wider, show
   that each method of diagnosis was counted in different years and that
   reporting countries jump from 4 to 134 in 1995.
+- *Workflow: Scripts and Projects* (“workflow-scripts-projects”).
+  Chapter 6: `analysis.qmd` as the script that records your work and the
+  R Terminal as a separate R session, finding that the days of the
+  February 2013 blizzard cancelled half their flights instead of
+  delaying them; then keeping data and figures in the repo with relative
+  paths, ending in a plot of the prices of 53,940 diamonds.
 - *Data Import* (“data-import”). Chapter 7: reading a CSV file with
   readr, then fixing the missing values, column names and column types
   it gets wrong (`N/A`, non-syntactic names, an age typed as “five”),

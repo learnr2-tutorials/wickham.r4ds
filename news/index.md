@@ -2,6 +2,11 @@
 
 ## wickham.r4ds (development version)
 
+- Added the tutorial for Chapter 6, *Workflow: Scripts and Projects*
+  (`workflow-scripts-projects`). The package tests now accept a `data/`
+  file that a tutorial’s own code writes at render, so a file the
+  student makes is not shipped.
+
 - Added the tutorial for Chapter 8, *Workflow: Getting Help*
   (`workflow- getting-help`).
 
