@@ -69,6 +69,11 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   the separation; str_length() and str_sub(); encodings, accented
   letters, and locale-dependent sorting
 
+- **Regular Expressions** (regular-expressions): Chapter 15 — pattern
+  basics, str_detect() and str_count(), case sensitivity and flags,
+  quantifiers, character classes, back references, anchors, precedence,
+  testing a pattern
+
 - **Factors** (factors): Chapter 16 — factor levels, ordering by
   frequency and by another variable, recoding, lumping, and collapsing
   levels, ordered factors

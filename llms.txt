@@ -160,6 +160,15 @@ Each is listed here when it is added.
   44 each; then the letters inside a string, encodings and locales,
   which show that the share of boys whose names end in n rose from about
   14% before 1960 to 36% in 2011.
+- *Regular Expressions* (“regular-expressions”). Chapter 15: how regular
+  expressions describe patterns with literal characters, metacharacters,
+  character classes, alternation, quantifiers, anchors and groups, and
+  how stringr uses them to detect, count and extract text in baby names.
+  The first topic finds that counting babies rather than names shows a
+  sixfold rise in x names from 1980 to 2000, mostly the Alex family; the
+  second, that girls’ names ending in ley boomed twice: in the 1930s
+  through Shirley alone, and since the 1980s through hundreds of names
+  spelled ley, lee and leigh.
 - *Factors* (“factors”). Chapter 16: how forcats changes the order and
   the values of a factor’s levels, using the General Social Survey. The
   first topic orders religions by TV watching and finds that the most
