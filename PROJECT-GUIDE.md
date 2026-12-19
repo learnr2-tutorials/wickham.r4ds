@@ -112,6 +112,16 @@ Each chapter's tutorial:
   **nycflights13**, **babynames**, **gapminder**, **tidyverse**'s own datasets
   (`diamonds`, `mpg`, `table1`), and others. A file the book reads from a URL is
   copied into the tutorial's `data/` and downloaded from there.
+- **Models are base R.** Where the book fits a model with tidymodels (Chapter 10's
+  `linear_reg() |> fit()` and `augment()`), the tutorial uses `lm()` inside the pipe,
+  such as `mutate(resid = exp(residuals(lm(log(price) ~ log(carat)))))`, and the
+  Summary names what the book uses. tidymodels is not in Suggests.
+- **A file the student writes is not shipped.** When a chapter has students save a
+  file (`write_csv()`, `ggsave()`), our answer chunks never write into the tutorial's
+  folder at render, except as below; the evidence is an `ls` listing. If later
+  answer chunks read that file, a hidden chunk (`#| include: false`) writes it
+  before them and another removes it at the end, and the tests accept a `data/` path
+  that the tutorial's own code writes. The package does not ship a copy.
 - **Chapters that need the network.** Arrow (22) works with a 9 GB file, Spreadsheets
   (20) reads Google Sheets, and Web Scraping (24) reads live web pages. Their
   tutorials must render with no network and run fast: save a small extract, a

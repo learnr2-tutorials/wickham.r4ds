@@ -18,6 +18,7 @@
 #'   \item \strong{Data Tidying} (data-tidying): Chapter 5 --- tidy data, pivoting longer, many variables in column names, pivoting wider
 #'   \item \strong{Data Import} (data-import): Chapter 7 --- reading CSV files, missing values, non-syntactic names, column types and problems(), reading multiple files, writing CSV and RDS files, data entry
 #'   \item \strong{Layers} (layers): Chapter 9 --- aesthetic mappings, geoms, facets, stats, position adjustments, coordinate systems
+#'   \item \strong{Exploratory Data Analysis} (exploratory-data-analysis): Chapter 10 --- variation, unusual values, missing values, covariation of categorical and numerical variables, overplotting and 2d bins, removing a relationship with a model
 #' }
 #'
 #' @section Running Tutorials:
