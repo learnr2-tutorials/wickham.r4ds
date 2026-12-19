@@ -37,6 +37,7 @@
 #'   \item \strong{Functions} (functions): Chapter 25 --- vector functions, summary functions, data frame functions, embracing and tidy evaluation, data-masking, plot functions, labeling with rlang::englue()
 #'   \item \strong{Iteration} (iteration): Chapter 26 --- across() with .cols, .fns and .names, anonymous functions, if_any(), where(), list.files(), map() and list_rbind(), data in the file name, group_nest(), walk2() with write_csv() and ggsave()
 #'   \item \strong{A Field Guide to Base R} (base-r): Chapter 27 --- subsetting with [, [[ and $, tibbles versus data frames, sapply(), vapply(), tapply(), for loops, base plots
+#'   \item \strong{Quarto} (quarto): Chapter 28 --- chunk labels, include and message options, inline code and format(), figure captions, cross-references and sizing, knitr::kable() tables and table captions, duplicated chunk labels, embed-resources, parameters and quarto render -P
 #'   \item \strong{Quarto Formats} (quarto-formats): Chapter 29 --- output options, multiple formats, revealjs slides, htmlwidgets (leaflet, DT), Shiny and websites
 #' }
 #'

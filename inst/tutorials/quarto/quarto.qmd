@@ -1,0 +1,1138 @@
+---
+title: "Quarto"
+subtitle: "Chunk labels and options, inline code, figure captions, cross-references and sizes, tables, parameters, and self-contained pages, and why diamond weights pile up at each tenth of a carat."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 28
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+knitr::opts_chunk$set(out.width = "90%")
+
+# The student's analysis.qmd declares `params: my_class: "suv"` in its YAML
+# header. This tutorial declares no parameters, so our answer chunks get the
+# same `params` list here.
+params <- list(my_class = "suv")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 28: Quarto](https://r4ds.hadley.nz/quarto.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You already write and render Quarto documents. You will learn what the chapter adds: chunk labels and options, inline code, figure captions, cross-references and sizes, formatted tables, parameters, and self-contained pages.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `quarto`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Quarto"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named quarto. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Quarto\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Quarto provides a unified authoring framework for data science, combining your code, its results, and your prose.
+Quarto documents are fully reproducible and support dozens of output formats, like PDFs, Word files, presentations, and more.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)**, with `#| message: false` so the startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse, with #| message: false so the startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+```
+
+###
+
+For example, if you are preparing a report for an audience who does not need to see your code but only your results and narrative, you might set `echo: false` at the document level.
+That will hide the code by default, so only showing the chunks you deliberately choose to show (with `echo: true`).
+
+## Chunks and figures
+
+This topic rebuilds the chapter's example report on the sizes of diamonds, with a label for each chunk, an option that hides a chunk entirely, and numbers written into the text by code. It then looks closely at how the diamonds' weights are recorded, and turns what it finds into a captioned, cross-referenced, well-sized figure.
+
+### Exercise 1
+
+Start a new chunk, with the label `smaller-diamonds`, that saves the diamonds of 2.5 carats or less as `smaller`, and then prints `smaller`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chunks-and-figures-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk, with the label smaller-diamonds, that saves the diamonds of 2.5 carats or less as smaller, and then prints smaller. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| label: smaller-diamonds
+smaller <- diamonds |>
+  filter(carat <= 2.5)
+
+smaller
+```
+
+```{r}
+#| label: chunks-and-figures-1-answer
+#| echo: false
+smaller <- diamonds |>
+  filter(carat <= 2.5)
+
+smaller
+```
+
+###
+
+Your chunk labels should be short but evocative and should not contain spaces.
+`smaller` keeps 53,814 of the 53,940 diamonds in `diamonds`, a dataset in the **[ggplot2](https://ggplot2.tidyverse.org/)** package.
+
+### Exercise 2
+
+Change the chunk so that it no longer prints `smaller`, and add the chunk option that runs the code but shows neither the code nor its results. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chunks-and-figures-2
+#| echo: false
+learnr2::question(
+  "Change the chunk so that it no longer prints smaller, and add the chunk option that runs the code but shows neither the code nor its results. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| label: smaller-diamonds
+#| include: false
+smaller <- diamonds |>
+  filter(carat <= 2.5)
+```
+
+###
+
+`include: false` runs the code, but doesn't show the code or results in the final document.
+Use this for setup code that you don't want cluttering your report.
+
+### Exercise 3
+
+Inline code puts the result of a piece of R code into a sentence of text.
+
+Below that chunk, add two sentences of text. The first gives the number of diamonds in `diamonds`, and the second the number that are larger than 2.5 carats. Compute both numbers with inline R code, instead of typing them. Render.
+
+In the R Terminal, run:
+
+```r
+show_file("analysis.qmd", pattern = "`r")
+```
+
+CP/CR.
+
+```{r}
+#| label: chunks-and-figures-3
+#| echo: false
+learnr2::question(
+  "Below that chunk, add two sentences of text. The first gives the number of diamonds in diamonds, and the second the number that are larger than 2.5 carats. Compute both numbers with inline R code, instead of typing them. Render. In the R Terminal, run: show_file(\"analysis.qmd\", pattern = \"`r\") CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{verbatim}
+We have data about `r nrow(diamonds)` diamonds.
+Only `r nrow(diamonds) - nrow(smaller)` are larger than 2.5 carats.
+```
+
+###
+
+This can be very useful if you mention properties of your data in the text.
+Your page now says 53940 diamonds and 126 larger than 2.5 carats, and both numbers would change by themselves if the data did.
+
+### Exercise 4
+
+Change the first sentence so that the number of diamonds is printed with a comma, as 53,940. Render.
+
+In the R Terminal, run:
+
+```r
+show_file("analysis.qmd", pattern = "`r")
+```
+
+CP/CR.
+
+```{r}
+#| label: chunks-and-figures-4
+#| echo: false
+learnr2::question(
+  "Change the first sentence so that the number of diamonds is printed with a comma, as 53,940. Render. In the R Terminal, run: show_file(\"analysis.qmd\", pattern = \"`r\") CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{verbatim}
+We have data about `r format(nrow(diamonds), big.mark = ",")` diamonds.
+Only `r nrow(diamonds) - nrow(smaller)` are larger than 2.5 carats.
+```
+
+###
+
+When inserting numbers into text, `format()` is your friend.
+It allows you to set the number of `digits` so you don't print to a ridiculous degree of precision, and a `big.mark` to make numbers easier to read.
+
+### Exercise 5
+
+Start a new chunk, with the label `plot-smaller-diamonds`, that draws a frequency polygon of the carat of the diamonds in `smaller`, with bins 0.01 carats wide. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: chunks-and-figures-5
+#| echo: false
+learnr2::question(
+  "Start a new chunk, with the label plot-smaller-diamonds, that draws a frequency polygon of the carat of the diamonds in smaller, with bins 0.01 carats wide. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chunks-and-figures-5-answer
+#| echo: true
+#| fig-alt: "Frequency polygon of carat for the diamonds of 2.5 carats or less, with bins 0.01 carats wide. The line jumps to sharp peaks at round weights such as 0.3, 1, 1.5, and 2 carats, and the peaks get lower as the weight increases."
+smaller |>
+  ggplot(aes(x = carat)) +
+  geom_freqpoly(binwidth = 0.01)
+```
+
+###
+
+When you render the document, Quarto sends the `.qmd` file to **knitr**, <https://yihui.org/knitr/>, which executes all of the code chunks and creates a new markdown (`.md`) document which includes the code and its output.
+The markdown file generated by knitr is then processed by **pandoc**, [https://pandoc.org](https://pandoc.org/){.uri}, which is responsible for creating the finished file.
+
+![](images/fig-quarto-flow.png){width=90% fig-alt="Workflow diagram starting with a qmd file, then knitr, then md, then pandoc, then PDF, MS Word, or HTML."}
+
+### Exercise 6
+
+Start a new chunk that counts the diamonds of each weight in `diamonds`, from the most common weight down. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chunks-and-figures-6
+#| echo: false
+learnr2::question(
+  "Start a new chunk that counts the diamonds of each weight in diamonds, from the most common weight down. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chunks-and-figures-6-answer
+#| echo: true
+diamonds |>
+  count(carat, sort = TRUE)
+```
+
+###
+
+The 53,940 diamonds come in 273 different weights, each recorded to a hundredth of a carat, and the most common are 0.3 carats, with 2,604 diamonds, 0.31, and 1.01.
+Every one of the ten most common weights ends in 0, 1, or 2 hundredths of a carat.
+
+### Exercise 7
+
+Replace the code in that chunk with a count of the diamonds by the last digit of their weight in hundredths of a carat, the 1 in 0.31 or the 0 in 1.5. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chunks-and-figures-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a count of the diamonds by the last digit of their weight in hundredths of a carat, the 1 in 0.31 or the 0 in 1.5. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chunks-and-figures-7-answer
+#| echo: true
+diamonds |>
+  mutate(hundredths = round(carat * 100) %% 10) |>
+  count(hundredths)
+```
+
+###
+
+The `round()` matters: a computer stores 0.29 as a binary number a hair below it, so for 4,855 of the diamonds, `carat * 100` is not exactly a whole number, and the last digit of 0.29 would come out as 8.999… instead of 9.
+With it, 13,353 weights end in 0 and 11,806 in 1, but only 1,871 end in 9.
+
+### Exercise 8
+
+Add a column with each digit's share of all the diamonds. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chunks-and-figures-8
+#| echo: false
+learnr2::question(
+  "Add a column with each digit's share of all the diamonds. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chunks-and-figures-8-answer
+#| echo: true
+diamonds |>
+  mutate(hundredths = round(carat * 100) %% 10) |>
+  count(hundredths) |>
+  mutate(share = n / sum(n))
+```
+
+###
+
+If weights were spread evenly within each tenth of a carat, each digit would hold about 10% of the diamonds.
+Instead, 0 and 1 together hold 47%, and every digit after them holds less than the one before, down to 3.5% for 9.
+
+### Exercise 9
+
+Replace the table with a bar chart of the share of the diamonds with each last digit. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: chunks-and-figures-9
+#| echo: false
+learnr2::question(
+  "Replace the table with a bar chart of the share of the diamonds with each last digit. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chunks-and-figures-9-answer
+#| echo: true
+#| fig-alt: "Bar chart of share against hundredths, from 0 to 9. The bars fall like a staircase, from about 0.25 at 0 and 0.22 at 1 to about 0.03 at 9."
+diamonds |>
+  mutate(hundredths = round(carat * 100) %% 10) |>
+  count(hundredths) |>
+  mutate(share = n / sum(n)) |>
+  ggplot(aes(x = hundredths, y = share)) +
+  geom_col()
+```
+
+###
+
+If you include a code chunk that generates a figure (e.g., includes a `ggplot()` call), the resulting figure will be automatically included in your Quarto document.
+The bars fall like a staircase: weights pile up at each tenth of a carat and just above it, then thin out toward the next tenth.
+
+### Exercise 10
+
+Improve the plot. Show the shares as percentages, and label every digit on the x-axis. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: chunks-and-figures-10
+#| echo: false
+learnr2::question(
+  "Improve the plot. Show the shares as percentages, and label every digit on the x-axis. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chunks-and-figures-10-answer
+#| echo: true
+#| fig-alt: "Bar chart of the percentage of diamonds whose weight ends in each digit from 0 to 9, in hundredths of a carat. Diamond weights pile up at and just above each tenth of a carat: 25% end in 0 and 22% in 1, falling steadily to 3% for 9."
+diamonds |>
+  mutate(hundredths = round(carat * 100) %% 10) |>
+  count(hundredths) |>
+  mutate(share = n / sum(n)) |>
+  ggplot(aes(x = hundredths, y = share)) +
+  geom_col() +
+  scale_x_continuous(breaks = 0:9) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Last Digit of Diamond Weights",
+    subtitle = "Diamond weights pile up at, and just above, each tenth of a carat",
+    x = "Last digit of the weight (hundredths of a carat)",
+    y = "Share of diamonds",
+    caption = "Source: diamonds data in the ggplot2 package"
+  )
+```
+
+###
+
+The pattern holds for small and large diamonds alike: 43% of the diamonds under half a carat, and 47% of those of 1 carat or more, have weights ending in 0 or 1.
+It's a good idea to name code chunks that produce figures, even if you don't routinely label other chunks.
+
+### Exercise 11
+
+Give the chunk the label `fig-digits`, and a caption, set with the chunk option for figure captions, such as "Share of diamonds by the last digit of their weight." Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chunks-and-figures-11
+#| echo: false
+learnr2::question(
+  "Give the chunk the label fig-digits, and a caption, set with the chunk option for figure captions, such as \"Share of diamonds by the last digit of their weight.\" Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| label: fig-digits
+#| fig-cap: "Share of diamonds by the last digit of their weight."
+diamonds |>
+  mutate(hundredths = round(carat * 100) %% 10) |>
+  count(hundredths) |>
+  mutate(share = n / sum(n)) |>
+  ggplot(aes(x = hundredths, y = share)) +
+  geom_col() +
+  scale_x_continuous(breaks = 0:9) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Last Digit of Diamond Weights",
+    subtitle = "Diamond weights pile up at, and just above, each tenth of a carat",
+    x = "Last digit of the weight (hundredths of a carat)",
+    y = "Share of diamonds",
+    caption = "Source: diamonds data in the ggplot2 package"
+  )
+```
+
+###
+
+To add a caption to the plot, use `fig-cap`.
+In Quarto this will change the figure from inline to "floating".
+
+### Exercise 12
+
+Above that chunk, add a sentence that refers to the plot by its label, so that the rendered page says "Figure 1" and links to the plot. Render.
+
+In the R Terminal, run `show_file("analysis.qmd", pattern = "@fig")`. CP/CR.
+
+```{r}
+#| label: chunks-and-figures-12
+#| echo: false
+learnr2::question(
+  "Above that chunk, add a sentence that refers to the plot by its label, so that the rendered page says \"Figure 1\" and links to the plot. Render. In the R Terminal, run show_file(\"analysis.qmd\", pattern = \"@fig\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+As @fig-digits shows, diamond weights pile up at, and just above, each tenth of a carat.
+```
+
+###
+
+A label that starts with `fig-`, together with a caption, makes the chunk a figure that Quarto numbers, and `@fig-digits` in the text becomes a link that reads "Figure 1".
+Quarto numbers figures in the order they appear, so the reference stays right when you add another figure above this one.
+
+### Exercise 13
+
+Add chunk options that give the plot an aspect ratio, its height divided by its width, of 0.618, show it at 70% of the width of the page, and center it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chunks-and-figures-13
+#| echo: false
+learnr2::question(
+  "Add chunk options that give the plot an aspect ratio, its height divided by its width, of 0.618, show it at 70% of the width of the page, and center it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| label: fig-digits
+#| fig-cap: "Share of diamonds by the last digit of their weight."
+#| fig-asp: 0.618
+#| out-width: "70%"
+#| fig-align: center
+diamonds |>
+  mutate(hundredths = round(carat * 100) %% 10) |>
+  count(hundredths) |>
+  mutate(share = n / sum(n)) |>
+  ggplot(aes(x = hundredths, y = share)) +
+  geom_col() +
+  scale_x_continuous(breaks = 0:9) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Last Digit of Diamond Weights",
+    subtitle = "Diamond weights pile up at, and just above, each tenth of a carat",
+    x = "Last digit of the weight (hundredths of a carat)",
+    y = "Share of diamonds",
+    caption = "Source: diamonds data in the ggplot2 package"
+  )
+```
+
+```{r}
+#| label: chunks-and-figures-13-answer
+#| echo: false
+#| fig-cap: "Share of diamonds by the last digit of their weight."
+#| fig-asp: 0.618
+#| out-width: "70%"
+#| fig-align: center
+#| fig-alt: "Bar chart of the percentage of diamonds whose weight ends in each digit from 0 to 9, in hundredths of a carat, shown centered at 70% of the page's width. Diamond weights pile up at and just above each tenth of a carat."
+diamonds |>
+  mutate(hundredths = round(carat * 100) %% 10) |>
+  count(hundredths) |>
+  mutate(share = n / sum(n)) |>
+  ggplot(aes(x = hundredths, y = share)) +
+  geom_col() +
+  scale_x_continuous(breaks = 0:9) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Last Digit of Diamond Weights",
+    subtitle = "Diamond weights pile up at, and just above, each tenth of a carat",
+    x = "Last digit of the weight (hundredths of a carat)",
+    y = "Share of diamonds",
+    caption = "Source: diamonds data in the ggplot2 package"
+  )
+```
+
+###
+
+The biggest challenge of graphics in Quarto is getting your figures the right size and shape.
+Image sizing is challenging because there are two sizes (the size of the figure created by R and the size at which it is inserted in the output document), and multiple ways of specifying the size (i.e. height, width, and aspect ratio: pick two of three).
+
+### Exercise 14
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Add the diamond weight figure
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: chunks-and-figures-14
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Add the diamond weight figure In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+quarto $ git log --oneline -3
+5c2e8a1 (HEAD -> main, origin/main) Add the diamond weight figure
+a73d0f4 Create analysis.qmd
+1f9b6c2 Initial commit
+```
+
+###
+
+Figure sizing and scaling is an art and science and getting things right can require an iterative trial-and-error approach.
+You can learn more about figure sizing in the [taking control of plot scaling blog post](https://www.tidyverse.org/blog/2020/08/taking-control-of-plot-scaling/).
+
+## Tables and parameters
+
+This topic turns the chapter's fuel economy example into a parameterized report: a table and a plot of one class of cars from `mpg`, where the class is set in the YAML header or when you render. Along the way, it breaks a render on purpose and makes the page a single self-contained file.
+
+### Exercise 1
+
+Start a new chunk that prints the SUVs in `mpg`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: tables-and-parameters-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that prints the SUVs in mpg. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: tables-and-parameters-1-answer
+#| echo: true
+mpg |>
+  filter(class == "suv")
+```
+
+###
+
+`mpg`, also in **ggplot2**, holds the fuel economy of 234 cars, models of 1999 and 2008, from the data that the EPA publishes at [fueleconomy.gov](https://fueleconomy.gov/).
+The chapter's own parameter example reports on one class of these cars at a time, starting with its 62 SUVs.
+
+### Exercise 2
+
+Replace the code in that chunk with a formatted table, not a printed tibble, of the number of SUVs from each manufacturer and their median highway mileage, from the highest median down. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: tables-and-parameters-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a formatted table, not a printed tibble, of the number of SUVs from each manufacturer and their median highway mileage, from the highest median down. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: tables-and-parameters-2-answer
+#| echo: true
+mpg |>
+  filter(class == "suv") |>
+  summarize(cars = n(), median_hwy = median(hwy), .by = manufacturer) |>
+  arrange(desc(median_hwy)) |>
+  knitr::kable()
+```
+
+###
+
+If you prefer that data be displayed with additional formatting you can use the `knitr::kable()` function.
+Subaru's six SUVs have a median highway mileage of 25 mpg, and no other manufacturer's median is above 18.5.
+
+### Exercise 3
+
+One common error in documents with code chunks is duplicated chunk labels, which are especially pervasive if your workflow involves copying and pasting code chunks.
+
+Give the table's chunk the label `smaller-diamonds`, which your first diamonds chunk already has. In the bash Terminal, run `quarto render analysis.qmd`. CP/CR.
+
+```{r}
+#| label: tables-and-parameters-3
+#| echo: false
+learnr2::question(
+  "Give the table's chunk the label smaller-diamonds, which your first diamonds chunk already has. In the bash Terminal, run quarto render analysis.qmd. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+quarto $ quarto render analysis.qmd
+
+
+processing file: analysis.qmd
+Error in parse_block(g[-1], g[1], params.src, markdown_mode) :
+  Duplicate chunk label 'smaller-diamonds', which has been used for the chunk:
+smaller <- diamonds |>
+  filter(carat <= 2.5)
+Calls: .main ... process_file -> split_file -> lapply -> FUN -> parse_block
+Execution halted
+```
+
+###
+
+To address this issue, all you need to do is to change one of your duplicated labels.
+**[knitr](https://yihui.org/knitr/)** reads the labels of every chunk before it runs any code, so the render stopped before a single chunk had run.
+
+### Exercise 4
+
+Change the table's label to `tbl-makers`, and give the table a caption, set with the chunk option for table captions, such as "Cars and median highway mileage, by manufacturer." Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: tables-and-parameters-4
+#| echo: false
+learnr2::question(
+  "Change the table's label to tbl-makers, and give the table a caption, set with the chunk option for table captions, such as \"Cars and median highway mileage, by manufacturer.\" Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| label: tbl-makers
+#| tbl-cap: "Cars and median highway mileage, by manufacturer."
+mpg |>
+  filter(class == "suv") |>
+  summarize(cars = n(), median_hwy = median(hwy), .by = manufacturer) |>
+  arrange(desc(median_hwy)) |>
+  knitr::kable()
+```
+
+###
+
+Like `fig-`, a `tbl-` label lets the text refer to the table, as `@tbl-makers`, which your page would show as "Table 1".
+For even deeper customization, consider the **gt**, **huxtable**, **reactable**, **kableExtra**, **xtable**, **stargazer**, **pander**, **tables**, and **ascii** packages.
+
+### Exercise 5
+
+HTML documents typically have a number of external dependencies (e.g., images, CSS style sheets, JavaScript, etc.) and, by default, Quarto places these dependencies in a `_files` folder in the same directory as your `.qmd` file.
+
+In the YAML header, set the HTML format's option that embeds these dependencies in `analysis.html` itself. Render.
+
+In the bash Terminal, run `ls`. CP/CR.
+
+```{r}
+#| label: tables-and-parameters-5
+#| echo: false
+learnr2::question(
+  "In the YAML header, set the HTML format's option that embeds these dependencies in analysis.html itself. Render. In the bash Terminal, run ls. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+quarto $ ls
+analysis.html  analysis.qmd
+```
+
+###
+
+The resulting file will be self-contained, such that it will need no external files and no internet access to be displayed properly by a browser.
+`analysis_files` is gone, since Quarto removes it once everything in it is inside `analysis.html`, a single file you could email to a colleague.
+
+### Exercise 6
+
+Add a parameter named `my_class`, with the value `"suv"`, to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd", chunk = "YAML")`. CP/CR.
+
+```{r}
+#| label: tables-and-parameters-6
+#| echo: false
+learnr2::question(
+  "Add a parameter named my_class, with the value \"suv\", to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\", chunk = \"YAML\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+title: "Quarto"
+author: "Your Name"
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: false
+params:
+  my_class: "suv"
+```
+
+###
+
+Quarto documents can include one or more parameters whose values can be set when you render the report.
+Parameters are useful when you want to re-render the same report with distinct values for various key inputs.
+
+### Exercise 7
+
+Change the table's chunk so that it keeps the cars of the class in the `my_class` parameter, instead of naming the SUVs itself. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: tables-and-parameters-7
+#| echo: false
+learnr2::question(
+  "Change the table's chunk so that it keeps the cars of the class in the my_class parameter, instead of naming the SUVs itself. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| label: tbl-makers
+#| tbl-cap: "Cars and median highway mileage, by manufacturer."
+mpg |>
+  filter(class == params$my_class) |>
+  summarize(cars = n(), median_hwy = median(hwy), .by = manufacturer) |>
+  arrange(desc(median_hwy)) |>
+  knitr::kable()
+```
+
+###
+
+As you can see, parameters are available within the code chunks as a read-only list named `params`.
+The table has not changed, because `params$my_class` is `"suv"`, but the chunk no longer names a class of its own.
+
+### Exercise 8
+
+Above the table's chunk, add a heading that reads "Fuel economy for suvs", with the class written by inline R code from the parameter. Render.
+
+In the R Terminal, run `show_file("analysis.qmd", pattern = "my_class")`. CP/CR.
+
+```{r}
+#| label: tables-and-parameters-8
+#| echo: false
+learnr2::question(
+  "Above the table's chunk, add a heading that reads \"Fuel economy for suvs\", with the class written by inline R code from the parameter. Render. In the R Terminal, run show_file(\"analysis.qmd\", pattern = \"my_class\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{verbatim}
+  my_class: "suv"
+# Fuel economy for `r params$my_class`s
+  filter(class == params$my_class) |>
+```
+
+###
+
+You can write atomic vectors directly into the YAML header.
+You can also run arbitrary R expressions by prefacing the parameter value with `!expr`.
+
+### Exercise 9
+
+Render the report for pickups instead of SUVs, without changing `analysis.qmd`. In the bash Terminal, run:
+
+```bash
+quarto render analysis.qmd -P my_class:pickup
+```
+
+Take a screenshot of the heading and the table in your rendered page and paste it below.
+
+```{r}
+#| label: tables-and-parameters-9
+#| echo: false
+learnr2::question(
+  "Render the report for pickups instead of SUVs, without changing analysis.qmd. In the bash Terminal, run: quarto render analysis.qmd -P my_class:pickup Take a screenshot of the heading and the table in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: tables-and-parameters-9-answer
+#| echo: false
+mpg |>
+  filter(class == "pickup") |>
+  summarize(cars = n(), median_hwy = median(hwy), .by = manufacturer) |>
+  arrange(desc(median_hwy)) |>
+  knitr::kable()
+```
+
+###
+
+Quarto is a command line interface tool, not an R package.
+Its `-P` option set `my_class` to `"pickup"` for this one render, so the heading reads "Fuel economy for pickups", and Toyota's seven pickups lead with a median of 20 mpg.
+
+### Exercise 10
+
+Start a new chunk with a scatterplot of highway mileage against engine displacement for the cars of the parameter's class, with a smooth curve through the points and no confidence band around the curve. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: tables-and-parameters-10
+#| echo: false
+learnr2::question(
+  "Start a new chunk with a scatterplot of highway mileage against engine displacement for the cars of the parameter's class, with a smooth curve through the points and no confidence band around the curve. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: tables-and-parameters-10-answer
+#| echo: true
+#| fig-alt: "Scatterplot of hwy against displ for the 62 SUVs, with a smooth curve. The curve falls steeply from about 24 mpg at 2.5 liters to about 18 mpg at 4 liters and then levels off, and the highest points, at 23 to 27 mpg, are all at 2.5 liters."
+mpg |>
+  filter(class == params$my_class) |>
+  ggplot(aes(x = displ, y = hwy)) +
+  geom_point() +
+  geom_smooth(se = FALSE)
+```
+
+###
+
+Your page shows SUVs again, because a plain render uses the value of `my_class` in the YAML header.
+The six points at 2.5 liters, the smallest engines of any SUV, are Subaru's six SUVs, at 23 to 27 mpg, and every other SUV gets 22 mpg or less on the highway.
+
+### Exercise 11
+
+Under your plot is a message about the method used for the curve. Add the chunk option that hides messages. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: tables-and-parameters-11
+#| echo: false
+learnr2::question(
+  "Under your plot is a message about the method used for the curve. Add the chunk option that hides messages. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+mpg |>
+  filter(class == params$my_class) |>
+  ggplot(aes(x = displ, y = hwy)) +
+  geom_point() +
+  geom_smooth(se = FALSE)
+```
+
+###
+
+`message: false` or `warning: false` prevents messages or warnings from appearing in the finished file.
+The message said that the curve is a loess smooth, which follows the points piece by piece instead of forcing one straight line through them.
+
+### Exercise 12
+
+Improve the plot. Add a title that names the class, computed from the parameter so that it stays right when you render for another class. Add axis labels with units and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: tables-and-parameters-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title that names the class, computed from the parameter so that it stays right when you render for another class. Add axis labels with units and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: tables-and-parameters-12-answer
+#| echo: true
+#| message: false
+#| fig-alt: "Scatterplot of highway mileage, in miles per gallon, against engine displacement, in liters, for 62 SUVs, with a smooth curve that falls as engines grow. The six SUVs with 2.5-liter engines, all Subarus, get the best mileage."
+mpg |>
+  filter(class == params$my_class) |>
+  ggplot(aes(x = displ, y = hwy)) +
+  geom_point() +
+  geom_smooth(se = FALSE) +
+  theme_minimal() +
+  labs(
+    title = str_glue("Highway Mileage and Engine Size, Class {params$my_class}"),
+    subtitle = "The six SUVs with 2.5-liter engines, all Subarus, get the best mileage",
+    x = "Engine displacement (liters)",
+    y = "Highway mileage (mpg)",
+    caption = "Source: ggplot2 package, EPA fueleconomy.gov, 1999 and 2008"
+  )
+```
+
+###
+
+The title takes the class from `params$my_class`, like your heading, so a render with `-P my_class:pickup` titles the pickups' plot correctly.
+The subtitle is your reading of the SUVs, and a judgment like that has to be written again for each class.
+
+## Summary
+
+This tutorial covered [Chapter 28: Quarto](https://r4ds.hadley.nz/quarto.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned what the chapter adds to the Quarto you already knew: chunk labels and options, inline code, figure captions, cross-references and sizes, formatted tables, parameters, and self-contained pages.
+
+For everything else Quarto can do, read the [Quarto documentation](https://quarto.org), which the chapter recommends, since Quarto's help is not available through `?`. For more on getting figures the right size, read the tidyverse blog post [Taking control of plot scaling](https://www.tidyverse.org/blog/2020/08/taking-control-of-plot-scaling/).
+
+Many sentences in this tutorial, and its figure, come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your three plots and your table. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your three plots and your table. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/quarto/blob/main/analysis.qmd
+```
+
+###
+
+Ensure each notebook has a descriptive title, an evocative file name, and a first paragraph that briefly describes the aims of the analysis.
+Before you finish for the day, make sure you can render the notebook.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/quarto/
+```
+
+###
+
+Normally, each render of a document starts from a completely clean slate.
+This is great for reproducibility, because it ensures that you've captured every important computation in code.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "quarto")
+```
