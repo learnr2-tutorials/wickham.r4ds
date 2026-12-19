@@ -184,6 +184,15 @@ Each is listed here when it is added.
   first topic finds that Saturdays had the fewest flights; the second,
   that Phoenix’s clock-based flight times jump by an hour on the days
   daylight saving time starts and ends, because Arizona does not use it.
+- *Missing Values* (“missing-values”). Chapter 18: filling in, replacing
+  and revealing missing values with tidyr and dplyr: values recorded as
+  `NA`, rows that are simply absent, and groups with no observations.
+  The first topic makes the absent destination-month rows of `flights`
+  explicit, showing that the ski airports got flights only in winter and
+  Nantucket and Martha’s Vineyard only in summer; the second uses
+  anti-joins and empty factor levels to find that five of the 16
+  carriers flew from only one of New York City’s three airports, and
+  three more from only two.
 - *Joins* (“joins”). Chapter 19: keys, mutating and filtering joins, and
   non-equi joins with dplyr. The first topic checks the keys of
   nycflights13’s five tables and finds that almost all of Envoy Air’s
@@ -191,6 +200,22 @@ Each is listed here when it is added.
   because those airlines report fleet numbers; the second uses cross,
   inequality, rolling and overlap joins to give each of 100 employees a
   quarterly birthday party, including two born before the first party.
+- *Spreadsheets* (“spreadsheets”). Chapter 20: reading Excel files with
+  readxl, fixing names, missing values and types, writing with writexl,
+  and reading only the data cells of a sheet with notes around it,
+  ending on a timeline of ten famous people in the arts who died in 2016
+  or early 2017; then the chapter’s penguins Google Sheet, read from a
+  saved copy with the googlesheets4 code shown alongside, whose three
+  island worksheets, stacked, show that in every species the median male
+  is 400 to 800 g heavier than the median female.
+- *Databases* (“databases”). Chapter 21: connecting to an in-process
+  duckdb database with DBI, then querying it with SQL and with dplyr
+  code that dbplyr translates to SQL. The first topic summarizes diamond
+  prices inside the database and finds that above 2 carats the median
+  price stops rising, under a ceiling of \$18,823; the second reads the
+  SQL behind each dplyr verb, joins `flights` to `planes`, and finds 410
+  flights “flown” by helicopters at 426 mph, because some tail numbers
+  matched the wrong aircraft.
 - *Hierarchical Data* (“hierarchical-data”). Chapter 23: lists and
   list-columns, and how unnesting turns them into rows and columns. The
   first topic rectangles the GitHub repositories in `gh_repos` and finds

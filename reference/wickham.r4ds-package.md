@@ -82,9 +82,21 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   components, rounding, day-of-week and minute components, periods and
   durations, time zones
 
+- **Missing Values** (missing-values): Chapter 18 — last observation
+  carried forward, NaN, fixed values, implicit missing values made
+  explicit by pivoting and complete(), anti-joins, empty groups with
+  .drop = FALSE
+
 - **Joins** (joins): Chapter 19 — primary and foreign keys, mutating and
   filtering joins, join_by(), cross, inequality, rolling, and overlap
   joins
+
+- **Spreadsheets** (spreadsheets): Chapter 20 — readxl, column names,
+  missing values and types, cell ranges, writexl, worksheets,
+  googlesheets4
+
+- **Databases** (databases): Chapter 21 — DBI and duckdb, lazy dbplyr
+  tables, show_query() and collect(), SQL clauses, NULL, joins
 
 - **Hierarchical Data** (hierarchical-data): Chapter 23 — lists,
   list-columns, unnest_longer() and unnest_wider(), names_sep,
