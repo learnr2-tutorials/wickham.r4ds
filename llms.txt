@@ -177,6 +177,13 @@ Each is listed here when it is added.
   affiliation, then plots each party’s share by year to show
   Independents as the largest group and Republicans falling from 29% in
   2004 to 21% in 2014.
+- *Dates and Times* (“dates-and-times”). Chapter 17: building date-times
+  from the separate columns `flights` stores them in, pulling out
+  components such as the day of the week and the minute of the hour,
+  adding periods to fix overnight flights, and forcing time zones. The
+  first topic finds that Saturdays had the fewest flights; the second,
+  that Phoenix’s clock-based flight times jump by an hour on the days
+  daylight saving time starts and ends, because Arizona does not use it.
 
 # 
 

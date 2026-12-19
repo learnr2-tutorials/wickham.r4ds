@@ -78,6 +78,10 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   frequency and by another variable, recoding, lumping, and collapsing
   levels, ordered factors
 
+- **Dates and Times** (dates-and-times): Chapter 17 — date-times from
+  components, rounding, day-of-week and minute components, periods and
+  durations, time zones
+
 ## Running Tutorials
 
 To run a tutorial, use:
