@@ -1,0 +1,1033 @@
+---
+title: "Regular Expressions"
+subtitle: "Patterns that detect, count, anchor, and group text, an x boom built on one family of names, and two booms in girls' names that end in ley."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 15
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(babynames)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 15: Regular expressions](https://r4ds.hadley.nz/regexps.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how a regular expression describes a pattern in text, with literal characters, metacharacters, character classes, alternation, quantifiers, anchors, and groups, and how the **[stringr](https://stringr.tidyverse.org/)** package uses those patterns to detect, count, and extract text in the names given to babies born in the United States.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `regular-expressions`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Regular Expressions"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named regular-expressions. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Regular Expressions\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+This chapter will focus on functions that use **regular expressions**, a concise and powerful language for describing patterns within strings.
+The same pattern language works in many places beyond R, such as the search box of VS Code, once you turn on its regular-expression option.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)** and **[babynames](https://github.com/hadley/babynames)**, with `#| message: false` so the startup messages stay out of the rendered page. Install **babynames** if you do not have it. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse and babynames, with #| message: false so the startup messages stay out of the rendered page. Install babynames if you do not have it. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(babynames)
+```
+
+###
+
+In this chapter, we'll use regular expression functions from stringr and tidyr, both core members of the tidyverse, as well as data from the babynames package.
+**stringr** also supplies three character vectors for practice: `fruit`, with 80 fruits, `words`, with 980 common English words, and `sentences`, with 720 short sentences.
+
+## Pattern basics
+
+This topic builds patterns from literal characters, metacharacters, character classes, alternation, and quantifiers, and then uses one to follow names with an x in them from 1880 to 2017.
+Counting babies rather than names turns out to tell a different story, and one family of names explains most of it.
+
+### Exercise 1
+
+Add a chunk that shows the fruits in `fruit` whose names contain "berry". Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-basics-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that shows the fruits in fruit whose names contain \"berry\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-basics-1-answer
+#| echo: true
+str_view(fruit, "berry")
+```
+
+###
+
+Letters and numbers match exactly and are called **literal characters**.
+Of the 80 fruits, 14 contain "berry", and the number on the left of each is its position in `fruit`.
+
+### Exercise 2
+
+Replace the code in that chunk so that it shows the fruits that contain an "a", followed by any three characters, followed by an "e". Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-basics-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the fruits that contain an \"a\", followed by any three characters, followed by an \"e\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-basics-2-answer
+#| echo: true
+str_view(fruit, "a...e")
+```
+
+###
+
+In a pattern, `.` is a *metacharacter* that matches any character, so `"a...e"` matched "al be" in "salal berry", space and all.
+To match a real period instead, escape it with a backslash, the pattern `\.`, which you type in R as the string `"\\."`.
+
+### Exercise 3
+
+Replace the code in that chunk so that it shows the words in `words` that contain an "x" with a vowel on each side. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-basics-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the words in words that contain an \"x\" with a vowel on each side. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-basics-3-answer
+#| echo: true
+str_view(words, "[aeiou]x[aeiou]")
+```
+
+###
+
+**Character classes** are defined by `[]` and let you match a set of characters, e.g., `[abcd]` matches "a", "b", "c", or "d".
+You can also invert the match by starting with `^`: `[^abcd]` matches anything **except** "a", "b", "c", or "d".
+
+### Exercise 4
+
+Replace the code in that chunk so that it shows the fruits that contain "apple", "melon", or "nut". Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-basics-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the fruits that contain \"apple\", \"melon\", or \"nut\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-basics-4-answer
+#| echo: true
+str_view(fruit, "apple|melon|nut")
+```
+
+###
+
+You can use **alternation**, `|`, to pick between one or more alternative patterns.
+A pattern matches anywhere in a string, so "nut" matched inside "coconut" as well as the fruit called "nut".
+
+### Exercise 5
+
+Replace the code in that chunk so that it shows which of the three strings "a", "ab", and "abb" contain an "a" followed by at least one "b". Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-basics-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows which of the three strings \"a\", \"ab\", and \"abb\" contain an \"a\" followed by at least one \"b\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-basics-5-answer
+#| echo: true
+str_view(c("a", "ab", "abb"), "ab+")
+```
+
+###
+
+**Quantifiers** control how many times a pattern can match:
+
+-   `?` makes a pattern optional (i.e. it matches 0 or 1 times)
+-   `+` lets a pattern repeat (i.e. it matches at least once)
+-   `*` lets a pattern be optional or repeat (i.e. it matches any number of times, including 0).
+
+### Exercise 6
+
+Replace the code in that chunk so that it prints `babynames`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-basics-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it prints babynames. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-basics-6-answer
+#| echo: true
+babynames
+```
+
+###
+
+`babynames` has 1,924,665 rows, one for each name given to babies of one sex in one year, from 1880 to 2017.
+The `n` column counts those babies, and `prop` is that count as a share of all the babies of that sex born that year.
+
+### Exercise 7
+
+In the R Terminal, run `?babynames::babynames`. Copy and paste the Description section.
+
+```{r}
+#| label: pattern-basics-7
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?babynames::babynames. Copy and paste the Description section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Description:
+
+     Full baby name data provided by the SSA. This includes all names
+     with at least 5 uses.
+```
+
+###
+
+The SSA, the US Social Security Administration, takes each name from an application for a Social Security card.
+A name given to fewer than 5 babies of one sex in a year is left out of that year, so the rarest names are missing.
+
+### Exercise 8
+
+Replace the code in that chunk so that it shows the names that contain a lowercase "x", with the total number of babies given each name over all the years, most popular first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-basics-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the names that contain a lowercase \"x\", with the total number of babies given each name over all the years, most popular first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-basics-8-answer
+#| echo: true
+babynames |>
+  filter(str_detect(name, "x")) |>
+  count(name, wt = n, sort = TRUE)
+```
+
+###
+
+Since `str_detect()` returns a logical vector of the same length as the initial vector, it pairs well with `filter()`.
+Alexander, given to 665,492 babies, tops the list, and 6 of the top 10 names begin with "Alex".
+
+### Exercise 9
+
+Replace the code in that chunk with a line plot of the proportion of the names in `babynames` in each year that contain a lowercase "x". Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: pattern-basics-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a line plot of the proportion of the names in babynames in each year that contain a lowercase \"x\". Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-basics-9-answer
+#| echo: true
+#| fig-alt: "Line plot of prop_x, the proportion of names that contain an x, against year, from 1880 to 2017. The line rises from about 0.0065 to near 0.0095 in the 1890s, drifts down to a low near 0.0045 in the 1970s, then climbs steeply to about 0.016."
+babynames |>
+  summarize(prop_x = mean(str_detect(name, "x")), .by = year) |>
+  ggplot(aes(x = year, y = prop_x)) +
+  geom_line()
+```
+
+###
+
+Names with an x made up 6.5 of every 1,000 names in 1880, fell to 4.5 per 1,000 in 1974, and then more than tripled, to 16.3 per 1,000 in 2016.
+It looks like they've radically increased in popularity lately!
+
+### Exercise 10
+
+Each row of `babynames` is one name, whether it was given to 5 babies or to 50,000. Change the plot so that it shows the proportion of *babies* born each year whose name contains a lowercase "x". Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: pattern-basics-10
+#| echo: false
+learnr2::question(
+  "Each row of babynames is one name, whether it was given to 5 babies or to 50,000. Change the plot so that it shows the proportion of babies born each year whose name contains a lowercase \"x\". Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-basics-10-answer
+#| echo: true
+#| fig-alt: "Line plot of prop_x, the proportion of babies whose name contains an x, against year. The line stays low, under 0.005, until about 1980, then rises sharply to about 0.022 by 2000 and keeps rising slowly to about 0.026."
+babynames |>
+  summarize(prop_x = weighted.mean(str_detect(name, "x"), n), .by = year) |>
+  ggplot(aes(x = year, y = prop_x)) +
+  geom_line()
+```
+
+###
+
+Counted in babies, the share stayed between 2 and 5 per 1,000 until 1980, then rose sixfold, to 21.7 per 1,000 in 2000.
+The last plot took a mean over rows, which counts each name once however many babies got it, so it could not show a few names becoming very popular.
+
+### Exercise 11
+
+Add a second line to the plot for the proportion of babies born each year whose name contains "Alex". Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: pattern-basics-11
+#| echo: false
+learnr2::question(
+  "Add a second line to the plot for the proportion of babies born each year whose name contains \"Alex\". Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-basics-11-answer
+#| echo: true
+#| fig-alt: "Line plot of the proportion of babies whose name contains an x, and of babies whose name contains Alex, by year. From 1980 to 2000 the two lines rise together, with Alex close below. After 2000 the Alex line falls while the x line keeps rising."
+babynames |>
+  summarize(
+    `An x` = weighted.mean(str_detect(name, "x"), n),
+    Alex = weighted.mean(str_detect(name, "Alex"), n),
+    .by = year
+  ) |>
+  pivot_longer(c(`An x`, Alex), names_to = "pattern", values_to = "prop") |>
+  ggplot(aes(x = year, y = prop, color = pattern)) +
+  geom_line()
+```
+
+###
+
+In 1995, names with "Alex" accounted for 18.2 of the 21.1 per 1,000 babies with an x in their name.
+Since 2000 the Alex names have faded, and other names with an x, led by Jaxon, Jaxson, and Axel in 2017, have taken their place.
+
+### Exercise 12
+
+Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the proportions as percentages, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: pattern-basics-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the proportions as percentages, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-basics-12-answer
+#| echo: true
+#| fig-alt: "Line plot of the share of US babies whose name contains an x, and whose name contains Alex, from 1880 to 2017, in percent. The share with an x rose sixfold from 1980 to 2000, mostly through names with Alex, which have since declined."
+babynames |>
+  summarize(
+    `An x` = weighted.mean(str_detect(name, "x"), n),
+    Alex = weighted.mean(str_detect(name, "Alex"), n),
+    .by = year
+  ) |>
+  pivot_longer(c(`An x`, Alex), names_to = "pattern", values_to = "prop") |>
+  ggplot(aes(x = year, y = prop, color = pattern)) +
+  geom_line() +
+  scale_y_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Share of US Babies With an x in Their Name",
+    subtitle = "The share rose sixfold from 1980 to 2000, mostly through names with Alex",
+    x = "Year",
+    y = "Share of babies",
+    color = "Name contains",
+    caption = "Source: babynames package, US Social Security Administration, 1880-2017"
+  )
+```
+
+###
+
+Every name in `babynames` begins with a capital letter, so "Alex" can match only at the start of a name, and the lowercase "x" misses Xavier and every other name that begins with X.
+Names that begin with X were given to 3.4 of every 1,000 babies born in 2017.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Plot the share of babies with an x in their name
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: pattern-basics-13
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Plot the share of babies with an x in their name In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+5c9e1a7 (HEAD -> main, origin/main) Plot the share of babies with an x in their name
+a41d3f2 Create analysis.qmd
+7be2c90 Initial commit
+```
+
+###
+
+Regular expressions are very compact and use a lot of punctuation characters, so they can seem overwhelming and hard to read at first.
+The way to read one is the way you checked each pattern in this topic: say in words what it should match, then look at what it actually matched.
+
+## Pattern details
+
+This topic counts, repeats, groups, and anchors patterns in the baby names, and tests a pattern on names it should and should not match.
+It ends with the girls' names that end in ley, leigh, or lee, which boomed twice, for very different reasons.
+
+### Exercise 1
+
+Start a new chunk that makes a tibble of the distinct names in `babynames`, with the number of vowels (a, e, i, o, and u) and the number of consonants in each name. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-details-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that makes a tibble of the distinct names in babynames, with the number of vowels (a, e, i, o, and u) and the number of consonants in each name. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-details-1-answer
+#| echo: true
+babynames |>
+  distinct(name) |>
+  mutate(
+    vowels = str_count(name, "[aeiou]"),
+    consonants = str_count(name, "[^aeiou]")
+  )
+```
+
+###
+
+The next step up in complexity from `str_detect()` is `str_count()`: rather than a true or false, it tells you how many matches there are in each string.
+But look at Anna, in row 2: it has two vowels, and the count says 1.
+
+### Exercise 2
+
+Patterns are case sensitive, so `[aeiou]` never matched the capital A of Anna. Fix the counts so that a capital vowel counts as a vowel. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-details-2
+#| echo: false
+learnr2::question(
+  "Patterns are case sensitive, so [aeiou] never matched the capital A of Anna. Fix the counts so that a capital vowel counts as a vowel. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-details-2-answer
+#| echo: true
+babynames |>
+  distinct(name) |>
+  mutate(
+    name = str_to_lower(name),
+    vowels = str_count(name, "[aeiou]"),
+    consonants = str_count(name, "[^aeiou]")
+  )
+```
+
+###
+
+Lowercasing every name first is one fix, and adding the capitals to the class, `[aeiouAEIOU]`, is another.
+This variety of approaches is pretty typical when working with strings --- there are often multiple ways to reach your goal, either by making your pattern more complicated or by doing some preprocessing on your string.
+
+### Exercise 3
+
+Replace the code in that chunk so that it shows the names with three or more vowels in a row, with the total number of babies given each name, most popular first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-details-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the names with three or more vowels in a row, with the total number of babies given each name, most popular first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-details-3-answer
+#| echo: true
+babynames |>
+  count(name, wt = n, sort = TRUE) |>
+  filter(str_detect(str_to_lower(name), "[aeiou]{3,}"))
+```
+
+###
+
+Braces give a quantifier a number of matches:
+
+-   `{n}` matches exactly n times.
+-   `{n,}` matches at least n times.
+-   `{n,m}` matches between n and m times.
+
+Louis, Louise, and Isaiah lead the 1,966 names with three or more vowels in a row.
+
+### Exercise 4
+
+Replace the code in that chunk so that it shows the names that begin and end with the same letter, whether or not the first one is a capital, with the total number of babies given each name, most popular first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-details-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the names that begin and end with the same letter, whether or not the first one is a capital, with the total number of babies given each name, most popular first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-details-4-answer
+#| echo: true
+babynames |>
+  count(name, wt = n, sort = TRUE) |>
+  filter(str_detect(name, regex("^(.).*\\1$", ignore_case = TRUE)))
+```
+
+###
+
+The first way to use a capturing group is to refer back to it within a match with **back reference**: `\1` refers to the match contained in the first parenthesis, `\2` in the second parenthesis, and so on.
+The `ignore_case = TRUE` flag lets the capital D that begins David, the most popular of these 5,785 names, match the lowercase d that ends it.
+
+
+### Exercise 5
+
+A pattern meant to find names that end in "ley", "leigh", or "lee" is `ley|leigh|lee$`. Replace the code in that chunk so that it tests this pattern on five names: three that it should match, Riley, Kayleigh, and Kaylee, and two that it should not, Daleyza and Aleigha. Show each name beside whether the pattern matched it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-details-5
+#| echo: false
+learnr2::question(
+  "A pattern meant to find names that end in \"ley\", \"leigh\", or \"lee\" is ley|leigh|lee$. Replace the code in that chunk so that it tests this pattern on five names: three that it should match, Riley, Kayleigh, and Kaylee, and two that it should not, Daleyza and Aleigha. Show each name beside whether the pattern matched it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-details-5-answer
+#| echo: true
+tibble(name = c("Riley", "Kayleigh", "Kaylee", "Daleyza", "Aleigha")) |>
+  mutate(match = str_detect(name, "ley|leigh|lee$"))
+```
+
+###
+
+Daleyza and Aleigha matched, because alternation has low precedence: the `$` anchors only "lee", so the pattern means "ley" anywhere, "leigh" anywhere, or "lee" at the end.
+Names that should not match are what caught the mistake, since all three names that should match passed.
+
+### Exercise 6
+
+Fix the pattern so that it matches only names that end in "ley", "leigh", or "lee", and test it on the same five names. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-details-6
+#| echo: false
+learnr2::question(
+  "Fix the pattern so that it matches only names that end in \"ley\", \"leigh\", or \"lee\", and test it on the same five names. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-details-6-answer
+#| echo: true
+tibble(name = c("Riley", "Kayleigh", "Kaylee", "Daleyza", "Aleigha")) |>
+  mutate(match = str_detect(name, "(ley|leigh|lee)$"))
+```
+
+###
+
+Just like with algebra, you can use parentheses to override the usual order.
+But unlike algebra you're unlikely to remember the precedence rules for regexes, so feel free to use parentheses liberally.
+
+### Exercise 7
+
+Replace the code in that chunk so that it uses the fixed pattern to show the most popular names given to girls born in 2017 that end in "ley", "leigh", or "lee". Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-details-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it uses the fixed pattern to show the most popular names given to girls born in 2017 that end in \"ley\", \"leigh\", or \"lee\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-details-7-answer
+#| echo: true
+babynames |>
+  filter(year == 2017, sex == "F", str_detect(name, "(ley|leigh|lee)$")) |>
+  arrange(desc(n))
+```
+
+###
+
+By default, regular expressions will match any part of a string.
+Anchored to the end, the pattern finds 791 names, led by Riley, Paisley, and Kinsley, which together were given to 94,473 girls, 5.5% of all the girls born in 2017.
+
+### Exercise 8
+
+Replace the code in that chunk so that it shows the girls' names, over all the years, that are spelled like Hailey: they start with "Ha", may have an "i" or a "y" next, then have an "l", and end in "ey", "ee", or "eigh". Show the total number of babies given each name, most popular first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-details-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the girls' names, over all the years, that are spelled like Hailey: they start with \"Ha\", may have an \"i\" or a \"y\" next, then have an \"l\", and end in \"ey\", \"ee\", or \"eigh\". Show the total number of babies given each name, most popular first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-details-8-answer
+#| echo: true
+babynames |>
+  filter(sex == "F", str_detect(name, "^Ha[iy]?l(ey|ee|eigh)$")) |>
+  count(name, wt = n, sort = TRUE)
+```
+
+###
+
+In `^Ha[iy]?l(ey|ee|eigh)$`, the character class `[iy]` matches an i or a y, the `?` makes it optional, and the group holds the three endings.
+The one sound comes in 9 spellings, from Hailey, with 156,942 girls, to Haileigh, with 1,734, and the pattern still leaves out spellings that end in "ie", such as Haylie.
+
+### Exercise 9
+
+Replace the code in that chunk so that it shows, for each year, the share of all girls born that year whose name ends in "ley", in "leigh", and in "lee", with one row for each year and ending. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-details-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows, for each year, the share of all girls born that year whose name ends in \"ley\", in \"leigh\", and in \"lee\", with one row for each year and ending. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-details-9-answer
+#| echo: true
+babynames |>
+  filter(sex == "F") |>
+  count(year, ending = str_extract(name, "(ley|leigh|lee)$"), wt = n) |>
+  mutate(share = n / sum(n), .by = year) |>
+  filter(!is.na(ending))
+```
+
+###
+
+The tibble has 345 rows, fewer than 3 for each of the 138 years, because in some years no girl's name in the data has one of the endings, and none ends in "leigh" until 1923.
+`str_extract()` returns the part of each name that matched, and `NA` for a name with no match, so the share is computed out of all girls before those names are dropped.
+
+### Exercise 10
+
+Replace the table with a line plot of the share over the years, with one line for each ending. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: pattern-details-10
+#| echo: false
+learnr2::question(
+  "Replace the table with a line plot of the share over the years, with one line for each ending. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-details-10-answer
+#| echo: true
+#| fig-alt: "Line plot of share against year, with one line each for the endings lee, leigh, and ley. The ley line has a sharp peak near 0.04 in the 1930s, falls to about 0.005 by the 1970s, and climbs again in the 1980s to between 0.03 and 0.037. The lee and leigh lines stay near zero until about 1980, then rise to about 0.017 and 0.008."
+babynames |>
+  filter(sex == "F") |>
+  count(year, ending = str_extract(name, "(ley|leigh|lee)$"), wt = n) |>
+  mutate(share = n / sum(n), .by = year) |>
+  filter(!is.na(ending)) |>
+  ggplot(aes(x = year, y = share, color = ending)) +
+  geom_line()
+```
+
+###
+
+Names that end in "ley" boomed twice: they reached 4.1% of girls in 1935, fell to 0.5% in 1976, and were back at 3.1% in 2017.
+Only the second boom brought the other spellings, and in 2017 "lee" and "leigh" ended the names of 41,959 girls, 44% of the family.
+
+### Exercise 11
+
+Find out what caused the first boom. Replace the code in that chunk so that it shows the most popular names given to girls born in 1935 that end in "ley", "leigh", or "lee". Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-details-11
+#| echo: false
+learnr2::question(
+  "Find out what caused the first boom. Replace the code in that chunk so that it shows the most popular names given to girls born in 1935 that end in \"ley\", \"leigh\", or \"lee\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-details-11-answer
+#| echo: true
+babynames |>
+  filter(year == 1935, sex == "F", str_detect(name, "(ley|leigh|lee)$")) |>
+  arrange(desc(n))
+```
+
+###
+
+One name made the first boom: Shirley, given to 42,355 of the 44,151 girls in 1935 whose names end this way, the year that the child actor Shirley Temple became the top box-office star in the United States.
+The second boom is the opposite, with 791 names in 2017 and none of them given to more than 6,343 girls.
+
+### Exercise 12
+
+Put the line plot back, and improve it. Add a title, axis labels, a legend titled "Ending", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the shares as percentages, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: pattern-details-12
+#| echo: false
+learnr2::question(
+  "Put the line plot back, and improve it. Add a title, axis labels, a legend titled \"Ending\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the shares as percentages, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-details-12-answer
+#| echo: true
+#| fig-alt: "Line plot of the share of US girls whose name ends in ley, leigh, or lee, from 1880 to 2017, in percent. Names ending in ley peaked at about 4% in the 1930s, fell below 1%, and rose again to about 3% in the 1980s, when the spellings lee and leigh also rose from near zero."
+babynames |>
+  filter(sex == "F") |>
+  count(year, ending = str_extract(name, "(ley|leigh|lee)$"), wt = n) |>
+  mutate(share = n / sum(n), .by = year) |>
+  filter(!is.na(ending)) |>
+  ggplot(aes(x = year, y = share, color = ending)) +
+  geom_line() +
+  scale_y_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Share of US Girls Whose Name Ends in ley, leigh, or lee",
+    subtitle = "Names ending in ley boomed with Shirley in the 1930s, and again in the 1980s,\nwhen the spellings lee and leigh joined them",
+    x = "Year",
+    y = "Share of girls",
+    color = "Ending",
+    caption = "Source: babynames package, US Social Security Administration, 1880-2017"
+  )
+```
+
+###
+
+In general, if you get stuck trying to create a single regexp that solves your problem, take a step back and think if you could break the problem down into smaller pieces, solving each challenge before moving onto the next one.
+This plot took three small pieces: a pattern that extracts the ending, a count of girls for each ending, and a share out of all the girls born each year.
+
+## Summary
+
+This tutorial covered [Chapter 15: Regular expressions](https://r4ds.hadley.nz/regexps.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how a regular expression describes a pattern in text, with literal characters, metacharacters, character classes, alternation, quantifiers, anchors, and groups, and how the **stringr** package uses those patterns to detect, count, and extract text in the names given to babies born in the United States.
+
+For the full pattern language that **stringr** supports, read its [Regular expressions](https://stringr.tidyverse.org/articles/regular-expressions.html) article. For how regular expressions work in any language, and their most advanced features, see the [Regular-Expressions.info tutorial](https://www.regular-expressions.info/tutorial.html), which the chapter recommends.
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/regular-expressions/blob/main/analysis.qmd
+```
+
+###
+
+It's also good to know that stringr is implemented on top of the stringi package by Marek Gagolewski.
+If you're struggling to find a function that does what you need in stringr, don't be afraid to look in stringi.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/regular-expressions/
+```
+
+###
+
+It's worth noting that the pattern language used by base R is very slightly different to that used by stringr.
+Fortunately, the basics of regular expressions are so well established that you'll encounter few variations when working with the patterns you'll learn in this book.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "regular-expressions")
+```

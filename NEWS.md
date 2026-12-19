@@ -1,5 +1,8 @@
 # wickham.r4ds (development version)
 
+* Added the tutorial for Chapter 15, *Regular Expressions* (`regular-
+  expressions`).
+
 * Added the tutorial for Chapter 16, *Factors* (`factors`).
 
 * Added the tutorial for Chapter 12, *Logical Vectors* (`logical-vectors`):
