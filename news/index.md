@@ -2,6 +2,8 @@
 
 ## wickham.r4ds (development version)
 
+- Added the tutorial for Chapter 9, *Layers* (`layers`).
+
 - Added the tutorial for Chapter 7, *Data Import* (`data-import`), with
   the chapter’s four CSV files in its `data/`.
 

@@ -37,6 +37,9 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   values, non-syntactic names, column types and problems(), reading
   multiple files, writing CSV and RDS files, data entry
 
+- **Layers** (layers): Chapter 9 — aesthetic mappings, geoms, facets,
+  stats, position adjustments, coordinate systems
+
 ## Running Tutorials
 
 To run a tutorial, use:

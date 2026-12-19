@@ -106,3 +106,9 @@ Each is listed here when it is added.
   sales files into one data frame, and finding that a CSV file forgets
   the column types you set while an RDS file keeps them, ending in a
   plot of sales falling from January to March.
+- *Layers* (“layers”). Chapter 9: aesthetic mappings, geoms, facets,
+  stats, position adjustments and coordinate systems. The first topic
+  layers plots of the `mpg` cars to find that the only big-engine cars
+  with high highway mileage are five Corvette two-seaters; the second
+  uses stats and positions on `diamonds` to find that the best-cut
+  diamonds are the cheapest because they are the smallest.
