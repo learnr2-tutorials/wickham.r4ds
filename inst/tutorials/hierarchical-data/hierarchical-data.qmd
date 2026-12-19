@@ -1,0 +1,1117 @@
+---
+title: "Hierarchical Data"
+subtitle: "Lists and list-columns, unnesting into rows and columns, JSON, and why gh_repos holds only 176 of its users' 443 repositories."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 23
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(repurrrsive)
+library(jsonlite)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 23: Hierarchical data](https://r4ds.hadley.nz/rectangling.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn what lists and list-columns are, how **[tidyr](https://tidyr.tidyverse.org/)** turns them into rows and columns, and how JSON, the format most web APIs use, maps onto R's lists.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `hierarchical-data`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Hierarchical Data"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named hierarchical-data. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Hierarchical Data\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+In this chapter, you'll learn the art of data **rectangling**: taking data that is fundamentally hierarchical, or tree-like, and converting it into a rectangular data frame made up of rows and columns.
+This is important because hierarchical data is surprisingly common, especially when working with data that comes from the web.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)**, **[repurrrsive](https://jennybc.github.io/repurrrsive/)**, and **[jsonlite](https://jeroen.r-universe.dev/jsonlite)**, with `#| message: false` so the startup messages stay out of the rendered page. Install any of the three that you do not have. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse, repurrrsive, and jsonlite, with #| message: false so the startup messages stay out of the rendered page. Install any of the three that you do not have. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(repurrrsive)
+library(jsonlite)
+```
+
+###
+
+In this chapter, we'll use many functions from tidyr, a core member of the tidyverse.
+We'll also use repurrrsive to provide some interesting datasets for rectangling practice, and we'll finish by using jsonlite to read JSON files into R lists.
+
+## Lists and unnesting
+
+Lists can contain any type of object, including other lists.
+This topic turns `gh_repos`, a list of GitHub repositories, into a data frame with one row per repository, and then asks how many of each user's repositories it holds.
+
+### Exercise 1
+
+Add a chunk that shows the structure of `gh_repos`, a list from **repurrrsive**, but only its top level. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: lists-and-unnesting-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that shows the structure of gh_repos, a list from repurrrsive, but only its top level. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: lists-and-unnesting-1-answer
+#| echo: true
+str(gh_repos, max.level = 1)
+```
+
+###
+
+As you can see, `str()` displays each child of the list on its own line.
+`gh_repos` is a list of 6 lists, one for each GitHub user, and five of them hold 30 elements while the fourth holds 26.
+
+### Exercise 2
+
+Replace the code in that chunk with a tibble that has a single column, `json`, holding `gh_repos`. Print it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: lists-and-unnesting-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a tibble that has a single column, json, holding gh_repos. Print it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: lists-and-unnesting-2-answer
+#| echo: true
+tibble(json = gh_repos)
+```
+
+###
+
+Lists can also live inside a tibble, where we call them list-columns.
+This tibble contains 6 rows, one row for each child of `gh_repos`.
+
+### Exercise 3
+
+Unnest `json` so that each repository has its own row. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: lists-and-unnesting-3
+#| echo: false
+learnr2::question(
+  "Unnest json so that each repository has its own row. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: lists-and-unnesting-3-answer
+#| echo: true
+tibble(json = gh_repos) |>
+  unnest_longer(json)
+```
+
+###
+
+Unnamed list-columns naturally unnest into rows: you'll get one row for each child.
+At first glance, it might seem like we haven't improved the situation: while we have more rows (176 instead of 6) each element of `json` is still a list.
+
+### Exercise 4
+
+Each element of `json` is now a named list. Unnest `json` again, so that each named element becomes its own column. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: lists-and-unnesting-4
+#| echo: false
+learnr2::question(
+  "Each element of json is now a named list. Unnest json again, so that each named element becomes its own column. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: lists-and-unnesting-4-answer
+#| echo: true
+tibble(json = gh_repos) |>
+  unnest_longer(json) |>
+  unnest_wider(json)
+```
+
+###
+
+Named list-columns naturally unnest into columns: each named element becomes a new named column.
+This has worked but the result is a little overwhelming: there are so many columns that tibble doesn't even print all of them!
+
+### Exercise 5
+
+Replace the printed tibble with the names of all of its columns. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: lists-and-unnesting-5
+#| echo: false
+learnr2::question(
+  "Replace the printed tibble with the names of all of its columns. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: lists-and-unnesting-5-answer
+#| echo: true
+tibble(json = gh_repos) |>
+  unnest_longer(json) |>
+  unnest_wider(json) |>
+  names()
+```
+
+###
+
+The tibble has 68 columns, and 42 of their names end in `_url`, such as `forks_url`.
+Each of those holds a web address that the GitHub API offers for a further request about the repository, such as a list of its forks.
+
+### Exercise 6
+
+Keep only the columns `id`, `full_name`, `owner`, and `description`, and then unnest `owner` into columns. The code fails, which stops the render. Add `#| error: true` to the chunk, so that the page renders and shows the error. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: lists-and-unnesting-6
+#| echo: false
+learnr2::question(
+  "Keep only the columns id, full_name, owner, and description, and then unnest owner into columns. The code fails, which stops the render. Add #| error: true to the chunk, so that the page renders and shows the error. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: lists-and-unnesting-6-answer
+#| echo: true
+#| error: true
+tibble(json = gh_repos) |>
+  unnest_longer(json) |>
+  unnest_wider(json) |>
+  select(id, full_name, owner, description) |>
+  unnest_wider(owner)
+```
+
+###
+
+Uh oh, this list column also contains an `id` column and we can't have two `id` columns in the same data frame.
+`owner` is a named list about the GitHub user who owns the repository, and that user has an `id` of their own.
+
+### Exercise 7
+
+Fix the error by having the name of each column that comes out of `owner` start with `owner_`. Remove `#| error: true` from the chunk. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: lists-and-unnesting-7
+#| echo: false
+learnr2::question(
+  "Fix the error by having the name of each column that comes out of owner start with owner_. Remove #| error: true from the chunk. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: lists-and-unnesting-7-answer
+#| echo: true
+tibble(json = gh_repos) |>
+  unnest_longer(json) |>
+  unnest_wider(json) |>
+  select(id, full_name, owner, description) |>
+  unnest_wider(owner, names_sep = "_")
+```
+
+###
+
+By default, the names of the new columns come exclusively from the names of the list elements, but you can use the `names_sep` argument to request that they combine the column name and the element name.
+This is useful for disambiguating repeated names.
+
+### Exercise 8
+
+Replace the printed tibble with a count of the repositories that each owner has, using `owner_login`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: lists-and-unnesting-8
+#| echo: false
+learnr2::question(
+  "Replace the printed tibble with a count of the repositories that each owner has, using owner_login. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: lists-and-unnesting-8-answer
+#| echo: true
+tibble(json = gh_repos) |>
+  unnest_longer(json) |>
+  unnest_wider(json) |>
+  select(id, full_name, owner, description) |>
+  unnest_wider(owner, names_sep = "_") |>
+  count(owner_login)
+```
+
+###
+
+You can use this to work back to understand how `gh_repos` was structured: each child was a GitHub user containing a list of up to 30 GitHub repositories that they created.
+The help page, `?repurrrsive::gh_repos`, says that each child is "itself a list of 30 repos", but juliasilge's holds 26.
+
+### Exercise 9
+
+Replace the count with the latest time at which any repository was updated, using `updated_at`, as a date-time. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: lists-and-unnesting-9
+#| echo: false
+learnr2::question(
+  "Replace the count with the latest time at which any repository was updated, using updated_at, as a date-time. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: lists-and-unnesting-9-answer
+#| echo: true
+tibble(json = gh_repos) |>
+  unnest_longer(json) |>
+  unnest_wider(json) |>
+  summarize(last_update = max(parse_datetime(updated_at)))
+```
+
+###
+
+Note that JSON doesn't have any native way to represent dates or date-times, so they're often stored as strings, and you'll need to use `readr::parse_date()` or `readr::parse_datetime()` to turn them into the correct data structure.
+The last update, at 03:09 UTC on October 25, 2016, dates the request for these repositories to that day or soon after.
+
+### Exercise 10
+
+**repurrrsive** also has `gh_users`, a list with one element for each of the same six users. Replace the code in that chunk with a tibble made from `gh_users` that has one row per user and two columns, `login` and `public_repos`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: lists-and-unnesting-10
+#| echo: false
+learnr2::question(
+  "repurrrsive also has gh_users, a list with one element for each of the same six users. Replace the code in that chunk with a tibble made from gh_users that has one row per user and two columns, login and public_repos. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: lists-and-unnesting-10-answer
+#| echo: true
+tibble(json = gh_users) |>
+  unnest_wider(json) |>
+  select(login, public_repos)
+```
+
+###
+
+The six users had 443 public repositories between them, from 26 for juliasilge to 168 for jennybc.
+The GitHub API returns 30 results per page unless it is asked for more, so `gh_repos` holds only the first page of each user's repositories.
+
+### Exercise 11
+
+Add a column, `in_gh_repos`, to that table, with the number of each user's repositories that `gh_repos` holds. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: lists-and-unnesting-11
+#| echo: false
+learnr2::question(
+  "Add a column, in_gh_repos, to that table, with the number of each user's repositories that gh_repos holds. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: lists-and-unnesting-11-answer
+#| echo: true
+tibble(json = gh_users) |>
+  unnest_wider(json) |>
+  select(login, public_repos) |>
+  left_join(
+    tibble(json = gh_repos) |>
+      unnest_longer(json) |>
+      unnest_wider(json) |>
+      unnest_wider(owner, names_sep = "_") |>
+      count(login = owner_login, name = "in_gh_repos"),
+    join_by(login)
+  )
+```
+
+###
+
+Only juliasilge has all of her repositories in `gh_repos`, and masalmon is missing just 1 of her 31.
+The API sorted each user's repositories by name before it stopped at 30, so jennybc's run from `2013-11_sfu` to `eigencoder`.
+
+### Exercise 12
+
+Replace the table with a bar chart that has two bars for each user: one for all of their public repositories, and one for the repositories in `gh_repos`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: lists-and-unnesting-12
+#| echo: false
+learnr2::question(
+  "Replace the table with a bar chart that has two bars for each user: one for all of their public repositories, and one for the repositories in gh_repos. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: lists-and-unnesting-12-answer
+#| echo: true
+#| fig-alt: "Bar chart with a pair of bars for each of six GitHub users, with login on the y-axis, value on the x-axis, and a fill for each name, in_gh_repos or public_repos. The in_gh_repos bars all stop at about 30, while the public_repos bars run from about 26 to about 170."
+tibble(json = gh_users) |>
+  unnest_wider(json) |>
+  select(login, public_repos) |>
+  left_join(
+    tibble(json = gh_repos) |>
+      unnest_longer(json) |>
+      unnest_wider(json) |>
+      unnest_wider(owner, names_sep = "_") |>
+      count(login = owner_login, name = "in_gh_repos"),
+    join_by(login)
+  ) |>
+  pivot_longer(c(public_repos, in_gh_repos)) |>
+  ggplot(aes(x = value, y = login, fill = name)) +
+  geom_col(position = "dodge")
+```
+
+###
+
+To draw both counts with one legend, our code first made the table longer, with one row for each user and kind of count, so that the kind of count could be mapped to `fill`.
+Every `in_gh_repos` bar stops at 30 or less, however long the user's other bar is.
+
+### Exercise 13
+
+Improve the plot. Order the users by their number of public repositories, and give the two kinds of bar readable labels. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: lists-and-unnesting-13
+#| echo: false
+learnr2::question(
+  "Improve the plot. Order the users by their number of public repositories, and give the two kinds of bar readable labels. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: lists-and-unnesting-13-answer
+#| echo: true
+#| fig-alt: "Bar chart of the number of repositories of six GitHub users, with a pair of bars for each user: all public repositories, and those in gh_repos. The users are ordered from jennybc, with about 170 public repositories, down to juliasilge, with 26, and no user has more than 30 in gh_repos, so gh_repos holds only 176 of their 443 repositories."
+tibble(json = gh_users) |>
+  unnest_wider(json) |>
+  select(login, public_repos) |>
+  left_join(
+    tibble(json = gh_repos) |>
+      unnest_longer(json) |>
+      unnest_wider(json) |>
+      unnest_wider(owner, names_sep = "_") |>
+      count(login = owner_login, name = "in_gh_repos"),
+    join_by(login)
+  ) |>
+  pivot_longer(c(public_repos, in_gh_repos)) |>
+  mutate(
+    login = fct_reorder(login, value, .fun = max),
+    name = if_else(name == "public_repos", "All public repositories", "In gh_repos")
+  ) |>
+  ggplot(aes(x = value, y = login, fill = name)) +
+  geom_col(position = "dodge") +
+  theme_minimal() +
+  labs(
+    title = "Repositories of Six GitHub Users",
+    subtitle = "gh_repos stops at 30 repositories per user, so it holds only 176 of their 443",
+    x = "Repositories",
+    y = "GitHub user",
+    fill = NULL,
+    caption = "Source: repurrrsive package, GitHub API, October 2016"
+  )
+```
+
+###
+
+Any summary of `gh_repos` describes the first 30 repositories of each user in alphabetical order, not all of their work.
+That 84 of its 176 repositories are written in R, for example, says little about the other 267.
+
+### Exercise 14
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Rectangle the GitHub repositories
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: lists-and-unnesting-14
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Rectangle the GitHub repositories In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+5c3e9a1 (HEAD -> main, origin/main) Rectangle the GitHub repositories
+a2f81d7 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+The main difference between the simple examples we used above and real data is that real data typically contains multiple levels of nesting that require multiple calls to `unnest_longer()` and/or `unnest_wider()`.
+`gh_repos` took three: one into rows for the repositories, one into columns for their elements, and one into columns for each owner.
+
+## Relational data and JSON
+
+Nested data is sometimes used to represent data that we'd usually spread across multiple data frames.
+This topic rectangles `got_chars`, a list of Game of Thrones characters, into a table of characters and tables of their titles and books, and then looks at the JSON file the list came from.
+
+### Exercise 1
+
+Start a new chunk with a tibble that has a single column, `json`, holding `got_chars`, another list from **repurrrsive**. Print it. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: relational-data-and-json-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk with a tibble that has a single column, json, holding got_chars, another list from repurrrsive. Print it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: relational-data-and-json-1-answer
+#| echo: true
+tibble(json = got_chars)
+```
+
+###
+
+When the children are **named**, they tend to have the same names in every row.
+Each of the 30 rows holds a named list of 18 elements, so this list-column will unnest into columns, not rows.
+
+### Exercise 2
+
+In the R Terminal, run `?repurrrsive::got_chars`. Copy and paste the Description section.
+
+```{r}
+#| label: relational-data-and-json-2
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?repurrrsive::got_chars. Copy and paste the Description section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Description:
+
+     Info on the point-of-view (POV) characters from the first five
+     books in the Song of Ice and Fire series by George R. R. Martin.
+     Retrieved from An API Of Ice And Fire.
+```
+
+###
+
+A point-of-view character is one through whose eyes a chapter of the books is told, so these 30 are the story's narrators, not a sample of all of its characters.
+Joffrey Baratheon, for one, never narrates a chapter, so he is not here.
+
+### Exercise 3
+
+Replace the code in that chunk so that it unnests `json` into columns. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: relational-data-and-json-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it unnests json into columns. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: relational-data-and-json-3-answer
+#| echo: true
+tibble(json = got_chars) |>
+  unnest_wider(json)
+```
+
+###
+
+The result has one row for each of the 30 characters and 18 columns.
+Seven of those columns, such as `titles` and `books`, are still list-columns.
+
+### Exercise 4
+
+Keep only the columns `id`, `name`, `gender`, `culture`, `born`, `died`, and `alive`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: relational-data-and-json-4
+#| echo: false
+learnr2::question(
+  "Keep only the columns id, name, gender, culture, born, died, and alive. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: relational-data-and-json-4-answer
+#| echo: true
+tibble(json = got_chars) |>
+  unnest_wider(json) |>
+  select(id, name, gender, culture, born, died, alive)
+```
+
+###
+
+`born` and `died` are free text, such as "In 278 AC or 279 AC, at Pyke", and an empty string, not `NA`, marks a character with no recorded death.
+`id` identifies each character, so it is the column that joins this table to any other table about the characters.
+
+### Exercise 5
+
+Replace those columns with `id` and every list-column. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: relational-data-and-json-5
+#| echo: false
+learnr2::question(
+  "Replace those columns with id and every list-column. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: relational-data-and-json-5-answer
+#| echo: true
+tibble(json = got_chars) |>
+  unnest_wider(json) |>
+  select(id, where(is.list))
+```
+
+###
+
+Each list-column holds a character vector whose length varies from row to row.
+Tyrion Lannister, `1052`, has 11 aliases, and Will, `1109`, has no allegiances at all, `<NULL>`.
+
+### Exercise 6
+
+Keep only `id` and `titles`, and unnest `titles` so that each title has its own row. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: relational-data-and-json-6
+#| echo: false
+learnr2::question(
+  "Keep only id and titles, and unnest titles so that each title has its own row. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: relational-data-and-json-6-answer
+#| echo: true
+tibble(json = got_chars) |>
+  unnest_wider(json) |>
+  select(id, titles) |>
+  unnest_longer(titles)
+```
+
+###
+
+You might expect to see this data in its own table because it would be easy to join to the characters data as needed.
+Some characters, such as Will, `1109`, have an empty string, `""`, where a title would be.
+
+### Exercise 7
+
+Remove the rows whose title is an empty string, and rename `titles` to `title`, since each row now holds only one. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: relational-data-and-json-7
+#| echo: false
+learnr2::question(
+  "Remove the rows whose title is an empty string, and rename titles to title, since each row now holds only one. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: relational-data-and-json-7-answer
+#| echo: true
+tibble(json = got_chars) |>
+  unnest_wider(json) |>
+  select(id, titles) |>
+  unnest_longer(titles) |>
+  filter(titles != "") |>
+  rename(title = titles)
+```
+
+###
+
+You could imagine creating a table like this for each of the list-columns, then using joins to combine them with the character data as you need it.
+Dropping the 7 empty strings leaves 52 titles, from the 59 rows before.
+
+### Exercise 8
+
+Replace the code in that chunk with a table like it for `povBooks`, the books in which a character is a point of view. Keep `id` and `name`, and give each book its own row. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: relational-data-and-json-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a table like it for povBooks, the books in which a character is a point of view. Keep id and name, and give each book its own row. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: relational-data-and-json-8-answer
+#| echo: true
+tibble(json = got_chars) |>
+  unnest_wider(json) |>
+  select(id, name, povBooks) |>
+  unnest_longer(povBooks)
+```
+
+###
+
+The table has 61 rows, one for each pairing of a character with a book they narrate, and Tyrion Lannister has 4, every book but A Feast for Crows.
+`id` and `name` repeat on each of a character's rows, so the table can still be joined to the table of characters.
+
+### Exercise 9
+
+Count the point-of-view characters in each book. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: relational-data-and-json-9
+#| echo: false
+learnr2::question(
+  "Count the point-of-view characters in each book. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: relational-data-and-json-9-answer
+#| echo: true
+tibble(json = got_chars) |>
+  unnest_wider(json) |>
+  select(id, name, povBooks) |>
+  unnest_longer(povBooks) |>
+  count(povBooks)
+```
+
+###
+
+The counts run from 9 in A Game of Thrones to 18 in A Dance with Dragons.
+The books are in alphabetical order, which is not the order in which George R. R. Martin published them, from A Game of Thrones in 1996 to A Dance with Dragons in 2011.
+
+### Exercise 10
+
+**repurrrsive** also has `got_chars` as a JSON file. Replace the code in that chunk so that it prints the first 33 lines of that file as plain text. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: relational-data-and-json-10
+#| echo: false
+learnr2::question(
+  "repurrrsive also has got_chars as a JSON file. Replace the code in that chunk so that it prints the first 33 lines of that file as plain text. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: relational-data-and-json-10-answer
+#| echo: true
+read_lines(got_chars_json(), n_max = 33) |>
+  writeLines()
+```
+
+###
+
+JSON is short for **j**ava**s**cript **o**bject **n**otation and is the way that most web APIs return data.
+The file opens an array, `[`, whose first element is an object, `{`, for Theon Greyjoy, and his `titles` and `povBooks` are arrays inside that object.
+
+### Exercise 11
+
+Read the whole file into R as a list with **jsonlite**, without simplifying it, and show the structure of its first element, only the top level. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: relational-data-and-json-11
+#| echo: false
+learnr2::question(
+  "Read the whole file into R as a list with jsonlite, without simplifying it, and show the structure of its first element, only the top level. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: relational-data-and-json-11-answer
+#| echo: true
+read_json(got_chars_json())[[1]] |>
+  str(max.level = 1)
+```
+
+###
+
+An **array** is like an unnamed list, and is written with `[]`.
+So Theon's two titles come from the file as a list of 2 strings, where `got_chars` holds them as a character vector, shown as `<chr [2]>` in the list-columns you printed earlier.
+
+### Exercise 12
+
+Replace the code in that chunk with a bar chart of the number of point-of-view characters in each book, made from `got_chars`. Put the books on the y-axis. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: relational-data-and-json-12
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a bar chart of the number of point-of-view characters in each book, made from got_chars. Put the books on the y-axis. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: relational-data-and-json-12-answer
+#| echo: true
+#| fig-alt: "Horizontal bar chart of the count of point-of-view characters for each of five books, in alphabetical order from A Clash of Kings at the bottom to A Storm of Swords at the top. A Dance with Dragons has the longest bar, at about 18, and A Game of Thrones the shortest, at about 9."
+tibble(json = got_chars) |>
+  unnest_wider(json) |>
+  select(id, name, povBooks) |>
+  unnest_longer(povBooks) |>
+  ggplot(aes(y = povBooks)) +
+  geom_bar()
+```
+
+###
+
+**[ggplot2](https://ggplot2.tidyverse.org/)** sorts the books alphabetically, from A Clash of Kings at the bottom to A Storm of Swords at the top.
+A factor whose levels follow the order of publication would let the bars tell the story in order.
+
+### Exercise 13
+
+Improve the plot. Put the books in the order in which they were published, with A Game of Thrones (1996) at the top, then A Clash of Kings (1998), A Storm of Swords (2000), A Feast for Crows (2005), and A Dance with Dragons (2011). Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: relational-data-and-json-13
+#| echo: false
+learnr2::question(
+  "Improve the plot. Put the books in the order in which they were published, with A Game of Thrones (1996) at the top, then A Clash of Kings (1998), A Storm of Swords (2000), A Feast for Crows (2005), and A Dance with Dragons (2011). Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: relational-data-and-json-13-answer
+#| echo: true
+#| fig-alt: "Horizontal bar chart of the number of point-of-view characters in each of the first five books of A Song of Ice and Fire, in order of publication from top to bottom: 9 in A Game of Thrones, 10 in A Clash of Kings, 12 in A Storm of Swords, 12 in A Feast for Crows, and 18 in A Dance with Dragons. The fifth book has twice as many point-of-view characters as the first."
+tibble(json = got_chars) |>
+  unnest_wider(json) |>
+  select(id, name, povBooks) |>
+  unnest_longer(povBooks) |>
+  mutate(
+    povBooks = fct_relevel(
+      povBooks,
+      "A Game of Thrones", "A Clash of Kings", "A Storm of Swords",
+      "A Feast for Crows", "A Dance with Dragons"
+    )
+  ) |>
+  ggplot(aes(y = fct_rev(povBooks))) +
+  geom_bar() +
+  theme_minimal() +
+  labs(
+    title = "Point-of-View Characters in A Song of Ice and Fire",
+    subtitle = "The fifth book has 18 point-of-view characters, twice as many as the first",
+    x = "Point-of-view characters",
+    y = NULL,
+    caption = "Source: repurrrsive package, An API of Ice and Fire"
+  )
+```
+
+###
+
+A Storm of Swords and A Feast for Crows have 12 each, so most of the rise comes in the fifth book.
+If these case studies have whetted your appetite for more real-life rectangling, you can see a few more examples in `vignette("rectangling", package = "tidyr")`.
+
+## Summary
+
+This tutorial covered [Chapter 23: Hierarchical data](https://r4ds.hadley.nz/rectangling.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned what lists and list-columns are, how **tidyr** turns them into rows and columns, and how JSON, the format most web APIs use, maps onto R's lists.
+
+For more examples of rectangling, read **tidyr**'s [rectangling vignette](https://tidyr.tidyverse.org/articles/rectangling.html). For how **jsonlite** maps JSON onto R's data types, and why, read Jeroen Ooms's paper, [*The jsonlite Package: A Practical and Consistent Mapping Between JSON Data and R Objects*](https://arxiv.org/abs/1403.2805).
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/hierarchical-data/blob/main/analysis.qmd
+```
+
+###
+
+The chapter's third case study, `gmaps_cities`, holds the answers from Google's geocoding API for five cities, and reaching each city's latitude and longitude takes five rounds of unnesting.
+Its five cities give seven results, because Washington and Arlington each match two places.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/hierarchical-data/
+```
+
+###
+
+jsonlite has another important function called `fromJSON()`.
+We don't use it here because it performs automatic simplification (`simplifyVector = TRUE`).
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "hierarchical-data")
+```
