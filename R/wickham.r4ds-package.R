@@ -22,6 +22,7 @@
 #'   \item \strong{Layers} (layers): Chapter 9 --- aesthetic mappings, geoms, facets, stats, position adjustments, coordinate systems
 #'   \item \strong{Exploratory Data Analysis} (exploratory-data-analysis): Chapter 10 --- variation, unusual values, missing values, covariation of categorical and numerical variables, overplotting and 2d bins, removing a relationship with a model
 #'   \item \strong{Communication} (communication): Chapter 11 --- labels, annotations, ggrepel, scales and guides, log and viridis scales, themes, patchwork layouts
+#'   \item \strong{Numbers} (numbers): Chapter 13 --- counts and weighted counts, recycling, modular arithmetic, ranks, center, quantiles, spread, distributions, and positions
 #' }
 #'
 #' @section Running Tutorials:

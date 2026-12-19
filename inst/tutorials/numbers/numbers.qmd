@@ -1,0 +1,1077 @@
+---
+title: "Numbers"
+subtitle: "Counts, transformations, and summaries of numbers, a cancelled 17-mile flight at 1 a.m., and why the median delay sat below the mean on every day of 2013."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 13
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(nycflights13)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 13: Numbers](https://r4ds.hadley.nz/numbers.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to count, transform, and summarize numbers with **[dplyr](https://dplyr.tidyverse.org/)** and base R: counts and weighted counts, recycling, modular arithmetic, ranks, and summaries of center, spread, and position.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `numbers`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Numbers"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named numbers. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Numbers\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+readr provides two useful functions for parsing strings into numbers: `parse_double()` and `parse_number()`.
+Use `parse_number()` when the string contains non-numeric text that you want to ignore.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)** and **[nycflights13](https://github.com/hadley/nycflights13)**, with `#| message: false` so the startup messages stay out of the rendered page. Install either one if you do not have it. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse and nycflights13, with #| message: false so the startup messages stay out of the rendered page. Install either one if you do not have it. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(nycflights13)
+```
+
+###
+
+This chapter mostly uses functions from base R, which are available without loading any packages.
+But we still need the tidyverse because we'll use these base R functions inside of tidyverse functions like `mutate()` and `filter()`.
+
+## Counts and transformations
+
+This topic counts the flights that left New York City in 2013, by destination, by plane, and by month, and then splits each scheduled departure time into an hour and a minute.
+It ends by asking at what hour of the day a flight is most likely to be cancelled.
+
+### Exercise 1
+
+Add a chunk that counts the flights to each destination, with the most common destination first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: counts-and-transformations-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that counts the flights to each destination, with the most common destination first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: counts-and-transformations-1-answer
+#| echo: true
+flights |> count(dest, sort = TRUE)
+```
+
+###
+
+It's surprising how much data science you can do with just counts and a little basic arithmetic, so dplyr strives to make counting as easy as possible with `count()`.
+Chicago O'Hare (`ORD`), with 17,283 flights, edges out Atlanta (`ATL`), with 17,215, as the most common of the 105 destinations.
+
+### Exercise 2
+
+Replace the code in that chunk so that, for each destination, it computes the number of flights and the average arrival delay, ignoring missing values. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: counts-and-transformations-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that, for each destination, it computes the number of flights and the average arrival delay, ignoring missing values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: counts-and-transformations-2-answer
+#| echo: true
+flights |>
+  group_by(dest) |>
+  summarize(
+    n = n(),
+    delay = mean(arr_delay, na.rm = TRUE)
+  )
+```
+
+###
+
+`n()` is a special summary function that doesn't take any arguments and instead accesses information about the "current" group.
+Anchorage (`ANC`) got only 8 flights, and they arrived on average 2.5 minutes early.
+
+### Exercise 3
+
+Add a column with the number of different carriers that fly to each destination, and sort the destinations from the most carriers to the fewest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: counts-and-transformations-3
+#| echo: false
+learnr2::question(
+  "Add a column with the number of different carriers that fly to each destination, and sort the destinations from the most carriers to the fewest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: counts-and-transformations-3-answer
+#| echo: true
+flights |>
+  group_by(dest) |>
+  summarize(
+    n = n(),
+    delay = mean(arr_delay, na.rm = TRUE),
+    carriers = n_distinct(carrier)
+  ) |>
+  arrange(desc(carriers))
+```
+
+###
+
+`n_distinct(x)` counts the number of distinct (unique) values of one or more variables.
+Five destinations, `ATL`, `BOS`, `CLT`, `ORD`, and `TPA`, are served by seven carriers each, the most of any.
+
+### Exercise 4
+
+Replace the code in that chunk so that it computes the total distance flown by each plane, identified by its tail number, from the most miles to the fewest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: counts-and-transformations-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it computes the total distance flown by each plane, identified by its tail number, from the most miles to the fewest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: counts-and-transformations-4-answer
+#| echo: true
+flights |> count(tailnum, wt = distance, sort = TRUE)
+```
+
+###
+
+A weighted count is a sum.
+The top row is not a plane at all: its 1,784,167 miles belong to the flights with no tail number, `NA`.
+
+### Exercise 5
+
+Replace the code in that chunk so that it keeps only the flights with no tail number, and computes how many there are and how many of them are missing a departure time. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: counts-and-transformations-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it keeps only the flights with no tail number, and computes how many there are and how many of them are missing a departure time. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: counts-and-transformations-5-answer
+#| echo: true
+flights |>
+  filter(is.na(tailnum)) |>
+  summarize(
+    n = n(),
+    n_cancelled = sum(is.na(dep_time))
+  )
+```
+
+###
+
+You can count missing values by combining `sum()` and `is.na()`.
+All 2,512 flights with no tail number are missing a departure time, so they were cancelled, and their 1,784,167 miles were never flown.
+
+### Exercise 6
+
+Replace the code in that chunk so that it keeps the flights in January and February, and counts the flights in each of those two months. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: counts-and-transformations-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it keeps the flights in January and February, and counts the flights in each of those two months. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: counts-and-transformations-6-answer
+#| echo: true
+flights |>
+  filter(month %in% c(1, 2)) |>
+  count(month)
+```
+
+###
+
+January had 27,004 flights and February 24,951.
+R handles mismatched lengths by **recycling,** or repeating, the short vector.
+
+### Exercise 7
+
+Change the filter so that it compares `month` to `c(1, 2)` with `==` instead, a common mistake. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: counts-and-transformations-7
+#| echo: false
+learnr2::question(
+  "Change the filter so that it compares month to c(1, 2) with == instead, a common mistake. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: counts-and-transformations-7-answer
+#| echo: true
+flights |>
+  filter(month == c(1, 2)) |>
+  count(month)
+```
+
+###
+
+Because of the recycling rules it finds flights in odd numbered rows that departed in January and flights in even numbered rows that departed in February.
+So each month keeps exactly half its flights, 13,502 of January's 27,004 and 12,475 of February's 24,951, and R gives no warning.
+
+### Exercise 8
+
+Replace the code in that chunk so that it splits `sched_dep_time`, such as 515 for 5:15 a.m., into an hour column and a minute column, and keeps only those three columns. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: counts-and-transformations-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it splits sched_dep_time, such as 515 for 5:15 a.m., into an hour column and a minute column, and keeps only those three columns. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: counts-and-transformations-8-answer
+#| echo: true
+flights |>
+  mutate(
+    hour = sched_dep_time %/% 100,
+    minute = sched_dep_time %% 100,
+    .keep = "used"
+  )
+```
+
+###
+
+Modular arithmetic is the technical name for the type of math you did before you learned about decimal places, i.e. division that yields a whole number and a remainder.
+A `sched_dep_time` of 558, in row 6, is 5:58 a.m.: integer division by 100 gives the hour, 5, and the remainder gives the minute, 58.
+
+### Exercise 9
+
+Replace the code in that chunk so that, for each scheduled departure hour, it computes the proportion of flights that were cancelled and the number of flights. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: counts-and-transformations-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that, for each scheduled departure hour, it computes the proportion of flights that were cancelled and the number of flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: counts-and-transformations-9-answer
+#| echo: true
+flights |>
+  group_by(hour = sched_dep_time %/% 100) |>
+  summarize(prop_cancelled = mean(is.na(dep_time)), n = n())
+```
+
+###
+
+The proportion cancelled rises from 0.5% of the 1,953 flights scheduled at 5 a.m. to 4.0% of the 21,441 scheduled at 7 p.m.
+Hour 1 has a single flight, and its proportion is 1, so that flight was cancelled.
+
+### Exercise 10
+
+Replace the code in that chunk so that it shows the flights scheduled to leave between 1:00 and 1:59 a.m. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: counts-and-transformations-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the flights scheduled to leave between 1:00 and 1:59 a.m. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: counts-and-transformations-10-answer
+#| echo: true
+flights |>
+  filter(sched_dep_time %/% 100 == 1)
+```
+
+###
+
+The one flight was US Airways (`US`) flight 1632, a 17-mile hop from Newark (`EWR`) to LaGuardia (`LGA`) scheduled for 1:06 a.m. on July 27, and it never left.
+Its tail number is missing too, like those of the other 2,511 cancelled flights you found earlier.
+
+### Exercise 11
+
+Replace the code in that chunk with a plot of the proportion of flights cancelled against the scheduled departure hour, leaving out hour 1. Draw a grey line through a point for each hour, with the size of each point showing the number of flights. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: counts-and-transformations-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a plot of the proportion of flights cancelled against the scheduled departure hour, leaving out hour 1. Draw a grey line through a point for each hour, with the size of each point showing the number of flights. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: counts-and-transformations-11-answer
+#| echo: true
+#| fig-alt: "Line plot of prop_cancelled against hour, from 5 to 23, with a point at each hour sized by n. The proportion rises from about 0.005 at hour 5 to about 0.04 at hour 19, then falls to about 0.012 at hour 23."
+flights |>
+  group_by(hour = sched_dep_time %/% 100) |>
+  summarize(prop_cancelled = mean(is.na(dep_time)), n = n()) |>
+  filter(hour > 1) |>
+  ggplot(aes(x = hour, y = prop_cancelled)) +
+  geom_line(color = "grey50") +
+  geom_point(aes(size = n))
+```
+
+###
+
+Leaving out hour 1 matters: its one cancelled flight, at a proportion of 1, would have stretched the y-axis to about 25 times the height of the 7 p.m. peak.
+The smallest points, at 5 a.m. and 11 p.m., with 1,953 and 1,061 flights, are the hours whose proportions rest on the least data.
+
+### Exercise 12
+
+Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the proportions as percentages and the numbers of flights with commas, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: counts-and-transformations-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the proportions as percentages and the numbers of flights with commas, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: counts-and-transformations-12-answer
+#| echo: true
+#| fig-alt: "Line plot of the percentage of flights cancelled by scheduled departure hour, from 5 a.m. to 11 p.m., with points sized by the number of flights. Cancellations climb through the day from about 0.5% at 5 a.m. to 4% at 7 p.m., then fall to about 1% at 11 p.m."
+flights |>
+  group_by(hour = sched_dep_time %/% 100) |>
+  summarize(prop_cancelled = mean(is.na(dep_time)), n = n()) |>
+  filter(hour > 1) |>
+  ggplot(aes(x = hour, y = prop_cancelled)) +
+  geom_line(color = "grey50") +
+  geom_point(aes(size = n)) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_size_continuous(labels = scales::label_comma()) +
+  theme_minimal() +
+  labs(
+    title = "Cancelled Flights from New York City by Scheduled Departure Hour",
+    subtitle = "Cancellations climb through the day to 4% at 7 p.m., then fall",
+    x = "Scheduled departure hour (24-hour clock)",
+    y = "Flights cancelled",
+    size = "Flights",
+    caption = "Source: nycflights13 package, Bureau of Transportation Statistics, 2013"
+  )
+```
+
+###
+
+Late-night flights are much less likely to be cancelled: 1.2% of the 1,061 flights scheduled at 11 p.m., against 4.0% of those at 7 p.m.
+The busiest hour, 8 a.m., had 27,242 flights, and only 1.6% of them were cancelled.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Plot cancellations by hour of the day
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: counts-and-transformations-13
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Plot cancellations by hour of the day In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+4f1b2d7 (HEAD -> main, origin/main) Plot cancellations by hour of the day
+3b7a9f0 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+Base R provides `cumsum()`, `cumprod()`, `cummin()`, `cummax()` for running, or cumulative, sums, products, mins and maxes.
+If you need more complex rolling or sliding aggregates, try the [slider](https://slider.r-lib.org/) package.
+
+## Numeric summaries
+
+This topic ranks flights by their delays and summarizes each day's delays by their center, their spread, their shape, and their positions.
+It ends by comparing two measures of the center, the mean and the median, on every day of 2013.
+
+### Exercise 1
+
+Start a new chunk that ranks the flights by departure delay, with the longest delay ranked 1, and keeps the 10 most delayed flights, sorted by rank, with the rank and the delay as the first two columns. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: numeric-summaries-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that ranks the flights by departure delay, with the longest delay ranked 1, and keeps the 10 most delayed flights, sorted by rank, with the rank and the delay as the first two columns. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: numeric-summaries-1-answer
+#| echo: true
+flights |>
+  mutate(rank = min_rank(desc(dep_delay))) |>
+  filter(rank <= 10) |>
+  arrange(rank) |>
+  relocate(rank, dep_delay)
+```
+
+###
+
+dplyr provides a number of ranking functions inspired by SQL, but you should always start with `dplyr::min_rank()`.
+The longest delay, 1,301 minutes, or almost 22 hours, belongs to Hawaiian Airlines (`HA`) flight 51 on January 9.
+
+### Exercise 2
+
+Replace the code in that chunk so that, for each day of 2013, it computes the mean and the median departure delay, ignoring missing values, and the number of flights. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: numeric-summaries-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that, for each day of 2013, it computes the mean and the median departure delay, ignoring missing values, and the number of flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: numeric-summaries-2-answer
+#| echo: true
+flights |>
+  summarize(
+    mean = mean(dep_delay, na.rm = TRUE),
+    median = median(dep_delay, na.rm = TRUE),
+    n = n(),
+    .by = c(year, month, day)
+  )
+```
+
+###
+
+Depending on the shape of the distribution of the variable you're interested in, mean or median might be a better measure of center.
+On January 1, the mean delay was 11.5 minutes, but the median was -1, so at least half the flights left a minute or more early.
+
+### Exercise 3
+
+Add columns with the maximum departure delay and the 95% quantile of departure delays for each day. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: numeric-summaries-3
+#| echo: false
+learnr2::question(
+  "Add columns with the maximum departure delay and the 95% quantile of departure delays for each day. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: numeric-summaries-3-answer
+#| echo: true
+flights |>
+  summarize(
+    mean = mean(dep_delay, na.rm = TRUE),
+    median = median(dep_delay, na.rm = TRUE),
+    n = n(),
+    max = max(dep_delay, na.rm = TRUE),
+    q95 = quantile(dep_delay, 0.95, na.rm = TRUE),
+    .by = c(year, month, day)
+  )
+```
+
+###
+
+For the `flights` data, you might want to look at the 95% quantile of delays rather than the maximum, because it will ignore the 5% of most delayed flights which can be quite extreme.
+On January 9, the maximum was 1,301 minutes, the flight you ranked first, while the 95% quantile was only 27.2.
+
+### Exercise 4
+
+Replace the code in that chunk so that, for each pair of origin and destination, it computes the interquartile range of the distance, which is the range that holds the middle half of the values, and the number of flights. Keep only the pairs whose interquartile range is above zero. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: numeric-summaries-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that, for each pair of origin and destination, it computes the interquartile range of the distance, which is the range that holds the middle half of the values, and the number of flights. Keep only the pairs whose interquartile range is above zero. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: numeric-summaries-4-answer
+#| echo: true
+flights |>
+  summarize(
+    distance_iqr = IQR(distance),
+    n = n(),
+    .by = c(origin, dest)
+  ) |>
+  filter(distance_iqr > 0)
+```
+
+###
+
+You might expect the spread of the distance between origin and destination to be zero, since airports are always in the same place.
+Two routes break that rule, and both go to `EGE`, the [Eagle County Regional Airport](https://en.wikipedia.org/wiki/Eagle_County_Regional_Airport) in Colorado: one from Newark and one from JFK.
+
+### Exercise 5
+
+Replace the code in that chunk so that it counts the flights to `EGE` by month, origin, and distance. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: numeric-summaries-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it counts the flights to EGE by month, origin, and distance. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: numeric-summaries-5-answer
+#| echo: true
+flights |>
+  filter(dest == "EGE") |>
+  count(month, origin, distance)
+```
+
+###
+
+From March on, both routes are exactly one mile shorter than in January and February: 1,725 miles instead of 1,726 from Newark, and 1,746 instead of 1,747 from JFK.
+Flights to `EGE` run only from December to April, the ski season in the Colorado Rockies.
+
+### Exercise 6
+
+Replace the code in that chunk with a histogram of departure delays, with bins 15 minutes wide. Add `#| warning: false` to the chunk, since the 8,255 cancelled flights have no delay. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: numeric-summaries-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a histogram of departure delays, with bins 15 minutes wide. Add #| warning: false to the chunk, since the 8,255 cancelled flights have no delay. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: numeric-summaries-6-answer
+#| echo: true
+#| fig-alt: "Histogram of dep_delay with bins 15 minutes wide. One bar at zero, with about 200,000 flights, towers over the rest, and the bars past a few hours of delay are too short to see, though the x-axis runs to about 1,300 minutes."
+#| warning: false
+ggplot(flights, aes(x = dep_delay)) +
+  geom_histogram(binwidth = 15)
+```
+
+###
+
+The distribution is so skewed that we have to zoom in to see the bulk of the data.
+The tallest bar, for delays within 7.5 minutes of zero, holds 204,250 flights, while no bar past four hours holds more than 255.
+
+### Exercise 7
+
+Keep only the flights that left less than two hours late, and make the bins 5 minutes wide. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: numeric-summaries-7
+#| echo: false
+learnr2::question(
+  "Keep only the flights that left less than two hours late, and make the bins 5 minutes wide. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: numeric-summaries-7-answer
+#| echo: true
+#| fig-alt: "Histogram of dep_delay for flights less than two hours late, with bins 5 minutes wide. The peak, at about 110,000 flights, sits just below zero, and the bars fall steeply to the right."
+#| warning: false
+flights |>
+  filter(dep_delay < 120) |>
+  ggplot(aes(x = dep_delay)) +
+  geom_histogram(binwidth = 5)
+```
+
+###
+
+The tallest bar, for flights that left from 7.5 to 2.5 minutes early, holds 111,111 flights, so the most common outcome is a flight that leaves a few minutes early.
+This suggests that the mean is unlikely to be a good summary and we might prefer the median instead.
+
+### Exercise 8
+
+Replace the histogram with one frequency polygon for each day of the year, of the delays under two hours, with bins 5 minutes wide. Draw all 365 on the same axes, and make them mostly transparent. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: numeric-summaries-8
+#| echo: false
+learnr2::question(
+  "Replace the histogram with one frequency polygon for each day of the year, of the delays under two hours, with bins 5 minutes wide. Draw all 365 on the same axes, and make them mostly transparent. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: numeric-summaries-8-answer
+#| echo: true
+#| fig-alt: "Frequency polygons of dep_delay, one for each of the 365 days, drawn faintly on top of each other. They overlap in a thick dark band, each peaking just below zero and falling steeply to the right."
+#| warning: false
+flights |>
+  filter(dep_delay < 120) |>
+  ggplot(aes(x = dep_delay, group = interaction(day, month))) +
+  geom_freqpoly(binwidth = 5, alpha = 1 / 5)
+```
+
+###
+
+It's also a good idea to check that distributions for subgroups resemble the whole.
+The distributions seem to follow a common pattern, suggesting it's fine to use the same summary for each day.
+
+### Exercise 9
+
+Replace the code in that chunk so that it finds the first, fifth, and last departure time of each day, ignoring cancelled flights. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: numeric-summaries-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it finds the first, fifth, and last departure time of each day, ignoring cancelled flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: numeric-summaries-9-answer
+#| echo: true
+#| warning: false
+flights |>
+  summarize(
+    first_dep = first(dep_time, na_rm = TRUE),
+    fifth_dep = nth(dep_time, 5, na_rm = TRUE),
+    last_dep = last(dep_time, na_rm = TRUE),
+    .by = c(year, month, day)
+  )
+```
+
+###
+
+On January 2, the first departure is 42, or 12:42 a.m., because `flights` sorts each day's rows by departure time, and a flight scheduled for 11:59 p.m. that night left 43 minutes late.
+The `order_by` argument of `first()`, `nth()`, and `last()` puts the rows in another order, such as by scheduled departure time.
+
+### Exercise 10
+
+Replace the code in that chunk with a scatterplot of the median departure delay of each day against its mean departure delay. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: numeric-summaries-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a scatterplot of the median departure delay of each day against its mean departure delay. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: numeric-summaries-10-answer
+#| echo: true
+#| fig-alt: "Scatterplot of median against mean, one point for each day. The means run from about 0 to about 85 minutes and the medians from about -5 to about 60, with most points clustered at means below 20 and medians near zero."
+#| warning: false
+flights |>
+  summarize(
+    mean = mean(dep_delay, na.rm = TRUE),
+    median = median(dep_delay, na.rm = TRUE),
+    .by = c(year, month, day)
+  ) |>
+  ggplot(aes(x = mean, y = median)) +
+  geom_point()
+```
+
+###
+
+The median delay is always smaller than the mean delay because flights sometimes leave multiple hours late, but never leave multiple hours early.
+The point farthest to the upper right is March 8, with a mean delay of 83.5 minutes and a median of 58.
+
+### Exercise 11
+
+Add a grey line, drawn beneath the points, that marks where the median equals the mean. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: numeric-summaries-11
+#| echo: false
+learnr2::question(
+  "Add a grey line, drawn beneath the points, that marks where the median equals the mean. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: numeric-summaries-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of median against mean, one point for each day, with a grey diagonal line where the median equals the mean. Every point lies below the line."
+#| warning: false
+flights |>
+  summarize(
+    mean = mean(dep_delay, na.rm = TRUE),
+    median = median(dep_delay, na.rm = TRUE),
+    .by = c(year, month, day)
+  ) |>
+  ggplot(aes(x = mean, y = median)) +
+  geom_abline(slope = 1, intercept = 0, color = "grey60") +
+  geom_point()
+```
+
+###
+
+All 365 points fall below the line: on every day, the mean delay is at least 3 minutes more than the median.
+For example, for symmetric distributions we generally report the mean while for skewed distributions we usually report the median.
+
+### Exercise 12
+
+Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: numeric-summaries-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: numeric-summaries-12-answer
+#| echo: true
+#| fig-alt: "Scatterplot of the median against the mean daily departure delay, in minutes, one point for each day of 2013, with a grey line where the two are equal. Every point lies below the line, so on every day the median delay was below the mean."
+#| warning: false
+flights |>
+  summarize(
+    mean = mean(dep_delay, na.rm = TRUE),
+    median = median(dep_delay, na.rm = TRUE),
+    .by = c(year, month, day)
+  ) |>
+  ggplot(aes(x = mean, y = median)) +
+  geom_abline(slope = 1, intercept = 0, color = "grey60") +
+  geom_point() +
+  theme_minimal() +
+  labs(
+    title = "Mean and Median Daily Departure Delay from New York City",
+    subtitle = "On every day of 2013, the median delay was below the mean",
+    x = "Mean departure delay (minutes)",
+    y = "Median departure delay (minutes)",
+    caption = "Source: nycflights13 package, Bureau of Transportation Statistics, 2013"
+  )
+```
+
+###
+
+On 290 of the 365 days, the mean delay was 20 minutes or less, and on each of those days the median was between -5 and 5 minutes.
+Don't be afraid to explore your own custom summaries specifically tailored for the data that you're working with.
+
+## Summary
+
+This tutorial covered [Chapter 13: Numbers](https://r4ds.hadley.nz/numbers.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how to count, transform, and summarize numbers with **dplyr** and base R: counts and weighted counts, recycling, modular arithmetic, ranks, and summaries of center, spread, and position.
+
+For rolling and sliding summaries, such as a seven-day average, see the [slider](https://slider.r-lib.org/) package. For ranks, offsets, and cumulative summaries in one place, read the **dplyr** article [Window functions](https://dplyr.tidyverse.org/articles/window-functions.html).
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/numbers/blob/main/analysis.qmd
+```
+
+###
+
+`round()` uses what's known as "round half to even" or Banker's rounding: if a number is half way between two integers, it will be rounded to the **even** integer.
+This is a good strategy because it keeps the rounding unbiased: half of all 0.5s are rounded up, and half are rounded down.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/numbers/
+```
+
+###
+
+Logarithms are an incredibly useful transformation for dealing with data that ranges across multiple orders of magnitude and converting exponential growth to linear growth.
+We recommend using `log2()` or `log10()`.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "numbers")
+```
