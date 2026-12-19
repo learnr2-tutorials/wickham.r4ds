@@ -1,0 +1,1156 @@
+---
+title: "Layers"
+subtitle: "Aesthetics, geoms, facets, stats, position adjustments, and coordinate systems, why the two-seaters beat the trend, and why the best-cut diamonds are the cheapest."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 9
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(ggthemes)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 9: Layers](https://r4ds.hadley.nz/layers.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn the layers of the grammar of graphics that **[ggplot2](https://ggplot2.tidyverse.org/)** uses to build every plot: aesthetic mappings, geoms, facets, stats, position adjustments, and coordinate systems.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `layers`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Layers"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named layers. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Layers\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+The grammar of graphics is based on the insight that you can uniquely describe *any* plot as a combination of a dataset, a geom, a set of mappings, a stat, a position adjustment, a coordinate system, a faceting scheme, and a theme.
+If you'd like to learn more about the theoretical underpinnings of ggplot2, you might enjoy reading "[The Layered Grammar of Graphics](https://vita.had.co.nz/papers/layered-grammar.pdf)", the scientific paper that describes the theory of ggplot2 in detail.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)** and **[ggthemes](https://jrnold.github.io/ggthemes/)**, with `#| message: false` so the startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse and ggthemes, with #| message: false so the startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(ggthemes)
+```
+
+###
+
+Both datasets in this tutorial, `mpg` and `diamonds`, come with **ggplot2**, so loading the tidyverse loads them too.
+**ggthemes** supplies the colorblind-safe palette for the finished plots.
+
+## Aesthetics, geoms, and facets
+
+This topic maps the variables of `mpg` to aesthetics, draws them with different geoms, and splits them into facets.
+It finds the cars that get far better highway mileage than their engine size predicts.
+
+### Exercise 1
+
+Start a new chunk that prints `mpg`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that prints mpg. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: aesthetics-geoms-and-facets-1-answer
+#| echo: true
+mpg
+```
+
+###
+
+`mpg` has 234 rows and 11 columns, among them `displ`, the engine size in liters, and `hwy`, the highway fuel efficiency in miles per gallon.
+A car with a low fuel efficiency consumes more fuel than a car with a high fuel efficiency when they travel the same distance.
+
+### Exercise 2
+
+In the R Terminal, run `?ggplot2::mpg`. Copy and paste the Description section.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-2
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?ggplot2::mpg. Copy and paste the Description section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Description:
+
+     This dataset contains a subset of the fuel economy data that the
+     EPA makes available on <https://fueleconomy.gov/>. It contains
+     only models which had a new release every year between 1999 and
+     2008 - this was used as a proxy for the popularity of the car.
+```
+
+###
+
+So `mpg` covers only 38 models, each in 1999 and in 2008, with 117 rows from each year.
+It is not a sample of every car on the road, and what it shows may not hold for the models it leaves out.
+
+### Exercise 3
+
+Replace the code in that chunk so that it counts the cars of each class. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it counts the cars of each class. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: aesthetics-geoms-and-facets-3-answer
+#| echo: true
+mpg |>
+  count(class)
+```
+
+###
+
+There are seven classes, from 5 two-seaters to 62 SUVs.
+The five two-seaters are few enough to get lost among 234 cars, unless something makes them stand out.
+
+### Exercise 4
+
+Replace the code in that chunk with a scatterplot of highway mileage against engine size, with engine size on the x-axis and each point colored by the car's class. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a scatterplot of highway mileage against engine size, with engine size on the x-axis and each point colored by the car's class. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: aesthetics-geoms-and-facets-4-answer
+#| echo: true
+#| fig-alt: "Scatterplot of hwy against displ, with points colored by class. Highway mileage falls as engine size grows, but a few 2seater points at the right, with engines over 5.5 liters, sit higher than the other cars with big engines."
+ggplot(mpg, aes(x = displ, y = hwy, color = class)) +
+  geom_point()
+```
+
+###
+
+Once you map an aesthetic, ggplot2 takes care of the rest.
+It selects a reasonable scale to use with the aesthetic, and it constructs a legend that explains the mapping between levels and values.
+
+### Exercise 5
+
+Change the plot so that the class of each car is shown by the shape of its point instead of its color. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-5
+#| echo: false
+learnr2::question(
+  "Change the plot so that the class of each car is shown by the shape of its point instead of its color. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: aesthetics-geoms-and-facets-5-answer
+#| echo: true
+#| fig-alt: "Scatterplot of hwy against displ, with a different point shape for each class from 2seater to subcompact. The legend lists suv with no shape, and no SUVs are drawn."
+ggplot(mpg, aes(x = displ, y = hwy, shape = class)) +
+  geom_point()
+```
+
+###
+
+Since ggplot2 will only use six shapes at a time, by default, additional groups will go unplotted when you use the shape aesthetic.
+The second warning is related -- there are 62 SUVs in the dataset and they're not plotted.
+
+### Exercise 6
+
+Replace the points with a smooth line fitted to the data, so that the plot shows the trend in highway mileage as engine size grows. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-6
+#| echo: false
+learnr2::question(
+  "Replace the points with a smooth line fitted to the data, so that the plot shows the trend in highway mileage as engine size grows. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: aesthetics-geoms-and-facets-6-answer
+#| echo: true
+#| fig-alt: "Smooth curve of hwy against displ with a gray band around it. The curve falls from about 33 at 1.6 liters to about 17 at 5 liters, then rises to about 24 at 7 liters, where the band widens."
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_smooth()
+```
+
+###
+
+Geoms are the fundamental building blocks of ggplot2.
+You can completely transform the look of your plot by changing its geom, and different geoms can reveal different features of your data.
+
+### Exercise 7
+
+Change the plot so that it draws the cars as points and one smooth line for each drive train, each line with its own line type, and with both the points and the lines colored by drive train. Add `#| message: false` to the chunk, so that the message about the method and formula no longer appears. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-7
+#| echo: false
+learnr2::question(
+  "Change the plot so that it draws the cars as points and one smooth line for each drive train, each line with its own line type, and with both the points and the lines colored by drive train. Add #| message: false to the chunk, so that the message about the method and formula no longer appears. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: aesthetics-geoms-and-facets-7-answer
+#| echo: true
+#| fig-alt: "Scatterplot of hwy against displ, with points and smooth curves colored by drv, 4, f, and r, and each curve in its own line type. The front-wheel drive cars have the smallest engines and the highest mileage, and the curve for rear-wheel drive rises at the right."
+#| message: false
+ggplot(mpg, aes(x = displ, y = hwy, color = drv)) +
+  geom_point() +
+  geom_smooth(aes(linetype = drv))
+```
+
+###
+
+Here, `4` stands for four-wheel drive, `f` for front-wheel drive, and `r` for rear-wheel drive.
+The line for rear-wheel drive rises at the right, toward a few cars with engines over 5.5 liters that get more than 20 miles per gallon.
+
+### Exercise 8
+
+Change the plot so that the points are colored by class, with one smooth line for all the cars. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-8
+#| echo: false
+learnr2::question(
+  "Change the plot so that the points are colored by class, with one smooth line for all the cars. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: aesthetics-geoms-and-facets-8-answer
+#| echo: true
+#| fig-alt: "Scatterplot of hwy against displ, with points colored by class and one smooth curve for all the cars. The curve falls until about 5 liters, then rises toward five 2seater points at the upper right."
+#| message: false
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point(aes(color = class)) +
+  geom_smooth()
+```
+
+###
+
+If you place mappings in a geom function, ggplot2 will treat them as local mappings for the layer.
+The five points at the upper right, with engines of 5.7 liters or more and 23 to 26 miles per gallon, are all two-seaters, and they pull the line up.
+
+### Exercise 9
+
+Replace the code in that chunk so that it shows the rows of `mpg` for the two-seater cars. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the rows of mpg for the two-seater cars. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: aesthetics-geoms-and-facets-9-answer
+#| echo: true
+#| message: false
+mpg |>
+  filter(class == "2seater")
+```
+
+###
+
+All five two-seaters are Chevrolet Corvettes, two from 1999 and three from 2008.
+The other cars with engines of 5.6 liters or more, all SUVs and pickups, get only 14 to 18 miles per gallon on the highway.
+
+### Exercise 10
+
+Replace the code in that chunk with a scatterplot of highway mileage against engine size in which every car is a black point, and the two-seaters are drawn again in red, each inside a larger, open red circle. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a scatterplot of highway mileage against engine size in which every car is a black point, and the two-seaters are drawn again in red, each inside a larger, open red circle. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: aesthetics-geoms-and-facets-10-answer
+#| echo: true
+#| fig-alt: "Scatterplot of hwy against displ with every car as a black point. Five points at the right, with engines from 5.7 to 7 liters and highway mileage from 23 to 26, are red and circled in red."
+#| message: false
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point() +
+  geom_point(
+    data = mpg |> filter(class == "2seater"),
+    color = "red"
+  ) +
+  geom_point(
+    data = mpg |> filter(class == "2seater"),
+    shape = "circle open", size = 3, color = "red"
+  )
+```
+
+###
+
+You can use the same idea to specify different `data` for each layer.
+The local data argument in `geom_point()` overrides the global data argument in `ggplot()` for that layer only.
+
+### Exercise 11
+
+Replace the plot with a scatterplot of highway mileage against engine size, split into panels, with one row of panels for each drive train and one column for each number of cylinders. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-11
+#| echo: false
+learnr2::question(
+  "Replace the plot with a scatterplot of highway mileage against engine size, split into panels, with one row of panels for each drive train and one column for each number of cylinders. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: aesthetics-geoms-and-facets-11-answer
+#| echo: true
+#| fig-alt: "Scatterplot of hwy against displ in a grid of panels, with rows for the drive trains 4, f, and r, and columns for 4, 5, 6, and 8 cylinders. Three panels are empty: four-wheel drive with 5 cylinders, and rear-wheel drive with 4 or 5."
+#| message: false
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point() +
+  facet_grid(drv ~ cyl)
+```
+
+###
+
+The three empty panels are combinations that no car in `mpg` has: four-wheel drive with 5 cylinders, and rear-wheel drive with 4 or 5.
+By default each of the facets share the same scale and range for x and y axes.
+
+### Exercise 12
+
+Replace the faceted plot with a scatterplot of highway mileage against engine size, with the points colored by class and one smooth line for all the cars. Add a small amount of random noise to the position of each point, so that cars with the same values no longer sit on top of each other. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-12
+#| echo: false
+learnr2::question(
+  "Replace the faceted plot with a scatterplot of highway mileage against engine size, with the points colored by class and one smooth line for all the cars. Add a small amount of random noise to the position of each point, so that cars with the same values no longer sit on top of each other. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: aesthetics-geoms-and-facets-12-answer
+#| echo: true
+#| fig-alt: "Jittered scatterplot of hwy against displ, with points colored by class and one smooth curve for all the cars. The points no longer sit on a grid, and the curve falls until about 5 liters, then rises toward the 2seater points."
+#| message: false
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point(aes(color = class), position = "jitter") +
+  geom_smooth()
+```
+
+###
+
+The underlying values of `hwy` and `displ` are rounded so the points appear on a grid and many points overlap each other.
+Without the noise, the 234 cars show as only 126 points, and 10 cars share the single point for an engine of 2 liters and 29 miles per gallon.
+
+### Exercise 13
+
+Improve the plot. Add a title, axis labels with units, a legend titled "Class" whose labels read the way people say them, such as "Two-seater" and "SUV", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-13
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, a legend titled \"Class\" whose labels read the way people say them, such as \"Two-seater\" and \"SUV\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: aesthetics-geoms-and-facets-13-answer
+#| echo: true
+#| fig-alt: "Scatterplot of highway fuel efficiency in miles per gallon against engine size in liters, with jittered points colored by class and one smooth curve. Cars with bigger engines get fewer miles per gallon, except the two-seaters at the upper right."
+#| message: false
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point(aes(color = class), position = "jitter") +
+  geom_smooth() +
+  scale_color_colorblind(
+    labels = c(
+      "Two-seater", "Compact", "Midsize", "Minivan",
+      "Pickup", "Subcompact", "SUV"
+    )
+  ) +
+  theme_minimal() +
+  labs(
+    title = "Highway Fuel Efficiency and Engine Size of Cars",
+    subtitle = "Cars with bigger engines get fewer miles per gallon, except the two-seaters",
+    x = "Engine size (liters)",
+    y = "Highway fuel efficiency (mpg)",
+    color = "Class",
+    caption = "Source: ggplot2 package, EPA fueleconomy.gov, 1999 and 2008"
+  )
+```
+
+###
+
+Adding randomness seems like a strange way to improve your plot, but while it makes your graph less accurate at small scales, it makes your graph *more* revealing at large scales.
+The line turns up at the right only because of the five Corvettes, and without them it would stay near 17 miles per gallon for the biggest engines.
+
+### Exercise 14
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Plot highway mileage against engine size
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: aesthetics-geoms-and-facets-14
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Plot highway mileage against engine size In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+5c1e9a2 (HEAD -> main, origin/main) Plot highway mileage against engine size
+a73d04f Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+ggplot2 provides more than 40 geoms but these don't cover all possible plots one could make.
+For example, the **ggridges** package ([https://wilkelab.org/ggridges](https://wilkelab.org/ggridges/){.uri}) is useful for making ridgeline plots, which can be useful for visualizing the density of a numerical variable for different levels of a categorical variable.
+
+## Stats, positions, and coordinates
+
+Many graphs, like scatterplots, plot the raw values of your dataset.
+This topic draws bar charts and summaries of the `diamonds` data, which compute new values, and finds that the best-cut diamonds are the cheapest.
+
+### Exercise 1
+
+Start a new chunk that prints `diamonds`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: stats-positions-and-coordinates-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk that prints diamonds. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: stats-positions-and-coordinates-1-answer
+#| echo: true
+diamonds
+```
+
+###
+
+The `diamonds` dataset is in the ggplot2 package and contains information on \~54,000 diamonds, including the `price`, `carat`, `color`, `clarity`, and `cut` of each diamond.
+The `<ord>` under `cut` and `clarity` marks an ordered variable, whose values run from worst to best: Fair to Ideal for the cut, and I1 to IF for the clarity.
+
+### Exercise 2
+
+Replace the code in that chunk with a bar chart of the number of diamonds of each cut. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: stats-positions-and-coordinates-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a bar chart of the number of diamonds of each cut. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: stats-positions-and-coordinates-2-answer
+#| echo: true
+#| fig-alt: "Bar chart of count by cut. The bars rise from Fair, under 2,500, through Good, Very Good, and Premium, to Ideal, over 20,000."
+ggplot(diamonds, aes(x = cut)) +
+  geom_bar()
+```
+
+###
+
+![](images/fig-vis-stat-bar.png){width=90% fig-alt="A figure demonstrating three steps of creating a bar chart. Step 1. geom_bar() begins with the diamonds data set. Step 2. geom_bar() transforms the data with the count stat, which returns a data set of cut values and counts. Step 3. geom_bar() uses the transformed data to build the plot. cut is mapped to the x-axis, count is mapped to the y-axis."}
+
+On the y-axis, it displays count, but count is not a variable in `diamonds`!
+The algorithm used to calculate new values for a graph is called a **stat**, short for statistical transformation.
+
+### Exercise 3
+
+In the R Terminal, run `?ggplot2::geom_bar`. Copy and paste the Computed variables section.
+
+```{r}
+#| label: stats-positions-and-coordinates-3
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?ggplot2::geom_bar. Copy and paste the Computed variables section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Computed variables:
+
+     These are calculated by the 'stat' part of layers and can be
+     accessed with delayed evaluation.
+
+        • ‘after_stat(count)’
+          number of points in bin.
+
+        • ‘after_stat(prop)’
+          groupwise proportion
+```
+
+###
+
+Every geom has a default stat; and every stat has a default geom.
+This means that you can typically use geoms without worrying about the underlying statistical transformation.
+
+### Exercise 4
+
+Replace the code in that chunk so that it counts the diamonds of each cut. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: stats-positions-and-coordinates-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it counts the diamonds of each cut. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: stats-positions-and-coordinates-4-answer
+#| echo: true
+diamonds |>
+  count(cut)
+```
+
+###
+
+The chart shows that more diamonds are available with high quality cuts than with low quality cuts.
+Ideal, the best cut, is the most common, with 21,551 diamonds, and Fair, the worst, the rarest, with 1,610.
+
+### Exercise 5
+
+Change the code so that it draws a bar chart of those counts, in which the height of each bar comes from the `n` column rather than from ggplot2's own counting. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: stats-positions-and-coordinates-5
+#| echo: false
+learnr2::question(
+  "Change the code so that it draws a bar chart of those counts, in which the height of each bar comes from the n column rather than from ggplot2's own counting. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: stats-positions-and-coordinates-5-answer
+#| echo: true
+#| fig-alt: "Bar chart of n by cut, the same as the previous chart. The bars rise from Fair, under 2,500, to Ideal, over 20,000."
+diamonds |>
+  count(cut) |>
+  ggplot(aes(x = cut, y = n)) +
+  geom_col()
+```
+
+###
+
+`geom_col()` is a bar chart that uses the identity stat, which leaves the values in the data as they are.
+This lets us map the height of the bars to the raw values of a y variable.
+
+### Exercise 6
+
+Replace the code in that chunk with a bar chart of the diamonds that shows, for each cut, its proportion of all the diamonds rather than its count. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: stats-positions-and-coordinates-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a bar chart of the diamonds that shows, for each cut, its proportion of all the diamonds rather than its count. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: stats-positions-and-coordinates-6-answer
+#| echo: true
+#| fig-alt: "Bar chart of prop by cut. The bars rise from Fair, about 0.03, to Ideal, about 0.4."
+ggplot(diamonds, aes(x = cut, y = after_stat(prop), group = 1)) +
+  geom_bar()
+```
+
+###
+
+The `prop` that the count stat computes is a proportion within each group, and each cut is its own group unless `group = 1` puts them all in one.
+Without it, every bar reaches 1, as the `prop` column of the figure in Exercise 2 shows.
+
+### Exercise 7
+
+Replace the code in that chunk with a bar chart of the number of diamonds of each cut, in which each bar is filled with colors for the diamonds' clarity. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: stats-positions-and-coordinates-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a bar chart of the number of diamonds of each cut, in which each bar is filled with colors for the diamonds' clarity. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: stats-positions-and-coordinates-7-answer
+#| echo: true
+#| fig-alt: "Stacked bar chart of count by cut, with each bar divided into colored segments for the eight clarities, from I1 to IF. The Ideal bar, the tallest, has the largest IF segment."
+ggplot(diamonds, aes(x = cut, fill = clarity)) +
+  geom_bar()
+```
+
+###
+
+The stacking is performed automatically using the **position adjustment** specified by the `position` argument.
+If you don't want a stacked bar chart, you can use one of three other options: `"identity"`, `"dodge"` or `"fill"`.
+
+### Exercise 8
+
+Change the bar chart so that every bar is the same height, and shows the share of each clarity within its cut. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: stats-positions-and-coordinates-8
+#| echo: false
+learnr2::question(
+  "Change the bar chart so that every bar is the same height, and shows the share of each clarity within its cut. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: stats-positions-and-coordinates-8-answer
+#| echo: true
+#| fig-alt: "Stacked bar chart of cut filled by clarity, with every bar the same height of 1. The Fair bar has the largest share of I1, the worst clarity, and the Ideal bar the largest share of IF, the best."
+ggplot(diamonds, aes(x = cut, fill = clarity)) +
+  geom_bar(position = "fill")
+```
+
+###
+
+`position = "fill"` works like stacking, but makes each set of stacked bars the same height.
+The best clarity, IF, is 5.6% of Ideal diamonds but 0.6% of Fair ones, and the worst, I1, is 13% of Fair diamonds but 0.7% of Ideal ones.
+
+### Exercise 9
+
+Change the bar chart so that, within each cut, the bars for the clarities stand side by side instead of stacked. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: stats-positions-and-coordinates-9
+#| echo: false
+learnr2::question(
+  "Change the bar chart so that, within each cut, the bars for the clarities stand side by side instead of stacked. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: stats-positions-and-coordinates-9-answer
+#| echo: true
+#| fig-alt: "Dodged bar chart with eight side-by-side bars for each cut, one for each clarity from I1 to IF. The tallest bar is VS2 among the Ideal diamonds, at about 5,000."
+ggplot(diamonds, aes(x = cut, fill = clarity)) +
+  geom_bar(position = "dodge")
+```
+
+###
+
+`position = "dodge"` places overlapping objects directly *beside* one another.
+This makes it easier to compare individual values.
+
+### Exercise 10
+
+Replace the code in that chunk with a bar chart of the number of diamonds of each clarity, in which each bar has its own fill color, the bars touch, and there is no legend. Draw it in polar coordinates, which turns it into a Coxcomb chart. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: stats-positions-and-coordinates-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a bar chart of the number of diamonds of each clarity, in which each bar has its own fill color, the bars touch, and there is no legend. Draw it in polar coordinates, which turns it into a Coxcomb chart. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: stats-positions-and-coordinates-10-answer
+#| echo: true
+#| fig-alt: "Coxcomb chart of the number of diamonds of each clarity, with one colored wedge for each clarity from I1 to IF. The SI1 and VS2 wedges reach farthest, and the I1 and IF wedges are the smallest."
+ggplot(diamonds, aes(x = clarity, fill = clarity)) +
+  geom_bar(width = 1, show.legend = FALSE) +
+  coord_polar()
+```
+
+###
+
+The default coordinate system is the Cartesian coordinate system where the x and y positions act independently to determine the location of each point.
+Polar coordinates reveal an interesting connection between a bar chart and a Coxcomb chart.
+
+### Exercise 11
+
+Replace the code in that chunk with a plot that shows, for each cut, the median price of its diamonds as a point, with a line from the lowest price to the highest. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: stats-positions-and-coordinates-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a plot that shows, for each cut, the median price of its diamonds as a point, with a line from the lowest price to the highest. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: stats-positions-and-coordinates-11-answer
+#| echo: true
+#| fig-alt: "Plot of price by cut with, for each cut, a point at the median price and a vertical line from the lowest price to the highest. Every line runs from near 0 to nearly 19,000, and the Ideal point, under 2,500, is the lowest."
+ggplot(diamonds, aes(x = cut, y = price)) +
+  stat_summary(fun = median, fun.min = min, fun.max = max)
+```
+
+###
+
+Ideal diamonds, the best cut and the one with the largest share of the best clarity, have the lowest median price of any cut, \$1,810, while Fair diamonds have the highest, \$3,282.
+Every cut spans nearly the same range of prices, from under \$340 to over \$18,500.
+
+### Exercise 12
+
+Replace the code in that chunk with a table that has one row for each cut, from Fair to Ideal, with the median price and the median carat of its diamonds. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: stats-positions-and-coordinates-12
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a table that has one row for each cut, from Fair to Ideal, with the median price and the median carat of its diamonds. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: stats-positions-and-coordinates-12-answer
+#| echo: true
+diamonds |>
+  summarize(
+    median_price = median(price),
+    median_carat = median(carat),
+    .by = cut
+  ) |>
+  arrange(cut)
+```
+
+###
+
+The median prices of the five cuts fall in exactly the order of their median weights, from Fair, at 1 carat and \$3,282, to Ideal, at 0.54 carats and \$1,810.
+Price rises steeply with weight: the median diamond of 1 carat or more costs \$6,844, and the median smaller one \$1,188.
+
+### Exercise 13
+
+Replace the table with a plot that shows, for each cut, the median carat of its diamonds as a point, with a line from the 25th percentile to the 75th. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: stats-positions-and-coordinates-13
+#| echo: false
+learnr2::question(
+  "Replace the table with a plot that shows, for each cut, the median carat of its diamonds as a point, with a line from the 25th percentile to the 75th. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: stats-positions-and-coordinates-13-answer
+#| echo: true
+#| fig-alt: "Plot of carat by cut with, for each cut, a point at the median carat and a vertical line from the 25th to the 75th percentile. The Fair point, at 1.00, is the highest, and the Ideal point, just above 0.50, the lowest."
+ggplot(diamonds, aes(x = cut, y = carat)) +
+  stat_summary(
+    fun = median,
+    fun.min = \(x) quantile(x, 0.25),
+    fun.max = \(x) quantile(x, 0.75)
+  )
+```
+
+###
+
+ggplot2 provides more than 20 stats for you to use.
+Each stat is a function, so you can get help in the usual way, e.g., `?stat_bin`.
+
+### Exercise 14
+
+Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: stats-positions-and-coordinates-14
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: stats-positions-and-coordinates-14-answer
+#| echo: true
+#| fig-alt: "Plot of the weight of diamonds in carats by cut, from Fair to Ideal, with a point at each cut's median and a line from its 25th to its 75th percentile. Ideal diamonds are the smallest, with a median just above 0.5 carats, and Fair diamonds the largest, at 1 carat."
+ggplot(diamonds, aes(x = cut, y = carat)) +
+  stat_summary(
+    fun = median,
+    fun.min = \(x) quantile(x, 0.25),
+    fun.max = \(x) quantile(x, 0.75)
+  ) +
+  theme_minimal() +
+  labs(
+    title = "Weight of Diamonds by Quality of Cut",
+    subtitle = "Ideal diamonds are the smallest, which is why their median price is the lowest",
+    x = "Cut",
+    y = "Weight (carats)",
+    caption = "Source: diamonds data in the ggplot2 package"
+  )
+```
+
+###
+
+So the best-cut diamonds are the cheapest because they are the smallest, not because a better cut lowers the price.
+A fair comparison of prices across cuts would compare diamonds of the same weight.
+
+## Summary
+
+This tutorial covered [Chapter 9: Layers](https://r4ds.hadley.nz/layers.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned the layers of the grammar of graphics that **ggplot2** uses to build every plot: aesthetic mappings, geoms, facets, stats, position adjustments, and coordinate systems.
+
+For the theory behind those layers, read Hadley Wickham's paper [The Layered Grammar of Graphics](https://vita.had.co.nz/papers/layered-grammar.pdf). For geoms and other layers that **ggplot2** does not provide, browse the [ggplot2 extensions gallery](https://exts.ggplot2.tidyverse.org/gallery/).
+
+Many sentences in this tutorial, and its figure, come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/layers/blob/main/analysis.qmd
+```
+
+###
+
+Two very useful resources for getting an overview of the complete ggplot2 functionality are the ggplot2 cheatsheet (which you can find at <https://posit.co/resources/cheatsheets>) and the ggplot2 package website ([https://ggplot2.tidyverse.org](https://ggplot2.tidyverse.org/)).
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/layers/
+```
+
+###
+
+An important lesson you should take from this chapter is that when you feel the need for a geom that is not provided by ggplot2, it's always a good idea to look into whether someone else has already solved your problem by creating a ggplot2 extension package that offers that geom.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "layers")
+```

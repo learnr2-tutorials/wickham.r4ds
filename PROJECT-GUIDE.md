@@ -133,7 +133,8 @@ gap that is not yet fixed *not yet done*.
 - **An R Terminal command beyond `show_file()` in `workflow-code-style`** (guide §2).
   Students run `styler::style_file("analysis.qmd")`, since **styler** is the chapter's
   tool. It is in `Suggests` for that reason, though no chunk of ours calls it.
-- **Our own alt text for a book figure** (guide §6, *Alt text*, which keeps the book's).
-  The book's alt text often refers to its surrounding text, such as "following the
-  steps outlined above", which the tutorial does not show, and the license forbids
-  adapting it. So we write our own.
+- **Our own alt text for a book figure, when the book's does not stand alone** (guide
+  §6, *Alt text*, which keeps the book's). The book's alt text often refers to its
+  surrounding text, such as "following the steps outlined above", which the tutorial
+  does not show, and the license forbids adapting it. Then we write our own. Alt text
+  that stands alone is copied exactly, as the guide asks (layers).
