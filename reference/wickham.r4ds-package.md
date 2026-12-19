@@ -107,6 +107,10 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   html_element and html_elements, text and attributes, building a tibble
   from a page
 
+- **Functions** (functions): Chapter 25 — vector functions, summary
+  functions, data frame functions, embracing and tidy evaluation,
+  data-masking, plot functions, labeling with rlang::englue()
+
 ## Running Tutorials
 
 To run a tutorial, use:

@@ -231,3 +231,11 @@ Each is listed here when it is added.
   exist only to color its code; the second scrapes rvest’s Star Wars
   page into a tibble and finds that the films came out of order,
   Episodes 4 to 6 first and Episodes 1 to 3 sixteen years later.
+- *Functions* (“functions”). Chapter 25: vector, data frame and plot
+  functions, and embracing with `{{ }}`. The first topic writes a
+  rescaling function and finds that one impossible 1,048 mph wind speed
+  at Newark squeezes every other rescaled value below 0.041, and with it
+  removed, that March is the windiest month and August the calmest; the
+  second wraps dplyr verbs and ggplot2 plots in functions to find Jabba
+  the Hutt, whose 1,358 kg hides the link between height and mass
+  (correlation 0.13 with him, 0.75 without).

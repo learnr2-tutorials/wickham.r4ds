@@ -202,6 +202,8 @@
 <li>
 <strong>An error that is the lesson</strong> follows the reference tutorial’s arc for warnings: the student sees the error, keeps the page rendering with <code>#| error: true</code>, and removes that option once the code works (strings).</li>
 <li>
+<strong>Embracing braces in prose.</strong> Inline code that starts with <code>{{</code> loses a brace to Quarto’s filter, so prose writes <code>{{{ var }}}</code> to show <code>{{ var }}</code>, as the book’s source does. Code blocks and chunks keep plain <code>{{ var }}</code> (functions).</li>
+<li>
 <strong>A file the student writes is not shipped.</strong> When a chapter has students save a file (<code>write_csv()</code>, <code>ggsave()</code>), our answer chunks never write into the tutorial’s folder at render, except as below; the evidence is an <code>ls</code> listing. If later answer chunks read that file, a hidden chunk (<code>#| include: false</code>) writes it before them and another removes it at the end, and the tests accept a <code>data/</code> path that the tutorial’s own code writes. The package does not ship a copy.</li>
 <li>
 <strong>Chapters that need the network.</strong> Arrow (22) works with a 9 GB file, Spreadsheets

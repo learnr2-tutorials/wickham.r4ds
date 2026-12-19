@@ -137,6 +137,10 @@ Each chapter’s tutorial:
   for warnings: the student sees the error, keeps the page rendering
   with `#| error: true`, and removes that option once the code works
   (strings).
+- **Embracing braces in prose.** Inline code that starts with `{{` loses
+  a brace to Quarto’s filter, so prose writes `{{{ var }}}` to show
+  `{{ var }}`, as the book’s source does. Code blocks and chunks keep
+  plain `{{ var }}` (functions).
 - **A file the student writes is not shipped.** When a chapter has
   students save a file (`write_csv()`, `ggsave()`), our answer chunks
   never write into the tutorial’s folder at render, except as below; the
