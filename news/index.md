@@ -2,6 +2,9 @@
 
 ## wickham.r4ds (development version)
 
+- Added the tutorial for Chapter 29, *Quarto Formats*
+  (`quarto-formats`), with the book’s Shiny figure.
+
 - Added the tutorial for Chapter 27, *A Field Guide to Base R*
   (`base-r`).
 

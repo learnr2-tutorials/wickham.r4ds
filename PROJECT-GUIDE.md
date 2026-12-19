@@ -186,3 +186,16 @@ Mark a known gap that is not yet fixed *not yet done*.
   steps outlined above”, which the tutorial does not show, and the
   license forbids adapting it. Then we write our own. Alt text that
   stands alone is copied exactly, as the guide asks (layers).
+- **A dataset the chapter does not use, in `quarto-formats`** (guide §7,
+  *Its data*). Chapter 29 has no dataset of its own. The tutorial uses
+  base R’s `volcano`, the heights of Maungawhau, the mountain in the
+  chapter’s leaflet map, rather than a fifth tutorial on `diamonds`.
+- **Formats that need other software are explained, not rendered**
+  (`quarto-formats`). PDF and Word appear only in knowledge drops; `gfm`
+  and revealjs are rendered from the R Terminal. Websites are taught
+  only in knowledge drops, since publishing one is an assumed skill
+  (guide §1).
+- **Figure size is taught with `fig-asp` and `out-width`** (`quarto`).
+  The tests forbid `#| fig-width:` and `#| fig-height:` in answer
+  chunks, so the book’s document-level `fig-width` advice appears only
+  in a knowledge drop.

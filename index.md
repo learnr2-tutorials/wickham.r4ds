@@ -257,3 +257,11 @@ Each is listed here when it is added.
   40 of 3 carats or more; the second finds that price per carat jumps at
   round weights, rising 33% from just under 0.5 carats to just over it
   and 16% at 1 carat.
+- *Quarto Formats* (“quarto-formats”). Chapter 29: output formats and
+  their options in the YAML header, one document rendered as HTML and
+  GitHub Flavored Markdown, the same document rendered as revealjs
+  slides, and interactive leaflet maps and DT tables. The first topic
+  maps the 5,307 heights of R’s `volcano` grid and finds that
+  Maungawhau’s 195 m summit sits on the rim of a crater; the second
+  takes slices through the grid and finds the crater floor, 148 m high,
+  47 m below the summit.

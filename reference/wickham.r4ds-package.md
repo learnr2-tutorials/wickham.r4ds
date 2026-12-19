@@ -120,6 +120,10 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   \[\[ and \$, tibbles versus data frames, sapply(), vapply(), tapply(),
   for loops, base plots
 
+- **Quarto Formats** (quarto-formats): Chapter 29 — output options,
+  multiple formats, revealjs slides, htmlwidgets (leaflet, DT), Shiny
+  and websites
+
 ## Running Tutorials
 
 To run a tutorial, use:
