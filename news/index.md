@@ -2,6 +2,10 @@
 
 ## wickham.r4ds (development version)
 
+- Added the tutorial for Chapter 23, *Hierarchical Data*
+  (`hierarchical- data`), which rectangles `gh_repos`, `gh_users` and
+  `got_chars` from **repurrrsive** and reads JSON with **jsonlite**.
+
 - Added the tutorial for Chapter 19, *Joins* (`joins`), with the
   chapter’s 100 simulated employees in its `data/`.
 

@@ -86,6 +86,10 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   filtering joins, join_by(), cross, inequality, rolling, and overlap
   joins
 
+- **Hierarchical Data** (hierarchical-data): Chapter 23 — lists,
+  list-columns, unnest_longer() and unnest_wider(), names_sep,
+  relational tables from nested data, JSON and jsonlite
+
 ## Running Tutorials
 
 To run a tutorial, use:
