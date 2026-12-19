@@ -216,6 +216,16 @@ Each is listed here when it is added.
   SQL behind each dplyr verb, joins `flights` to `planes`, and finds 410
   flights “flown” by helicopters at 426 mph, because some tail numbers
   matched the wrong aircraft.
+- *Arrow* (“arrow”). Chapter 22: opening a CSV file with arrow without
+  loading it, querying it with dplyr, and rewriting it as parquet files
+  partitioned by year, using a 3,000-row random sample of the book’s
+  41-million-row file of Seattle Public Library checkouts. The first
+  topic finds that one bestseller, 579 checkouts of *We Were Eight Years
+  in Power*, makes 2017 look like a boom year in the sample, so it
+  counts titles borrowed instead and finds that they fell by a third in
+  2020; the second finds that no printed book in the sample was borrowed
+  from April to July 2020, and that ebook checkouts passed printed book
+  checkouts in 2020 and 2021.
 - *Hierarchical Data* (“hierarchical-data”). Chapter 23: lists and
   list-columns, and how unnesting turns them into rows and columns. The
   first topic rectangles the GitHub repositories in `gh_repos` and finds

@@ -98,6 +98,10 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
 - **Databases** (databases): Chapter 21 — DBI and duckdb, lazy dbplyr
   tables, show_query() and collect(), SQL clauses, NULL, joins
 
+- **Arrow** (arrow): Chapter 22 — opening a CSV dataset with arrow,
+  dplyr queries and collect(), parquet files and partitioning,
+  performance, and to_duckdb()
+
 - **Hierarchical Data** (hierarchical-data): Chapter 23 — lists,
   list-columns, unnest_longer() and unnest_wider(), names_sep,
   relational tables from nested data, JSON and jsonlite

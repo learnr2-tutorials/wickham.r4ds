@@ -152,6 +152,9 @@
 <em>Databases</em> (“databases”). Chapter 21: connecting to an in-process duckdb database with DBI, then querying it with SQL and with dplyr code that dbplyr translates to SQL. The first topic summarizes diamond prices inside the database and finds that above 2 carats the median price stops rising, under a ceiling of $18,823; the second reads the SQL behind each dplyr verb, joins <code>flights</code> to <code>planes</code>, and finds 410 flights “flown” by helicopters at 426 mph, because some tail numbers matched the wrong aircraft. <!-- 21 -->
 </li>
 <li>
+<em>Arrow</em> (“arrow”). Chapter 22: opening a CSV file with arrow without loading it, querying it with dplyr, and rewriting it as parquet files partitioned by year, using a 3,000-row random sample of the book’s 41-million-row file of Seattle Public Library checkouts. The first topic finds that one bestseller, 579 checkouts of <em>We Were Eight Years in Power</em>, makes 2017 look like a boom year in the sample, so it counts titles borrowed instead and finds that they fell by a third in 2020; the second finds that no printed book in the sample was borrowed from April to July 2020, and that ebook checkouts passed printed book checkouts in 2020 and 2021. <!-- 22 -->
+</li>
+<li>
 <em>Hierarchical Data</em> (“hierarchical-data”). Chapter 23: lists and list-columns, and how unnesting turns them into rows and columns. The first topic rectangles the GitHub repositories in <code>gh_repos</code> and finds that it stops at 30 repositories per user, so it holds only 176 of its six users’ 443; the second builds tables of Game of Thrones characters, titles and books from <code>got_chars</code>, reads the JSON it came from, and shows that the fifth book has twice as many point-of-view characters as the first. <!-- 23 -->
 </li>
 <li>
