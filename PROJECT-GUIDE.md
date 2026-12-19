@@ -80,6 +80,33 @@ Each chapter’s tutorial:
 
 - **Reference tutorial:** `inst/tutorials/data-visualization/`. Copy its
   patterns.
+- **Patterns the reference tutorial set.**
+  - **Package names in copied sentences.** Our own prose bolds and links
+    a package on its first mention. A copied book sentence keeps the
+    book’s formatting, even an unbolded “ggplot2”, since the license
+    forbids changing it.
+  - **Warnings and messages.** The student first sees a warning (such as
+    “Removed 2 rows”), then finds its cause, then hides it with
+    `#| warning: false`. Once a student has added a chunk option, our
+    answers carry it too.
+  - **Final plots** use `theme_minimal()`, Title Case titles, axis
+    labels in the form “Flipper length (mm)”, and a caption naming the
+    data’s source, such as “Source: palmerpenguins package, Palmer
+    Station LTER, 2007-2009”.
+  - **Help pages** are called with the package name
+    ([`?palmerpenguins::penguins`](https://allisonhorst.github.io/palmerpenguins/reference/penguins.html)).
+    R 4.5 and later has its own
+    [`datasets::penguins`](https://rdrr.io/r/datasets/penguins.html),
+    with different column names, so the bare call is ambiguous.
+  - **Sentences to leave out:** any whose source has inline R
+    (`` `r nrow(penguins)` ``), a cross-reference, RStudio, or a quoted
+    warning or message that the current package version words
+    differently.
+- **Light tools before the chapter that teaches them.** A tutorial may
+  ask the AI for something a later chapter teaches, such as a
+  [`filter()`](https://rdrr.io/r/stats/filter.html) or a `count()` in
+  Chapter 1, when the idea is this chapter’s (missing values, counts)
+  and the student only checks the result.
 - **Students arrive** having done `vscode.tutorials` through its Quarto
   tutorial. They have not used the tidyverse: this book teaches it. Ask
   only about what this chapter or an earlier one has taught.
@@ -110,6 +137,14 @@ Each chapter’s tutorial:
 
 ## Departures from the guide
 
-None yet. Record any departure here: name the rule, say what this
-package does instead, and why. Mark a known gap that is not yet fixed
-*not yet done*.
+Each entry names the rule, says what this package does instead, and why.
+Mark a known gap that is not yet fixed *not yet done*.
+
+- **Our own alt text for a book figure** (guide §6, *Alt text*, which
+  keeps the book’s). The book’s alt text often refers to its surrounding
+  text, such as “following the steps outlined above”, which the tutorial
+  does not show, and the license forbids adapting it. So we write our
+  own.
+- **Density plots along the way keep their y-axis** (style rules §6).
+  The rule is for finished plots. A rough plot a student builds on keeps
+  the default axis.

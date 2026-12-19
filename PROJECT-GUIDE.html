@@ -171,6 +171,21 @@
 <ul><li>
 <strong>Reference tutorial:</strong> <code>inst/tutorials/data-visualization/</code>. Copy its patterns.</li>
 <li>
+<strong>Patterns the reference tutorial set.</strong>
+<ul><li>
+<strong>Package names in copied sentences.</strong> Our own prose bolds and links a package on its first mention. A copied book sentence keeps the book’s formatting, even an unbolded “ggplot2”, since the license forbids changing it.</li>
+<li>
+<strong>Warnings and messages.</strong> The student first sees a warning (such as “Removed 2 rows”), then finds its cause, then hides it with <code>#| warning: false</code>. Once a student has added a chunk option, our answers carry it too.</li>
+<li>
+<strong>Final plots</strong> use <code>theme_minimal()</code>, Title Case titles, axis labels in the form “Flipper length (mm)”, and a caption naming the data’s source, such as “Source: palmerpenguins package, Palmer Station LTER, 2007-2009”.</li>
+<li>
+<strong>Help pages</strong> are called with the package name (<code><a href="https://allisonhorst.github.io/palmerpenguins/reference/penguins.html" class="external-link">?palmerpenguins::penguins</a></code>). R 4.5 and later has its own <code><a href="https://rdrr.io/r/datasets/penguins.html" class="external-link">datasets::penguins</a></code>, with different column names, so the bare call is ambiguous.</li>
+<li>
+<strong>Sentences to leave out:</strong> any whose source has inline R (<code>`r nrow(penguins)`</code>), a cross-reference, RStudio, or a quoted warning or message that the current package version words differently.</li>
+</ul></li>
+<li>
+<strong>Light tools before the chapter that teaches them.</strong> A tutorial may ask the AI for something a later chapter teaches, such as a <code><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter()</a></code> or a <code>count()</code> in Chapter 1, when the idea is this chapter’s (missing values, counts) and the student only checks the result.</li>
+<li>
 <strong>Students arrive</strong> having done <code>vscode.tutorials</code> through its Quarto tutorial. They have not used the tidyverse: this book teaches it. Ask only about what this chapter or an earlier one has taught.</li>
 <li>
 <strong>RStudio.</strong> The book assumes RStudio. Our students use VS Code (guide §1). A book sentence that names RStudio, its panes, or its keyboard shortcuts cannot be adapted, so leave it out.</li>
@@ -187,8 +202,12 @@
 </ul></div>
 <div class="section level2">
 <h2 id="departures-from-the-guide">Departures from the guide<a class="anchor" aria-label="anchor" href="#departures-from-the-guide"></a></h2>
-<p>None yet. Record any departure here: name the rule, say what this package does instead, and why. Mark a known gap that is not yet fixed <em>not yet done</em>.</p>
-</div>
+<p>Each entry names the rule, says what this package does instead, and why. Mark a known gap that is not yet fixed <em>not yet done</em>.</p>
+<ul><li>
+<strong>Our own alt text for a book figure</strong> (guide §6, <em>Alt text</em>, which keeps the book’s). The book’s alt text often refers to its surrounding text, such as “following the steps outlined above”, which the tutorial does not show, and the license forbids adapting it. So we write our own.</li>
+<li>
+<strong>Density plots along the way keep their y-axis</strong> (style rules §6). The rule is for finished plots. A rough plot a student builds on keeps the default axis.</li>
+</ul></div>
 </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

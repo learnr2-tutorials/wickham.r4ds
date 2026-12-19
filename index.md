@@ -66,3 +66,10 @@ providing the short name of the tutorial and the package name.
 
 The tutorials are being written, one per chapter, in the book’s order.
 Each is listed here when it is added.
+
+- *Data Visualization* (“data-visualization”). Chapter 1: builds the
+  chapter’s penguin scatterplot layer by layer with **ggplot2**, mapping
+  flipper length, body mass, and species to position, color, and shape;
+  then plots distributions and relationships to find that Biscoe
+  Island’s penguins are heavier only because the Gentoo, the heaviest
+  species, live there and nowhere else.

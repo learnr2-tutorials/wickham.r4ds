@@ -14,6 +14,10 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
 
 ## Tutorials
 
+- **Data Visualization** (data-visualization): Chapter 1 — the penguins
+  data, aesthetic mappings and geoms, global and local mappings, bar
+  charts, histograms, density plots, box plots, stacked bars, and facets
+
 ## Running Tutorials
 
 To run a tutorial, use:
