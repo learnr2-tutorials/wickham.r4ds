@@ -34,6 +34,7 @@ AI, and submit evidence of each step.
 \item \strong{Strings} (strings): Chapter 14 --- str_c(), str_glue(), and str_flatten(); separating strings into rows and columns, and debugging the separation; str_length() and str_sub(); encodings, accented letters, and locale-dependent sorting
 \item \strong{Regular Expressions} (regular-expressions): Chapter 15 --- pattern basics, str_detect() and str_count(), case sensitivity and flags, quantifiers, character classes, back references, anchors, precedence, testing a pattern
 \item \strong{Factors} (factors): Chapter 16 --- factor levels, ordering by frequency and by another variable, recoding, lumping, and collapsing levels, ordered factors
+\item \strong{Dates and Times} (dates-and-times): Chapter 17 --- date-times from components, rounding, day-of-week and minute components, periods and durations, time zones
 }
 }
 

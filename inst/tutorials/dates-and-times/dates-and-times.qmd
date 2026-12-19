@@ -1,0 +1,1055 @@
+---
+title: "Dates and Times"
+subtitle: "Date-times built from their components, the days and minutes of New York's 2013 flights, time spans, and why flights to Phoenix seem an hour shorter in summer."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 17
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(nycflights13)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 17: Dates and times](https://r4ds.hadley.nz/datetimes.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[lubridate](https://lubridate.tidyverse.org/)** builds a date-time from the pieces a dataset stores it in, how to pull out components such as the day of the week and the minute of the hour, how to measure a time span, and why the time zone of a clock reading matters.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `dates-and-times`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Dates and Times"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named dates-and-times. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Dates and Times\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Dates and times are hard because they have to reconcile two physical phenomena (the rotation of the Earth and its orbit around the sun) with a whole raft of geopolitical phenomena including months, time zones, and DST.
+Daylight saving time alone gives New York one day of 23 hours and one of 25 hours each year.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)** and **[nycflights13](https://github.com/hadley/nycflights13)**, with `#| message: false` so the startup messages stay out of the rendered page. Install either one that you do not have. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse and nycflights13, with #| message: false so the startup messages stay out of the rendered page. Install either one that you do not have. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(nycflights13)
+```
+
+###
+
+This chapter will focus on the **lubridate** package, which makes it easier to work with dates and times in R.
+As of the latest tidyverse release, lubridate is part of core tidyverse.
+
+## Creating date-times
+
+The `flights` data stores the date of each flight in three columns and its times as numbers such as 517, for 5:17 am.
+This topic turns those pieces into date-times, then counts the flights on each day of 2013 to find the days when few planes left New York.
+
+### Exercise 1
+
+Add a chunk that shows the `year`, `month`, `day`, `hour`, and `minute` columns of `flights`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: creating-date-times-1
+#| echo: false
+learnr2::question(
+  "Add a chunk that shows the year, month, day, hour, and minute columns of flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: creating-date-times-1-answer
+#| echo: true
+flights |>
+  select(year, month, day, hour, minute)
+```
+
+###
+
+Instead of a single string, sometimes you'll have the individual components of the date-time spread across multiple columns.
+The help page for `flights` describes `hour` and `minute` as the "Time of scheduled departure broken into hour and minutes."
+
+### Exercise 2
+
+Add a column, `departure`, that combines these five columns into a single date-time. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: creating-date-times-2
+#| echo: false
+learnr2::question(
+  "Add a column, departure, that combines these five columns into a single date-time. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: creating-date-times-2-answer
+#| echo: true
+flights |>
+  select(year, month, day, hour, minute) |>
+  mutate(departure = make_datetime(year, month, day, hour, minute))
+```
+
+###
+
+A **date-time** is a date plus a time: it uniquely identifies an instant in time (typically to the nearest second).
+Tibbles print this as `<dttm>`.
+
+### Exercise 3
+
+Replace the code in that chunk so that it shows the `year`, `month`, and `day` columns, followed by the four columns that hold times: `dep_time`, `sched_dep_time`, `arr_time`, and `sched_arr_time`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: creating-date-times-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows the year, month, and day columns, followed by the four columns that hold times: dep_time, sched_dep_time, arr_time, and sched_arr_time. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: creating-date-times-3-answer
+#| echo: true
+flights |>
+  select(year, month, day, dep_time, sched_dep_time, arr_time, sched_arr_time)
+```
+
+###
+
+These times are plain numbers: the first flight's `dep_time` of 517 means 5:17 am, with the hour in the hundreds and the minute in the last two digits.
+The times are represented in a slightly odd format, so we use modulus arithmetic to pull out the hour and minute components.
+
+### Exercise 4
+
+Change `dep_time` into a date-time, built from the year, month, and day, with the hundreds of `dep_time` as the hour and its last two digits as the minute. Show only `year`, `month`, `day`, and the new `dep_time`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: creating-date-times-4
+#| echo: false
+learnr2::question(
+  "Change dep_time into a date-time, built from the year, month, and day, with the hundreds of dep_time as the hour and its last two digits as the minute. Show only year, month, day, and the new dep_time. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: creating-date-times-4-answer
+#| echo: true
+flights |>
+  mutate(
+    dep_time = make_datetime(year, month, day, dep_time %/% 100, dep_time %% 100)
+  ) |>
+  select(year, month, day, dep_time)
+```
+
+###
+
+`%/%` divides and drops the remainder, while `%%` keeps only the remainder, so 517 `%/%` 100 is 5 and 517 `%%` 100 is 17.
+The 8,255 cancelled flights have no `dep_time`, so their date-time is `NA`.
+
+### Exercise 5
+
+Change the chunk so that it creates a new tibble, `flights_dt`, and then prints it. `flights_dt` keeps only the flights that have both a departure time and an arrival time. It turns all four time columns into date-times, the way you just did for `dep_time`. It keeps only `origin`, `dest`, the columns whose names end in `delay`, and the columns whose names end in `time`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: creating-date-times-5
+#| echo: false
+learnr2::question(
+  "Change the chunk so that it creates a new tibble, flights_dt, and then prints it. flights_dt keeps only the flights that have both a departure time and an arrival time. It turns all four time columns into date-times, the way you just did for dep_time. It keeps only origin, dest, the columns whose names end in delay, and the columns whose names end in time. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: creating-date-times-5-answer
+#| echo: true
+make_datetime_100 <- function(year, month, day, time) {
+  make_datetime(year, month, day, time %/% 100, time %% 100)
+}
+
+flights_dt <- flights |>
+  filter(!is.na(dep_time), !is.na(arr_time)) |>
+  mutate(
+    dep_time = make_datetime_100(year, month, day, dep_time),
+    arr_time = make_datetime_100(year, month, day, arr_time),
+    sched_dep_time = make_datetime_100(year, month, day, sched_dep_time),
+    sched_arr_time = make_datetime_100(year, month, day, sched_arr_time)
+  ) |>
+  select(origin, dest, ends_with("delay"), ends_with("time"))
+
+flights_dt
+```
+
+###
+
+`flights_dt` has 328,063 rows, 8,713 fewer than `flights`: the flights with no arrival time, a group that includes all 8,255 cancelled flights.
+The fifth column that ends in `time`, `air_time`, stays a number: the minutes each plane spent in the air.
+
+### Exercise 6
+
+Compare your `flights_dt` with ours. If it differs, replace your code with the code we showed. The rest of this tutorial uses `flights_dt`, so leave that chunk as it is from now on.
+
+Start a new chunk with a frequency polygon of the departure times in `flights_dt`, with one bin for each day. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: creating-date-times-6
+#| echo: false
+learnr2::question(
+  "Compare your flights_dt with ours. If it differs, replace your code with the code we showed. The rest of this tutorial uses flights_dt, so leave that chunk as it is from now on. Start a new chunk with a frequency polygon of the departure times in flights_dt, with one bin for each day. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: creating-date-times-6-answer
+#| echo: true
+#| fig-alt: "Frequency polygon of dep_time, from January 2013 to January 2014, with one bin per day and count on the y-axis. The line stays between about 650 and 1,000 flights a day, dipping once a week, falls to about 500 in late November and December, and drops to about 130 in early February."
+flights_dt |>
+  ggplot(aes(x = dep_time)) +
+  geom_freqpoly(binwidth = 86400)
+```
+
+###
+
+Note that when you use date-times in a numeric context (like in a histogram), 1 means 1 second, so a binwidth of 86400 means one day.
+The line dips once a week, and falls much further on a few days, deepest of all in early February.
+
+### Exercise 7
+
+Replace the code in that chunk with a count of the flights on each date, with the dates that had the fewest flights first. Count by date, not by date-time. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: creating-date-times-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a count of the flights on each date, with the dates that had the fewest flights first. Count by date, not by date-time. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: creating-date-times-7-answer
+#| echo: true
+flights_dt |>
+  count(date = as_date(dep_time)) |>
+  arrange(n)
+```
+
+###
+
+Only 291 flights left on February 9 and 458 on February 8, when a blizzard struck the Northeast.
+Thanksgiving, November 28, comes fourth, and seven of the ten quietest days are Saturdays.
+
+### Exercise 8
+
+Replace the code in that chunk with a bar chart of the number of flights on each day of the week, with the days named on the x-axis. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: creating-date-times-8
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a bar chart of the number of flights on each day of the week, with the days named on the x-axis. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: creating-date-times-8-answer
+#| echo: true
+#| fig-alt: "Bar chart of the number of flights on each day of the week, from Sunday to Saturday. Monday to Friday each have about 49,000 flights, Sunday about 45,000, and Saturday about 38,000."
+flights_dt |>
+  mutate(wday = wday(dep_time, label = TRUE)) |>
+  ggplot(aes(x = wday)) +
+  geom_bar()
+```
+
+###
+
+For `month()` and `wday()` you can set `label = TRUE` to return the abbreviated name of the month or day of the week.
+Saturday had 37,895 flights, about 11,500 fewer than Monday's 49,396.
+
+### Exercise 9
+
+Replace the bar chart with a plot of the number of flights in each week, with the departure times rounded down to the week, drawn as a line with a point for each week. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: creating-date-times-9
+#| echo: false
+learnr2::question(
+  "Replace the bar chart with a plot of the number of flights in each week, with the departure times rounded down to the week, drawn as a line with a point for each week. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: creating-date-times-9-answer
+#| echo: true
+#| fig-alt: "Line plot with a point for each week of 2013, with week on the x-axis and n, the number of flights, on the y-axis. Most weeks have between 5,900 and 6,700 flights, with a dip to about 5,200 in early February, while the first and last weeks have far fewer, about 4,300 and 2,600."
+flights_dt |>
+  count(week = floor_date(dep_time, "week")) |>
+  ggplot(aes(x = week, y = n)) +
+  geom_line() +
+  geom_point()
+```
+
+###
+
+An alternative approach to plotting individual components is to round the date to a nearby unit of time, with `floor_date()`, `round_date()`, and `ceiling_date()`.
+The first and last points are low only because those weeks are cut off: the week that starts on Sunday, December 30, 2012, holds just five days of 2013, and the week that starts on December 29, 2013, holds three.
+
+### Exercise 10
+
+Replace that plot with a line plot of the number of flights on each date, with a point for each date, colored by whether the date is a Saturday. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: creating-date-times-10
+#| echo: false
+learnr2::question(
+  "Replace that plot with a line plot of the number of flights on each date, with a point for each date, colored by whether the date is a Saturday. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: creating-date-times-10-answer
+#| echo: true
+#| fig-alt: "Line plot of n, the number of flights, on each date of 2013, with a point per date colored by whether it is a Saturday. Nearly every weekly dip ends in a Saturday point, and the line drops to 291 flights in early February."
+flights_dt |>
+  count(date = as_date(dep_time)) |>
+  mutate(
+    day = if_else(wday(date, label = TRUE) == "Sat", "Saturday", "Sunday to Friday")
+  ) |>
+  ggplot(aes(x = date, y = n)) +
+  geom_line() +
+  geom_point(aes(color = day))
+```
+
+###
+
+You should always use the simplest possible data type that works for your needs.
+Counting by date, not by date-time, gives each day one point, and a Saturday sits at the bottom of nearly every weekly dip.
+
+### Exercise 11
+
+Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Label the x-axis with the abbreviated name of each month, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: creating-date-times-11
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Label the x-axis with the abbreviated name of each month, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: creating-date-times-11-answer
+#| echo: true
+#| fig-alt: "Line plot of the number of flights leaving New York City on each day of 2013, with Saturdays drawn in a different color from the other days. Flights dip every Saturday, and a blizzard on February 8 and 9 cut them the most."
+flights_dt |>
+  count(date = as_date(dep_time)) |>
+  mutate(
+    day = if_else(wday(date, label = TRUE) == "Sat", "Saturday", "Sunday to Friday")
+  ) |>
+  ggplot(aes(x = date, y = n)) +
+  geom_line(color = "gray70") +
+  geom_point(aes(color = day)) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  theme_minimal() +
+  labs(
+    title = "Flights Leaving New York City Each Day, 2013",
+    subtitle = "Flights dip every Saturday, and a blizzard on February 8 and 9 cut them the most",
+    x = "Date of departure",
+    y = "Flights",
+    color = "Day of the week",
+    caption = "Source: nycflights13 package, Bureau of Transportation Statistics, 2013"
+  )
+```
+
+###
+
+The date-time format used by readr is a standard used across many programming languages, describing a date component with a `%` followed by a single character.
+The month labels on your plot use `%b`, the code for an abbreviated month name, and `%Y-%m-%d` reads a date such as `2013-02-09`.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Plot the number of flights each day
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: creating-date-times-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Plot the number of flights each day In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+4c1e7a2 (HEAD -> main, origin/main) Plot the number of flights each day
+a83d5f1 Create analysis.qmd
+2f0b9c6 Initial commit
+```
+
+###
+
+Dates such as `2013-02-09` follow ISO8601, the international standard that writes a date's components from biggest to smallest.
+For example, you could write 4:26pm on May 3 2022 as either `2022-05-03 16:26` or `2022-05-03T16:26`.
+
+## Components, time spans, and time zones
+
+This topic pulls the minute out of each departure time, and then measures how long each flight took from departure to arrival.
+The clock readings in `flights_dt` turn out to hide the time zones of the airports, and one city's daylight saving time.
+
+### Exercise 1
+
+Start a new chunk with a line plot of the average departure delay for each minute of the hour at which flights actually departed. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: components-time-spans-and-time-zones-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk with a line plot of the average departure delay for each minute of the hour at which flights actually departed. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: components-time-spans-and-time-zones-1-answer
+#| echo: true
+#| fig-alt: "Line plot of avg_delay, the average departure delay in minutes, against minute, the minute of the hour of actual departure, from 0 to 59. The delay climbs to about 18 minutes near minute 17, falls to about 10 near minutes 25 to 27, climbs again to about 18 in the 30s, and falls to under 5 near minute 55."
+flights_dt |>
+  mutate(minute = minute(dep_time)) |>
+  summarize(avg_delay = mean(dep_delay), .by = minute) |>
+  ggplot(aes(x = minute, y = avg_delay)) +
+  geom_line()
+```
+
+###
+
+There's an interesting pattern: flights leaving in minutes 20-30 and 50-60 have much lower delays than the rest of the hour!
+Flights that left at minute 55 were delayed by 4.7 minutes on average, and those that left at minute 17 by 18.6 minutes.
+
+### Exercise 2
+
+Change the plot so that it uses the minute of the hour at which flights were *scheduled* to depart. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: components-time-spans-and-time-zones-2
+#| echo: false
+learnr2::question(
+  "Change the plot so that it uses the minute of the hour at which flights were scheduled to depart. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: components-time-spans-and-time-zones-2-answer
+#| echo: true
+#| fig-alt: "Line plot of avg_delay, the average departure delay in minutes, against minute, the minute of the hour of scheduled departure. The line zigzags between about 9 and 22 minutes with no dips before the hour or half hour, and its lowest point is at minute 0."
+flights_dt |>
+  mutate(minute = minute(sched_dep_time)) |>
+  summarize(avg_delay = mean(dep_delay), .by = minute) |>
+  ggplot(aes(x = minute, y = avg_delay)) +
+  geom_line()
+```
+
+###
+
+By scheduled minute, the line zigzags, with no dips before the hour and the half hour.
+Flights scheduled on the hour have the lowest average delay, 8.8 minutes.
+
+### Exercise 3
+
+Change the plot so that it shows the number of flights scheduled to depart at each minute of the hour. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: components-time-spans-and-time-zones-3
+#| echo: false
+learnr2::question(
+  "Change the plot so that it shows the number of flights scheduled to depart at each minute of the hour. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: components-time-spans-and-time-zones-3-answer
+#| echo: true
+#| fig-alt: "Line plot of n, the number of flights, against minute, the minute of the hour of scheduled departure. Spikes at every multiple of five rise far above the other minutes, the highest at minute 0, near 60,000, and the next at minute 30, near 33,000."
+flights_dt |>
+  count(minute = minute(sched_dep_time)) |>
+  ggplot(aes(x = minute, y = n)) +
+  geom_line()
+```
+
+###
+
+Always be alert for this sort of pattern whenever you work with data that involves human judgement!
+The schedule favors round numbers, with 59,019 flights on the hour and 33,104 on the half hour, and 71% of the flights that left at minute 55 left before their scheduled time.
+
+### Exercise 4
+
+Some planes appear to have arrived at their destination *before* they departed from New York City.
+
+Replace the code in that chunk so that it shows the flights in `flights_dt` whose arrival time is earlier than their departure time. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: components-time-spans-and-time-zones-4
+#| echo: false
+learnr2::question(
+  "Some planes appear to have arrived at their destination before they departed from New York City. Replace the code in that chunk so that it shows the flights in flights_dt whose arrival time is earlier than their departure time. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: components-time-spans-and-time-zones-4-answer
+#| echo: true
+flights_dt |>
+  filter(arr_time < dep_time)
+```
+
+###
+
+These are overnight flights.
+We used the same date information for both the departure and the arrival times, but these flights arrived on the following day.
+
+### Exercise 5
+
+Before the filter, add a column, `overnight`, that is `TRUE` for these 10,633 flights, and add one day to their arrival time and their scheduled arrival time. Keep the filter, which now shows the flights that still arrive before they depart. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: components-time-spans-and-time-zones-5
+#| echo: false
+learnr2::question(
+  "Before the filter, add a column, overnight, that is TRUE for these 10,633 flights, and add one day to their arrival time and their scheduled arrival time. Keep the filter, which now shows the flights that still arrive before they depart. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: components-time-spans-and-time-zones-5-answer
+#| echo: true
+flights_dt |>
+  mutate(
+    overnight = arr_time < dep_time,
+    arr_time = arr_time + days(overnight),
+    sched_arr_time = sched_arr_time + days(overnight)
+  ) |>
+  filter(arr_time < dep_time)
+```
+
+###
+
+Now all of our flights obey the laws of physics.
+Periods are time spans but don't have a fixed length in seconds, instead they work with "human" times, like days and months.
+
+### Exercise 6
+
+Replace the filter with a new column, `duration`, the number of minutes from each flight's departure time to its arrival time. Show only `dest`, `dep_time`, `arr_time`, `air_time`, and `duration`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: components-time-spans-and-time-zones-6
+#| echo: false
+learnr2::question(
+  "Replace the filter with a new column, duration, the number of minutes from each flight's departure time to its arrival time. Show only dest, dep_time, arr_time, air_time, and duration. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: components-time-spans-and-time-zones-6-answer
+#| echo: true
+flights_dt |>
+  mutate(
+    overnight = arr_time < dep_time,
+    arr_time = arr_time + days(overnight),
+    sched_arr_time = sched_arr_time + days(overnight),
+    duration = as.numeric(arr_time - dep_time, units = "mins")
+  ) |>
+  select(dest, dep_time, arr_time, air_time, duration)
+```
+
+###
+
+A `difftime` class object records a time span of seconds, minutes, hours, days, or weeks.
+The first flight, to Houston (IAH), spent 227 minutes in the air, yet only 193 minutes passed between its departure and arrival times.
+
+### Exercise 7
+
+Add a column, `gap`, that is `duration` minus `air_time`. Replace the columns you show with a table of the median gap for each destination, smallest first. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: components-time-spans-and-time-zones-7
+#| echo: false
+learnr2::question(
+  "Add a column, gap, that is duration minus air_time. Replace the columns you show with a table of the median gap for each destination, smallest first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: components-time-spans-and-time-zones-7-answer
+#| echo: true
+flights_dt |>
+  mutate(
+    overnight = arr_time < dep_time,
+    arr_time = arr_time + days(overnight),
+    sched_arr_time = sched_arr_time + days(overnight),
+    duration = as.numeric(arr_time - dep_time, units = "mins"),
+    gap = duration - air_time
+  ) |>
+  summarize(gap = median(gap, na.rm = TRUE), .by = dest) |>
+  arrange(gap)
+```
+
+###
+
+By the clock, flights to Honolulu (HNL) landed 331 minutes sooner than their time in the air allows, and every airport in the first ten rows is in the West.
+At the other end of the table, East Coast airports such as Boston (BOS, 26 minutes) and Atlanta (ATL, 32 minutes) have positive gaps.
+
+### Exercise 8
+
+In the R Terminal, run `?nycflights13::flights`. Copy and paste the entries for `dep_time` and `arr_time` and for `air_time`.
+
+```{r}
+#| label: components-time-spans-and-time-zones-8
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?nycflights13::flights. Copy and paste the entries for dep_time and arr_time and for air_time.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+dep_time, arr_time Actual departure and arrival times (format HHMM
+     or HMM), local tz.
+
+air_time Amount of time spent in the air, in minutes.
+```
+
+###
+
+"Local tz" means that each departure time is a New York clock reading and each arrival time is a reading of the clock at the destination.
+Unless otherwise specified, lubridate always uses UTC.
+
+### Exercise 9
+
+Keep only the flights to Los Angeles (LAX). Before computing `duration`, tell R that each departure time is New York time and each arrival time is Los Angeles time, without changing the clock readings. Replace the table with the median gap for these flights. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: components-time-spans-and-time-zones-9
+#| echo: false
+learnr2::question(
+  "Keep only the flights to Los Angeles (LAX). Before computing duration, tell R that each departure time is New York time and each arrival time is Los Angeles time, without changing the clock readings. Replace the table with the median gap for these flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: components-time-spans-and-time-zones-9-answer
+#| echo: true
+flights_dt |>
+  mutate(
+    overnight = arr_time < dep_time,
+    arr_time = arr_time + days(overnight),
+    sched_arr_time = sched_arr_time + days(overnight)
+  ) |>
+  filter(dest == "LAX") |>
+  mutate(
+    dep_time = force_tz(dep_time, tzone = "America/New_York"),
+    arr_time = force_tz(arr_time, tzone = "America/Los_Angeles"),
+    duration = as.numeric(arr_time - dep_time, units = "mins"),
+    gap = duration - air_time
+  ) |>
+  summarize(gap = median(gap, na.rm = TRUE))
+```
+
+###
+
+Changing a date-time's time zone while keeping its clock reading changes the underlying instant in time, and it turns the median gap for Los Angeles from -149 minutes into 31, the time a plane spends taxiing.
+Use this when you have an instant that has been labelled with the incorrect time zone, and you need to fix it.
+
+### Exercise 10
+
+Phoenix (PHX), like Denver (DEN), is on Mountain time, one hour ahead of Los Angeles. Remove the filter for Los Angeles and the time-zone changes. Make a line plot of the median gap on each date for flights to Denver, Phoenix, and Los Angeles, with one line for each airport, in its own color. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: components-time-spans-and-time-zones-10
+#| echo: false
+learnr2::question(
+  "Phoenix (PHX), like Denver (DEN), is on Mountain time, one hour ahead of Los Angeles. Remove the filter for Los Angeles and the time-zone changes. Make a line plot of the median gap on each date for flights to Denver, Phoenix, and Los Angeles, with one line for each airport, in its own color. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: components-time-spans-and-time-zones-10-answer
+#| echo: true
+#| fig-alt: "Line plot of the median gap, in minutes, on each date of 2013, with one line each for DEN, LAX, and PHX. DEN stays near -90 and LAX near -150 all year, while PHX runs with DEN until mid-March, drops to run with LAX until early November, and then rises back to DEN."
+flights_dt |>
+  mutate(
+    overnight = arr_time < dep_time,
+    arr_time = arr_time + days(overnight),
+    sched_arr_time = sched_arr_time + days(overnight)
+  ) |>
+  filter(dest %in% c("DEN", "PHX", "LAX")) |>
+  mutate(
+    date = as_date(dep_time),
+    duration = as.numeric(arr_time - dep_time, units = "mins"),
+    gap = duration - air_time
+  ) |>
+  summarize(gap = median(gap, na.rm = TRUE), .by = c(dest, date)) |>
+  ggplot(aes(x = date, y = gap, color = dest)) +
+  geom_line()
+```
+
+###
+
+Phoenix's gap jumps from about -95 minutes to about -155 on March 10, the day daylight saving time began in 2013, and jumps back on November 3, the day it ended.
+Arizona does not use daylight saving time, so Phoenix's clocks are two hours behind New York's in winter, like Denver's, and three hours behind in summer, like Los Angeles's.
+
+### Exercise 11
+
+Improve the plot. Add a title, axis labels with units, a legend titled "Destination" that names each city, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Label the x-axis with the abbreviated name of each month, and give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: components-time-spans-and-time-zones-11
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, a legend titled \"Destination\" that names each city, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Label the x-axis with the abbreviated name of each month, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: components-time-spans-and-time-zones-11-answer
+#| echo: true
+#| fig-alt: "Line plot of the median minutes between departure and arrival clock times minus the minutes in the air, on each date of 2013, for flights from New York to Denver, Phoenix, and Los Angeles. Phoenix matches Denver in winter and Los Angeles from March 10 to November 3, because Phoenix skips daylight saving time."
+flights_dt |>
+  mutate(
+    overnight = arr_time < dep_time,
+    arr_time = arr_time + days(overnight),
+    sched_arr_time = sched_arr_time + days(overnight)
+  ) |>
+  filter(dest %in% c("DEN", "PHX", "LAX")) |>
+  mutate(
+    date = as_date(dep_time),
+    duration = as.numeric(arr_time - dep_time, units = "mins"),
+    gap = duration - air_time,
+    dest = factor(
+      dest,
+      levels = c("DEN", "PHX", "LAX"),
+      labels = c("Denver", "Phoenix", "Los Angeles")
+    )
+  ) |>
+  summarize(gap = median(gap, na.rm = TRUE), .by = c(dest, date)) |>
+  ggplot(aes(x = date, y = gap, color = dest)) +
+  geom_line() +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  theme_minimal() +
+  labs(
+    title = "Clock Time Minus Air Time, Flights from New York City, 2013",
+    subtitle = "Phoenix skips daylight saving time, so its flights seem an hour shorter\nfrom March 10 to November 3",
+    x = "Date of departure",
+    y = "Median gap (minutes)",
+    color = "Destination",
+    caption = "Source: nycflights13 package, Bureau of Transportation Statistics, 2013"
+  )
+```
+
+###
+
+To avoid confusion, R uses the international standard IANA time zones.
+These use a consistent naming scheme `{area}/{location}`, typically in the form `{continent}/{city}` or `{ocean}/{city}`.
+
+## Summary
+
+This tutorial covered [Chapter 17: Dates and times](https://r4ds.hadley.nz/datetimes.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how **lubridate** builds a date-time from the pieces a dataset stores it in, how to pull out components such as the day of the week and the minute of the hour, how to measure a time span, and why the time zone of a clock reading matters.
+
+For the stories behind time zones such as `America/Phoenix`, read the raw [IANA time zone database](https://www.iana.org/time-zones), which the chapter recommends. For every function in the package, see the [lubridate website](https://lubridate.tidyverse.org/).
+
+Many sentences in this tutorial come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your two plots. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your two plots. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/dates-and-times/blob/main/analysis.qmd
+```
+
+###
+
+Even if your data never crosses a day light savings boundary or involves a leap year, the functions need to be able to handle it.
+Your flights cross both of 2013's daylight saving boundaries, on March 10 and November 3.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/dates-and-times/
+```
+
+###
+
+A duration is an exact number of seconds, and a period is a human unit, so they part ways on the day daylight saving time begins:
+
+```r
+one_am <- ymd_hms("2026-03-08 01:00:00", tz = "America/New_York")
+one_am + ddays(1)
+#> [1] "2026-03-09 02:00:00 EDT"
+one_am + days(1)
+#> [1] "2026-03-09 01:00:00 EDT"
+```
+
+March 8 only has 23 hours because it's when DST starts, so if we add a full days worth of seconds we end up with a different time.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "dates-and-times")
+```
