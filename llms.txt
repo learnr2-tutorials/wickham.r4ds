@@ -73,6 +73,12 @@ Each is listed here when it is added.
   then plots distributions and relationships to find that Biscoe
   Island’s penguins are heavier only because the Gentoo, the heaviest
   species, live there and nowhere else.
+- *Data Transformation* (“data-transformation”). Chapter 3: dplyr’s
+  verbs for rows, columns, and groups, joined into pipelines. The first
+  topic finds the fastest flights out of New York City in 2013 and finds
+  that one recorded air time must be wrong; the second summarizes
+  flights by month and by day, then shows that the best career batting
+  averages belong to players who barely batted.
 
 # 
 

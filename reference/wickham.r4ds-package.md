@@ -18,6 +18,10 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   data, aesthetic mappings and geoms, global and local mappings, bar
   charts, histograms, density plots, box plots, stacked bars, and facets
 
+- **Data Transformation** (data-transformation): Chapter 3 — filter,
+  arrange, count, mutate, select, the pipe, group_by and summarize, .by,
+  slice_max, aggregates and sample size
+
 ## Running Tutorials
 
 To run a tutorial, use:
