@@ -40,6 +40,11 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
 - **Layers** (layers): Chapter 9 — aesthetic mappings, geoms, facets,
   stats, position adjustments, coordinate systems
 
+- **Exploratory Data Analysis** (exploratory-data-analysis): Chapter 10
+  — variation, unusual values, missing values, covariation of
+  categorical and numerical variables, overplotting and 2d bins,
+  removing a relationship with a model
+
 ## Running Tutorials
 
 To run a tutorial, use:

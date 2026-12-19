@@ -112,6 +112,13 @@ Each is listed here when it is added.
   with high highway mileage are five Corvette two-seaters; the second
   uses stats and positions on `diamonds` to find that the best-cut
   diamonds are the cheapest because they are the smallest.
+- *Exploratory Data Analysis* (“exploratory-data-analysis”). Chapter 10:
+  variation and covariation, explored in the prices and sizes of 53,940
+  diamonds. The first topic finds diamonds 0 mm and 59 mm wide and sets
+  them to missing, ending on a plot showing that a round diamond is
+  about as wide as it is long; the second finds that Fair diamonds cost
+  more than Ideal ones, then uses a model of price on carat to show
+  that, for their weight, better-cut diamonds cost more.
 
 # 
 
