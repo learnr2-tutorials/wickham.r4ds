@@ -106,6 +106,14 @@ Each is listed here when it is added.
   sales files into one data frame, and finding that a CSV file forgets
   the column types you set while an RDS file keeps them, ending in a
   plot of sales falling from January to March.
+- *Workflow: Getting Help* (“workflow-getting-help”). Chapter 8:
+  searching Google and Stack Overflow for an error message, reading a
+  help page, and making a reprex with the reprex package. A bar chart
+  that fails with a `stat_count()` error, once fixed, shows departure
+  delays building through the day; a reprex explains why
+  `filter(dep_time == NA)` finds no cancelled flights, and the corrected
+  count shows cancellations peaking at 472 during the February 8, 2013
+  blizzard.
 - *Layers* (“layers”). Chapter 9: aesthetic mappings, geoms, facets,
   stats, position adjustments and coordinate systems. The first topic
   layers plots of the `mpg` cars to find that the only big-engine cars

@@ -37,6 +37,10 @@ own `analysis.qmd`, using AI, and submit evidence of each step.
   values, non-syntactic names, column types and problems(), reading
   multiple files, writing CSV and RDS files, data entry
 
+- **Workflow: Getting Help** (workflow-getting-help): Chapter 8 — Google
+  and Stack Overflow, help pages, reprexes with the reprex package,
+  dput()
+
 - **Layers** (layers): Chapter 9 — aesthetic mappings, geoms, facets,
   stats, position adjustments, coordinate systems
 
