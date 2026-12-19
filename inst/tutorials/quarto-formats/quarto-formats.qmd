@@ -1,0 +1,1055 @@
+---
+title: "Quarto Formats"
+subtitle: "Output formats and their options in the YAML header, one document rendered as several, slides, htmlwidgets, and the crater at the top of Maungawhau."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 29
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(leaflet)
+library(DT)
+knitr::opts_chunk$set(out.width = "90%")
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 29: Quarto formats](https://r4ds.hadley.nz/quarto-formats.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to set a document's output format and its options in the YAML header, render one document to several formats, turn a document into slides, and add interactive maps and tables with htmlwidgets.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `quarto-formats`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Quarto Formats"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named quarto-formats. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Quarto Formats\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+So far, you've seen Quarto used to produce HTML documents.
+Quarto offers a wide range of output formats.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads the **[tidyverse](https://www.tidyverse.org/)**, **[leaflet](https://rstudio.github.io/leaflet/)**, and **[DT](https://rstudio.github.io/DT/)**, with `#| message: false` so the startup messages stay out of the rendered page. Install any of the three that you do not have. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads the tidyverse, leaflet, and DT, with #| message: false so the startup messages stay out of the rendered page. Install any of the three that you do not have. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(leaflet)
+library(DT)
+```
+
+###
+
+Remember, when generating a document to share with decision-makers, you can turn off the default display of code by setting global options in the document YAML:
+
+```yaml
+execute:
+  echo: false
+```
+
+## Output options and documents
+
+This topic sets the output format of `analysis.qmd` and its options in the YAML header, renders the document in a second format, and maps the heights of Maungawhau, a volcano in the middle of Auckland, New Zealand.
+
+### Exercise 1
+
+In the R Terminal, run `?volcano`. Copy and paste the Description section.
+
+```{r}
+#| label: output-options-and-documents-1
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?volcano. Copy and paste the Description section.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Description:
+
+     Maunga Whau (Mt Eden) is one of about 50 volcanos in the Auckland
+     volcanic field.  This data set gives topographic information for
+     Maunga Whau on a 10m by 10m grid.
+```
+
+###
+
+`volcano` comes with R itself, in the **datasets** package. Its Source section says that it was "Digitized from a topographic map by Ross Ihaka," one of the two creators of R, and warns that "These data should not be regarded as accurate."
+
+### Exercise 2
+
+Add a chunk that turns `volcano` into a tibble named `heights`, with one row for each point of the grid and three columns: `x` and `y`, the point's position in meters, and `height`. Then print `heights`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: output-options-and-documents-2
+#| echo: false
+learnr2::question(
+  "Add a chunk that turns volcano into a tibble named heights, with one row for each point of the grid and three columns: x and y, the point's position in meters, and height. Then print heights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: output-options-and-documents-2-answer
+#| echo: true
+heights <- tibble(
+  x = as.vector(row(volcano)) * 10,
+  y = as.vector(col(volcano)) * 10,
+  height = as.vector(volcano)
+)
+
+heights
+```
+
+###
+
+`volcano` is a matrix, with 87 rows and 61 columns of heights, so `heights` has 87 × 61 = 5,307 rows. Each row of the grid is 10 m from the next, which is why `x` and `y` count up in tens.
+
+### Exercise 3
+
+Replace the line that prints `heights` with code that finds the highest point of the grid. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: output-options-and-documents-3
+#| echo: false
+learnr2::question(
+  "Replace the line that prints heights with code that finds the highest point of the grid. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: output-options-and-documents-3-answer
+#| echo: true
+heights <- tibble(
+  x = as.vector(row(volcano)) * 10,
+  y = as.vector(col(volcano)) * 10,
+  height = as.vector(volcano)
+)
+
+heights |>
+  slice_max(height)
+```
+
+###
+
+The summit of Maungawhau is 195 m high, at `x` = 200 and `y` = 310.
+The lowest points, 94 m, lie near the edge of the grid where `x` is 820 to 870, so the mountain rises 101 m above them.
+
+### Exercise 4
+
+Replace the code that finds the summit with a histogram of `height`, with bins 5 m wide. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: output-options-and-documents-4
+#| echo: false
+learnr2::question(
+  "Replace the code that finds the summit with a histogram of height, with bins 5 m wide. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: output-options-and-documents-4-answer
+#| echo: true
+#| fig-alt: "Histogram of height with bins 5 meters wide, from about 95 to 195. The tallest bars are at the left, near 100 to 115, and the counts fall off steadily toward the few points near 195."
+heights <- tibble(
+  x = as.vector(row(volcano)) * 10,
+  y = as.vector(col(volcano)) * 10,
+  height = as.vector(volcano)
+)
+
+ggplot(heights, aes(x = height)) +
+  geom_histogram(binwidth = 5)
+```
+
+###
+
+The tallest bar, centered on 110 m, holds 547 of the 5,307 points, and half of the points are 124 m high or lower. Only 232 points, about 4%, are 180 m or higher: the grid is mostly the low ground around the mountain.
+
+### Exercise 5
+
+Above that chunk, add a second-level heading, `## The shape of Maungawhau`. Then expand the `format` field of the YAML header so that the HTML page has a table of contents. Render.
+
+In the R Terminal, run `show_file("analysis.qmd", chunk = "YAML")`. CP/CR.
+
+```{r}
+#| label: output-options-and-documents-5
+#| echo: false
+learnr2::question(
+  "Above that chunk, add a second-level heading, ## The shape of Maungawhau. Then expand the format field of the YAML header so that the HTML page has a table of contents. Render. In the R Terminal, run show_file(\"analysis.qmd\", chunk = \"YAML\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+title: "Quarto Formats"
+author: "Your Name"
+format:
+  html:
+    toc: true
+execute:
+  echo: false
+```
+
+###
+
+To override the default options, you need to use an expanded `format` field.
+The table of contents, at the right of your page, lists your one `##` heading.
+
+### Exercise 6
+
+Give the HTML page the `flatly` theme, as a second option under `html`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd", chunk = "YAML")`. CP/CR.
+
+```{r}
+#| label: output-options-and-documents-6
+#| echo: false
+learnr2::question(
+  "Give the HTML page the flatly theme, as a second option under html. Render. In the R Terminal, run show_file(\"analysis.qmd\", chunk = \"YAML\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+title: "Quarto Formats"
+author: "Your Name"
+format:
+  html:
+    toc: true
+    theme: flatly
+execute:
+  echo: false
+```
+
+###
+
+Many formats share some output options (e.g., `toc: true` for including a table of contents), but others have options that are format specific (e.g., `code-fold: true` collapses code chunks into a `<details>` tag for HTML output so the user can display it on demand, it's not applicable in a PDF or Word document).
+A theme is specific to HTML too: it sets the page's fonts and colors, and a PDF or a Word document has no use for it.
+
+### Exercise 7
+
+Add GitHub Flavored Markdown, `gfm`, as a second output format beside `html`, with its default options. Render.
+
+In the bash Terminal, run `ls`. CP/CR.
+
+```{r}
+#| label: output-options-and-documents-7
+#| echo: false
+learnr2::question(
+  "Add GitHub Flavored Markdown, gfm, as a second output format beside html, with its default options. Render. In the bash Terminal, run ls. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+quarto-formats $ ls
+analysis.html  analysis.md  analysis.qmd  analysis_files
+```
+
+###
+
+```yaml
+format:
+  html:
+    toc: true
+    theme: flatly
+  gfm: default
+```
+
+Note the special syntax (`pdf: default`) if you don't want to override any default options.
+One render now makes two files, and the `toc` and `theme` you set under `html` apply to `analysis.html` alone.
+
+### Exercise 8
+
+Replace the histogram with a plot of `heights` that puts `x` and `y` on the axes and fills each point of the grid with a color for its height. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: output-options-and-documents-8
+#| echo: false
+learnr2::question(
+  "Replace the histogram with a plot of heights that puts x and y on the axes and fills each point of the grid with a color for its height. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: output-options-and-documents-8-answer
+#| echo: true
+#| fig-alt: "Raster plot of the grid, with x from 0 to about 870 on the x-axis and y from 0 to about 610 on the y-axis, each point filled from dark blue for low to light blue for high. The lightest region is at the left center, and inside it, near x = 300 and y = 340, is a darker patch."
+heights <- tibble(
+  x = as.vector(row(volcano)) * 10,
+  y = as.vector(col(volcano)) * 10,
+  height = as.vector(volcano)
+)
+
+ggplot(heights, aes(x = x, y = y, fill = height)) +
+  geom_raster()
+```
+
+###
+
+The light blue is the high ground of the mountain. Inside it, near `x` = 300 and `y` = 340, is a darker patch: a hollow lower than the ground around it.
+
+### Exercise 9
+
+Make one meter on the x-axis as long as one meter on the y-axis. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: output-options-and-documents-9
+#| echo: false
+learnr2::question(
+  "Make one meter on the x-axis as long as one meter on the y-axis. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: output-options-and-documents-9-answer
+#| echo: true
+#| fig-alt: "The same raster plot of heights, now drawn with equal scales on the two axes, so the grid is wider than it is tall. The dark patch near x = 300 and y = 340 is ringed by lighter, higher ground."
+heights <- tibble(
+  x = as.vector(row(volcano)) * 10,
+  y = as.vector(col(volcano)) * 10,
+  height = as.vector(volcano)
+)
+
+ggplot(heights, aes(x = x, y = y, fill = height)) +
+  geom_raster() +
+  coord_fixed()
+```
+
+###
+
+The grid is 870 m across and 610 m deep, and the plot now has those proportions, as a map should.
+The dark patch is ringed by higher ground on every side, but the default shades of blue make the heights hard to tell apart.
+
+### Exercise 10
+
+Fill the points with R's terrain colors, which run from green for low ground to white for high. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: output-options-and-documents-10
+#| echo: false
+learnr2::question(
+  "Fill the points with R's terrain colors, which run from green for low ground to white for high. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: output-options-and-documents-10-answer
+#| echo: true
+#| fig-alt: "The raster plot of heights with terrain colors: green for the low ground at the edges, through yellow and tan, to pale pink and white for the highest ground. A yellow-tan hollow near x = 300 and y = 340 sits inside a ring of pale pink and white."
+heights <- tibble(
+  x = as.vector(row(volcano)) * 10,
+  y = as.vector(col(volcano)) * 10,
+  height = as.vector(volcano)
+)
+
+ggplot(heights, aes(x = x, y = y, fill = height)) +
+  geom_raster() +
+  coord_fixed() +
+  scale_fill_gradientn(colors = terrain.colors(10))
+```
+
+###
+
+Terrain colors look like a printed map, with green lowlands and pale peaks.
+The chapter's example website, "A website on color scales," has one page on terrain colors and one on viridis colors.
+
+### Exercise 11
+
+Fill the points with the viridis color scale instead. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: output-options-and-documents-11
+#| echo: false
+learnr2::question(
+  "Fill the points with the viridis color scale instead. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: output-options-and-documents-11-answer
+#| echo: true
+#| fig-alt: "The raster plot of heights with the viridis scale, from dark purple for low ground through blue and green to yellow for the highest. A blue-green hollow near x = 300 and y = 340 sits inside a ring of light green and yellow."
+heights <- tibble(
+  x = as.vector(row(volcano)) * 10,
+  y = as.vector(col(volcano)) * 10,
+  height = as.vector(volcano)
+)
+
+ggplot(heights, aes(x = x, y = y, fill = height)) +
+  geom_raster() +
+  coord_fixed() +
+  scale_fill_viridis_c()
+```
+
+###
+
+Viridis runs from dark to light as the heights rise, so it reads in the same order for readers with color blindness and in black and white. The ring of light green and yellow is the rim of the hollow, and the brightest point on it, at `x` = 200 and `y` = 310, is the summit you found in Exercise 3.
+
+### Exercise 12
+
+Improve the plot. Add a title, axis labels with units, a legend titled "Height (m)", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: output-options-and-documents-12
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, a legend titled \"Height (m)\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: output-options-and-documents-12-answer
+#| echo: true
+#| fig-alt: "Map of the heights of Maungawhau, in meters, on a grid 870 meters across and 610 meters deep, colored with the viridis scale from purple for low to yellow for high. The summit, 195 meters high, is the brightest yellow point, on the rim of a crater."
+heights <- tibble(
+  x = as.vector(row(volcano)) * 10,
+  y = as.vector(col(volcano)) * 10,
+  height = as.vector(volcano)
+)
+
+ggplot(heights, aes(x = x, y = y, fill = height)) +
+  geom_raster() +
+  coord_fixed() +
+  scale_fill_viridis_c() +
+  theme_minimal() +
+  labs(
+    title = "Heights of Maungawhau (Mount Eden), Auckland",
+    subtitle = "The summit, 195 m high, sits on the rim of a crater",
+    x = "x position (m)",
+    y = "y position (m)",
+    fill = "Height (m)",
+    caption = "Source: datasets package, digitized by Ross Ihaka from a topographic map"
+  )
+```
+
+###
+
+`pdf` makes a PDF with LaTeX (an open-source document layout system), which you'll need to install.
+`docx` for Microsoft Word (`.docx`) documents.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Map the heights of Maungawhau
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: output-options-and-documents-13
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Map the heights of Maungawhau In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+5c2e8a1 (HEAD -> main, origin/main) Map the heights of Maungawhau
+3b7a9f0 Create analysis.qmd
+9be04d2 Initial commit
+```
+
+###
+
+`gfm` for a GitHub Flavored Markdown (`.md`) document.
+GitHub shows a `.md` file in a repo as a formatted page, which makes `gfm` a good format for a README.
+
+## Presentations and interactivity
+
+A document can also be rendered as slides, and an HTML page can hold maps and tables that the reader moves, zooms, and sorts. This topic renders `analysis.qmd` as a presentation, adds an interactive map and table, and then measures the depth of Maungawhau's crater.
+
+### Exercise 1
+
+Render `analysis.qmd` as a revealjs presentation, without changing its YAML header. In the bash Terminal, run:
+
+```bash
+quarto render analysis.qmd --to revealjs
+```
+
+Look at your Live Server tab, and use the arrow keys to move from slide to slide. CP/CR.
+
+```{r}
+#| label: presentations-and-interactivity-1
+#| echo: false
+learnr2::question(
+  "Render analysis.qmd as a revealjs presentation, without changing its YAML header. In the bash Terminal, run: quarto render analysis.qmd --to revealjs Look at your Live Server tab, and use the arrow keys to move from slide to slide. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+quarto-formats $ quarto render analysis.qmd --to revealjs
+
+processing file: analysis.qmd
+...
+pandoc
+  to: revealjs
+  output-file: analysis.html
+...
+Output created: analysis.html
+```
+
+###
+
+Presentations work by dividing your content into slides, with a new slide beginning at each second (`##`) level header.
+Your slides have a title slide and one slide for your heading, `The shape of Maungawhau`, with your map on it.
+
+### Exercise 2
+
+Take `gfm` out of the YAML header, so that `html` is the only format, and delete `analysis.md`. Render.
+
+In the bash Terminal, run `ls`. CP/CR.
+
+```{r}
+#| label: presentations-and-interactivity-2
+#| echo: false
+learnr2::question(
+  "Take gfm out of the YAML header, so that html is the only format, and delete analysis.md. Render. In the bash Terminal, run ls. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+quarto-formats $ ls
+analysis.html  analysis.qmd  analysis_files
+```
+
+###
+
+The `--to revealjs` render was transient: this render followed the YAML header again, and `analysis.html` is a document once more.
+Just like any HTML document, HTML documents created with Quarto can contain interactive components as well.
+
+### Exercise 3
+
+Below your map, add a second-level heading, `## Where is Maungawhau?`, and under it a new chunk with an interactive map centered on Maungawhau, at longitude 174.764 and latitude -36.877, zoomed in close, with a marker whose popup says "Maungawhau". Render.
+
+Drag the map and zoom in and out. Then take a screenshot of the map in your rendered page and paste it below.
+
+```{r}
+#| label: presentations-and-interactivity-3
+#| echo: false
+learnr2::question(
+  "Below your map, add a second-level heading, ## Where is Maungawhau?, and under it a new chunk with an interactive map centered on Maungawhau, at longitude 174.764 and latitude -36.877, zoomed in close, with a marker whose popup says \"Maungawhau\". Render. Drag the map and zoom in and out. Then take a screenshot of the map in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: presentations-and-interactivity-3-answer
+#| echo: true
+#| fig-alt: Leaflet map of Maungawhau / Mount Eden.
+leaflet() |>
+  setView(174.764, -36.877, zoom = 16) |>
+  addTiles() |>
+  addMarkers(174.764, -36.877, popup = "Maungawhau")
+```
+
+###
+
+HTML is an interactive format, and you can take advantage of that interactivity with **htmlwidgets**, R functions that produce interactive HTML visualizations.
+The great thing about htmlwidgets is that you don't need to know anything about HTML or JavaScript to use them.
+
+### Exercise 4
+
+In the R Terminal, run `class(leaflet::leaflet())`. CP/CR.
+
+```{r}
+#| label: presentations-and-interactivity-4
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run class(leaflet::leaflet()). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+> class(leaflet::leaflet())
+[1] "leaflet"    "htmlwidget"
+```
+
+###
+
+A leaflet map is an `htmlwidget`, an R object that knows how to write itself into a web page.
+To learn more about htmlwidgets and see a complete list of packages that provide them visit <https://www.htmlwidgets.org>.
+
+### Exercise 5
+
+Below the map, add a second-level heading, `## A slice through the crater`, and under it start a new chunk that keeps the points of `heights` with the summit's `y` position, 310 m. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: presentations-and-interactivity-5
+#| echo: false
+learnr2::question(
+  "Below the map, add a second-level heading, ## A slice through the crater, and under it start a new chunk that keeps the points of heights with the summit's y position, 310 m. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: presentations-and-interactivity-5-answer
+#| echo: true
+heights |>
+  filter(y == 310)
+```
+
+###
+
+These 87 points make one line across the grid, from `x` = 10 to `x` = 870, through the summit at `x` = 200.
+`heights` was made in your first topic's chunk, and every later chunk can use it, because a render runs the chunks in order in one R session.
+
+### Exercise 6
+
+Show those 87 points as an interactive table, which the reader can sort and search. Render.
+
+In the rendered page, click the `height` column's header until the highest point is at the top.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: presentations-and-interactivity-6
+#| echo: false
+learnr2::question(
+  "Show those 87 points as an interactive table, which the reader can sort and search. Render. In the rendered page, click the height column's header until the highest point is at the top. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: presentations-and-interactivity-6-answer
+#| echo: true
+heights |>
+  filter(y == 310) |>
+  datatable()
+```
+
+###
+
+htmlwidgets provide **client-side** interactivity --- all the interactivity happens in the browser, independently of R.
+On the one hand, that's great because you can distribute the HTML file without any connection to R.
+
+### Exercise 7
+
+Replace the table with a line plot of `height` against `x` for those points. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: presentations-and-interactivity-7
+#| echo: false
+learnr2::question(
+  "Replace the table with a line plot of height against x for those points. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: presentations-and-interactivity-7-answer
+#| echo: true
+#| fig-alt: "Line plot of height against x along the grid line y = 310. The line climbs steeply from about 110 at the left to a peak near 195 at x = 200, drops into a dip near 155 at x = 300, rises to a second, lower peak near 180 at x = 385, and then falls gradually to about 100 at the right."
+heights |>
+  filter(y == 310) |>
+  ggplot(aes(x = x, y = height)) +
+  geom_line()
+```
+
+###
+
+Along this line the ground climbs to the summit at `x` = 200, falls into a dip, and climbs again to a lower peak before falling away.
+That dip is the hollow you saw on your map of heights.
+
+### Exercise 8
+
+Replace the plot with code that finds the lowest point of that line between the summit, at `x` = 200, and the second peak, near `x` = 390. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: presentations-and-interactivity-8
+#| echo: false
+learnr2::question(
+  "Replace the plot with code that finds the lowest point of that line between the summit, at x = 200, and the second peak, near x = 390. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: presentations-and-interactivity-8-answer
+#| echo: true
+heights |>
+  filter(y == 310, between(x, 200, 390)) |>
+  slice_min(height)
+```
+
+###
+
+On this line the crater floor is 156 m high, at `x` = 300, 39 m below the summit. The second peak, 178 m at `x` = 380 and 390, is the far side of the crater's rim.
+
+### Exercise 9
+
+Your map put the darkest part of the crater a little above the line `y` = 310. Replace the code with code that finds the lowest point of `heights` with `x` from 250 to 350 and `y` from 300 to 400. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: presentations-and-interactivity-9
+#| echo: false
+learnr2::question(
+  "Your map put the darkest part of the crater a little above the line y = 310. Replace the code with code that finds the lowest point of heights with x from 250 to 350 and y from 300 to 400. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: presentations-and-interactivity-9-answer
+#| echo: true
+heights |>
+  filter(between(x, 250, 350), between(y, 300, 400)) |>
+  slice_min(height)
+```
+
+###
+
+The bottom of the crater is 148 m high, at `x` = 300 and `y` = 340, 47 m below the summit.
+That is 8 m lower than the lowest point on the line through the summit, so the line `y` = 340 cuts through the deepest part of the crater.
+
+### Exercise 10
+
+Replace the code with a line plot of `height` against `x` with one line for `y` = 310 and one for `y` = 340, each in its own color. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: presentations-and-interactivity-10
+#| echo: false
+learnr2::question(
+  "Replace the code with a line plot of height against x with one line for y = 310 and one for y = 340, each in its own color. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: presentations-and-interactivity-10-answer
+#| echo: true
+#| fig-alt: "Line plot of height against x, with one line for y = 310 and one for y = 340, colored by y. Both lines climb to a peak at x = 200 and dip at x = 300, and the line for y = 340 dips lower, to about 150, than the line for y = 310."
+heights |>
+  filter(y %in% c(310, 340)) |>
+  ggplot(aes(x = x, y = height, color = factor(y))) +
+  geom_line()
+```
+
+###
+
+![](images/fig-quarto-shiny.png){width=90% fig-alt="Two input boxes on top of each other. Top one says, \"What is your name?\", the bottom, \"How old are you?\"."}
+
+An alternative approach is to use **shiny**, a package that allows you to create interactivity using R code, not JavaScript.
+That's the fundamental trade-off of shiny: you can do anything in a shiny document that you can do in R, but it requires someone to be running R.
+
+### Exercise 11
+
+Improve the plot. Add a title, axis labels with units, a legend titled "Grid line", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: presentations-and-interactivity-11
+#| echo: false
+learnr2::question(
+  "Improve the plot. Add a title, axis labels with units, a legend titled \"Grid line\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: presentations-and-interactivity-11-answer
+#| echo: true
+#| fig-alt: "Line plot of height, in meters, against x position, in meters, along two grid lines, y = 310 meters and y = 340 meters. Both rise to the crater rim near x = 200, and the line for y = 340 dips to the crater floor, 148 meters high, 47 meters below the 195-meter summit."
+heights |>
+  filter(y %in% c(310, 340)) |>
+  mutate(line = str_c("y = ", y, " m")) |>
+  ggplot(aes(x = x, y = height, color = line)) +
+  geom_line() +
+  theme_minimal() +
+  labs(
+    title = "Two Slices Through the Crater of Maungawhau",
+    subtitle = "The crater floor, 148 m high, lies 47 m below the 195 m summit",
+    x = "x position (m)",
+    y = "Height (m)",
+    color = "Grid line",
+    caption = "Source: datasets package, digitized by Ross Ihaka from a topographic map"
+  )
+```
+
+###
+
+With a bit of additional infrastructure, you can use Quarto to generate a complete website or book:
+
+```yaml
+project:
+  type: website
+```
+
+That YAML goes in a file named `_quarto.yml`, beside `.qmd` files like `analysis.qmd`, and a file named `index.qmd` becomes the site's home page.
+
+## Summary
+
+This tutorial covered [Chapter 29: Quarto formats](https://r4ds.hadley.nz/quarto-formats.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how to set a document's output format and its options in the YAML header, render one document to several formats, turn a document into slides, and add interactive maps and tables with htmlwidgets.
+
+For slides, read Quarto's [guide to presentations](https://quarto.org/docs/presentations/). For the many packages that make interactive graphics for a page like yours, browse the [htmlwidgets gallery](https://www.htmlwidgets.org).
+
+Many sentences in this tutorial, and its figure, come from the chapter, unaltered, used under the book's [CC BY-NC-ND 3.0 US license](https://creativecommons.org/licenses/by-nc-nd/3.0/us/).
+
+### Exercise 1
+
+Render one last time. Your page should show your map of heights, the interactive map, and your plot of the crater. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Your page should show your map of heights, the interactive map, and your plot of the crater. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://github.com/your-github-username/quarto-formats/blob/main/analysis.qmd
+```
+
+###
+
+You get less visual control than with a tool like Keynote or PowerPoint, but automatically inserting the results of your R code into a presentation can save a huge amount of time.
+Additionally, first (`#`) level headers indicate the beginning of a new section with a section title slide that is, by default, centered in the middle.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page below.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+https://your-github-username.github.io/quarto-formats/
+```
+
+###
+
+Your published page is a static HTML file, and its map and table still move and sort, because htmlwidgets need no R once the page is made.
+A Shiny document could not be published this way, because it needs a server running R for every reader.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "quarto-formats")
+```
