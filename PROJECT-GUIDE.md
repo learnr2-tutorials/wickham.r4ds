@@ -170,3 +170,8 @@ gap that is not yet fixed *not yet done*.
 - **Figure size is taught with `fig-asp` and `out-width`** (`quarto`). The tests
   forbid `#| fig-width:` and `#| fig-height:` in answer chunks, so the book's
   document-level `fig-width` advice appears only in a knowledge drop.
+- **Data files are not line-ending converted** (`.gitattributes`). Git on Windows
+  checks text files out with CRLF line endings, and rvest keeps the carriage
+  returns, so on Windows the saved Star Wars page's dates read as
+  `"\r Released: 1999-05-19\r"` and fail to parse. `.gitattributes` marks every
+  file under a tutorial's `data/` as `-text`, so it ships exactly as committed.
