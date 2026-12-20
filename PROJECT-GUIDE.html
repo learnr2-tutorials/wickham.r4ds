@@ -227,6 +227,8 @@
 <strong>Formats that need other software are explained, not rendered</strong> (<code>quarto-formats</code>). PDF and Word appear only in knowledge drops; <code>gfm</code> and revealjs are rendered from the R Terminal. Websites are taught only in knowledge drops, since publishing one is an assumed skill (guide §1).</li>
 <li>
 <strong>Figure size is taught with <code>fig-asp</code> and <code>out-width</code></strong> (<code>quarto</code>). The tests forbid <code>#| fig-width:</code> and <code>#| fig-height:</code> in answer chunks, so the book’s document-level <code>fig-width</code> advice appears only in a knowledge drop.</li>
+<li>
+<strong>Data files are not line-ending converted</strong> (<code>.gitattributes</code>). Git on Windows checks text files out with CRLF line endings, and rvest keeps the carriage returns, so on Windows the saved Star Wars page’s dates read as <code>"\r Released: 1999-05-19\r"</code> and fail to parse. <code>.gitattributes</code> marks every file under a tutorial’s <code>data/</code> as <code>-text</code>, so it ships exactly as committed.</li>
 </ul></div>
 </div>
 
