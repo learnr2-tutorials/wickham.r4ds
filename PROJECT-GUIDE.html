@@ -209,6 +209,8 @@
 <strong>Chapters that need the network.</strong> Arrow (22) works with a 9 GB file, Spreadsheets
 <ol start="20" style="list-style-type: decimal"><li>reads Google Sheets, and Web Scraping (24) reads live web pages. Their tutorials must render with no network and run fast: save a small extract, a sheet’s contents, or a page’s HTML in <code>data/</code>, record in <code>data/README.txt</code> how it was made, and have the student read that copy. Show the book’s own request in a knowledge drop or as displayed code. A saved web page is an <code>.html</code> file, which the package otherwise ignores as a rendered tutorial: <code>.gitignore</code> re-includes <code>inst/tutorials/*/data/*.html</code>, and <code>.Rbuildignore</code> ignores only <code>.html</code> files directly in a tutorial’s folder (web-scraping). Ship only pages whose license allows it, and record it in <code>inst/COPYRIGHTS</code>.</li>
 </ol></li>
+<li>
+<strong>Voice questions:</strong> every tutorial has three (<code>allow_audio = TRUE, allow_text = FALSE, max_seconds = 45</code>), usually one after each topic’s finished plot and one on a recent knowledge drop. The Introduction tells students to open the tutorial in Chrome or Edge.</li>
 </ul></div>
 <div class="section level2">
 <h2 id="departures-from-the-guide">Departures from the guide<a class="anchor" aria-label="anchor" href="#departures-from-the-guide"></a></h2>

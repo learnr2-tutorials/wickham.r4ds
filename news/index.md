@@ -2,6 +2,14 @@
 
 ## wickham.r4ds (development version)
 
+- Every tutorial now has voice questions, three in most. Exercises after
+  each one are renumbered, so answers saved in a browser under the old
+  numbers no longer line up.
+
+- Prompts state the goal in plain words, without function names, column
+  names, or rounding instructions. Knowledge drops are at most two
+  sentences.
+
 - Added the tutorial for Chapter 22, *Arrow* (`arrow`), which works with
   a 3,000-row random sample of the book’s 9 GB file of Seattle library
   checkouts, shipped in its `data/`.

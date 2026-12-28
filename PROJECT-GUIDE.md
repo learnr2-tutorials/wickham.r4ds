@@ -161,6 +161,11 @@ Each chapter’s tutorial:
       ignores only `.html` files directly in a tutorial’s folder
       (web-scraping). Ship only pages whose license allows it, and
       record it in `inst/COPYRIGHTS`.
+- **Voice questions:** every tutorial has three
+  (`allow_audio = TRUE, allow_text = FALSE, max_seconds = 45`), usually
+  one after each topic’s finished plot and one on a recent knowledge
+  drop. The Introduction tells students to open the tutorial in Chrome
+  or Edge.
 
 ## Departures from the guide
 
