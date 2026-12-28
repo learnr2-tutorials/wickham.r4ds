@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 13: Numbers](https://r4ds.hadley.nz/numbers.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to count, transform, and summarize numbers with **[dplyr](https://dplyr.tidyverse.org/)** and base R: counts and weighted counts, recycling, modular arithmetic, ranks, and summaries of center, spread, and position.
+This tutorial covers [Chapter 13: Numbers](https://r4ds.hadley.nz/numbers.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to count, transform, and summarize numbers with **[dplyr](https://dplyr.tidyverse.org/)** and base R: counts and weighted counts, recycling, modular arithmetic, ranks, and summaries of center, spread, and position. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -101,8 +101,7 @@ But we still need the tidyverse because we'll use these base R functions inside 
 
 ## Counts and transformations
 
-This topic counts the flights that left New York City in 2013, by destination, by plane, and by month, and then splits each scheduled departure time into an hour and a minute.
-It ends by asking at what hour of the day a flight is most likely to be cancelled.
+This topic counts the flights that left New York City in 2013, and then asks at what hour of the day a flight was most likely to be cancelled.
 
 ### Exercise 1
 
@@ -330,12 +329,37 @@ So each month keeps exactly half its flights, 13,502 of January's 27,004 and 12,
 
 ### Exercise 8
 
+In your own words, explain what recycling is.
+
+```{r}
+#| label: counts-and-transformations-8
+#| echo: false
+learnr2::question(
+  "In your own words, explain what recycling is.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+When R combines two vectors of different lengths, it repeats the shorter one until it matches the longer one. That is how comparing `month` to `c(1, 2)` checked January in odd rows and February in even rows.
+
+###
+
+To protect you from this type of silent failure, most tidyverse functions use a stricter form of recycling that only recycles single values.
+
+### Exercise 9
+
 Replace the code in that chunk so that it splits `sched_dep_time`, such as 515 for 5:15 a.m., into an hour column and a minute column, and keeps only those three columns. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: counts-and-transformations-8
+#| label: counts-and-transformations-9
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk so that it splits sched_dep_time, such as 515 for 5:15 a.m., into an hour column and a minute column, and keeps only those three columns. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -347,7 +371,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: counts-and-transformations-8-answer
+#| label: counts-and-transformations-9-answer
 #| echo: true
 flights |>
   mutate(
@@ -360,16 +384,16 @@ flights |>
 ###
 
 Modular arithmetic is the technical name for the type of math you did before you learned about decimal places, i.e. division that yields a whole number and a remainder.
-A `sched_dep_time` of 558, in row 6, is 5:58 a.m.: integer division by 100 gives the hour, 5, and the remainder gives the minute, 58.
+A `sched_dep_time` of 558 is 5:58 a.m.: dividing by 100 gives 5, with a remainder of 58.
 
-### Exercise 9
+### Exercise 10
 
 Replace the code in that chunk so that, for each scheduled departure hour, it computes the proportion of flights that were cancelled and the number of flights. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: counts-and-transformations-9
+#| label: counts-and-transformations-10
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk so that, for each scheduled departure hour, it computes the proportion of flights that were cancelled and the number of flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -381,7 +405,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: counts-and-transformations-9-answer
+#| label: counts-and-transformations-10-answer
 #| echo: true
 flights |>
   group_by(hour = sched_dep_time %/% 100) |>
@@ -393,14 +417,14 @@ flights |>
 The proportion cancelled rises from 0.5% of the 1,953 flights scheduled at 5 a.m. to 4.0% of the 21,441 scheduled at 7 p.m.
 Hour 1 has a single flight, and its proportion is 1, so that flight was cancelled.
 
-### Exercise 10
+### Exercise 11
 
 Replace the code in that chunk so that it shows the flights scheduled to leave between 1:00 and 1:59 a.m. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: counts-and-transformations-10
+#| label: counts-and-transformations-11
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk so that it shows the flights scheduled to leave between 1:00 and 1:59 a.m. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -412,7 +436,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: counts-and-transformations-10-answer
+#| label: counts-and-transformations-11-answer
 #| echo: true
 flights |>
   filter(sched_dep_time %/% 100 == 1)
@@ -423,17 +447,17 @@ flights |>
 The one flight was US Airways (`US`) flight 1632, a 17-mile hop from Newark (`EWR`) to LaGuardia (`LGA`) scheduled for 1:06 a.m. on July 27, and it never left.
 Its tail number is missing too, like those of the other 2,511 cancelled flights you found earlier.
 
-### Exercise 11
+### Exercise 12
 
-Replace the code in that chunk with a plot of the proportion of flights cancelled against the scheduled departure hour, leaving out hour 1. Draw a grey line through a point for each hour, with the size of each point showing the number of flights. Render.
+Replace the code in that chunk with a plot of the proportion of flights cancelled against the scheduled departure hour, leaving out hour 1, with a point for each hour, sized by its number of flights, and a line joining them. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: counts-and-transformations-11
+#| label: counts-and-transformations-12
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk with a plot of the proportion of flights cancelled against the scheduled departure hour, leaving out hour 1. Draw a grey line through a point for each hour, with the size of each point showing the number of flights. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a plot of the proportion of flights cancelled against the scheduled departure hour, leaving out hour 1, with a point for each hour, sized by its number of flights, and a line joining them. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -444,7 +468,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: counts-and-transformations-11-answer
+#| label: counts-and-transformations-12-answer
 #| echo: true
 #| fig-alt: "Line plot of prop_cancelled against hour, from 5 to 23, with a point at each hour sized by n. The proportion rises from about 0.005 at hour 5 to about 0.04 at hour 19, then falls to about 0.012 at hour 23."
 flights |>
@@ -461,17 +485,17 @@ flights |>
 Leaving out hour 1 matters: its one cancelled flight, at a proportion of 1, would have stretched the y-axis to about 25 times the height of the 7 p.m. peak.
 The smallest points, at 5 a.m. and 11 p.m., with 1,953 and 1,061 flights, are the hours whose proportions rest on the least data.
 
-### Exercise 12
+### Exercise 13
 
-Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the proportions as percentages and the numbers of flights with commas, and give the plot a minimal theme. Render.
+Improve the plot. Show the proportions as percentages and the numbers of flights with commas. Add a title, axis labels, a legend title, a caption naming the source, a subtitle which states the main thing you learn from the plot, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: counts-and-transformations-12
+#| label: counts-and-transformations-13
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the proportions as percentages and the numbers of flights with commas, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Show the proportions as percentages and the numbers of flights with commas. Add a title, axis labels, a legend title, a caption naming the source, a subtitle which states the main thing you learn from the plot, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -482,7 +506,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: counts-and-transformations-12-answer
+#| label: counts-and-transformations-13-answer
 #| echo: true
 #| fig-alt: "Line plot of the percentage of flights cancelled by scheduled departure hour, from 5 a.m. to 11 p.m., with points sized by the number of flights. Cancellations climb through the day from about 0.5% at 5 a.m. to 4% at 7 p.m., then fall to about 1% at 11 p.m."
 flights |>
@@ -510,7 +534,33 @@ flights |>
 Late-night flights are much less likely to be cancelled: 1.2% of the 1,061 flights scheduled at 11 p.m., against 4.0% of those at 7 p.m.
 The busiest hour, 8 a.m., had 27,242 flights, and only 1.6% of them were cancelled.
 
-### Exercise 13
+### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: counts-and-transformations-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the percentage of flights from New York City in 2013 that were cancelled at each scheduled departure hour, with each point sized by the number of flights. Cancellations climb through the day from about 0.5% at 5 a.m. to 4% at 7 p.m., and then fall.
+
+###
+
+Each point is the mean of a logical vector, `TRUE` for a cancelled flight, so it is a proportion.
+A proportion from the 1,061 flights at 11 p.m. rests on far less data than one from the 27,242 at 8 a.m.
+
+### Exercise 15
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -521,7 +571,7 @@ Plot cancellations by hour of the day
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: counts-and-transformations-13
+#| label: counts-and-transformations-15
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Plot cancellations by hour of the day In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -545,8 +595,7 @@ If you need more complex rolling or sliding aggregates, try the [slider](https:/
 
 ## Numeric summaries
 
-This topic ranks flights by their delays and summarizes each day's delays by their center, their spread, their shape, and their positions.
-It ends by comparing two measures of the center, the mean and the median, on every day of 2013.
+This topic ranks and summarizes each day's departure delays, and then compares the mean and the median delay on every day of 2013.
 
 ### Exercise 1
 
@@ -721,7 +770,7 @@ Flights to `EGE` run only from December to April, the ski season in the Colorado
 
 ### Exercise 6
 
-Replace the code in that chunk with a histogram of departure delays, with bins 15 minutes wide. Add `#| warning: false` to the chunk, since the 8,255 cancelled flights have no delay. Render.
+Replace the code in that chunk with a histogram of departure delays, with bins 15 minutes wide. Hide the warning about the 8,255 cancelled flights, which have no delay. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -729,7 +778,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: numeric-summaries-6
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk with a histogram of departure delays, with bins 15 minutes wide. Add #| warning: false to the chunk, since the 8,255 cancelled flights have no delay. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a histogram of departure delays, with bins 15 minutes wide. Hide the warning about the 8,255 cancelled flights, which have no delay. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -859,7 +908,6 @@ flights |>
 ###
 
 On January 2, the first departure is 42, or 12:42 a.m., because `flights` sorts each day's rows by departure time, and a flight scheduled for 11:59 p.m. that night left 43 minutes late.
-The `order_by` argument of `first()`, `nth()`, and `last()` puts the rows in another order, such as by scheduled departure time.
 
 ### Exercise 10
 
@@ -903,7 +951,7 @@ The point farthest to the upper right is March 8, with a mean delay of 83.5 minu
 
 ### Exercise 11
 
-Add a grey line, drawn beneath the points, that marks where the median equals the mean. Render.
+Add a line, drawn beneath the points, that marks where the median equals the mean. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -911,7 +959,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: numeric-summaries-11
 #| echo: false
 learnr2::question(
-  "Add a grey line, drawn beneath the points, that marks where the median equals the mean. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Add a line, drawn beneath the points, that marks where the median equals the mean. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -990,6 +1038,32 @@ flights |>
 
 On 290 of the 365 days, the mean delay was 20 minutes or less, and on each of those days the median was between -5 and 5 minutes.
 Don't be afraid to explore your own custom summaries specifically tailored for the data that you're working with.
+
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: numeric-summaries-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the mean and the median departure delay for each day of 2013, with a line where the two are equal. Every point lies below the line, so on every day the median delay was below the mean.
+
+###
+
+It's worth remembering that all of the summary statistics described above are a way of reducing the distribution down to a single number.
+This means that they're fundamentally reductive, and if you pick the wrong summary, you can easily miss important differences between groups.
 
 ## Summary
 

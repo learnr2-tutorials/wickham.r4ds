@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 4: Workflow: code style](https://r4ds.hadley.nz/workflow-style.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn the most important rules of the [tidyverse style guide](https://style.tidyverse.org), for names, spaces, pipes, and **[ggplot2](https://ggplot2.tidyverse.org/)** code, and how the **[styler](https://styler.r-lib.org)** package restyles code for you.
+This tutorial covers [Chapter 4: Workflow: code style](https://r4ds.hadley.nz/workflow-style.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn the most important rules of the [tidyverse style guide](https://style.tidyverse.org), for names, spaces, pipes, and **[ggplot2](https://ggplot2.tidyverse.org/)** code, and how the **[styler](https://styler.r-lib.org)** package restyles code for you. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -473,8 +473,8 @@ plane_delays |>
 
 ###
 
-The planes with ten or fewer flights average anywhere from 53 minutes early to 320 minutes late.
-The planes with 200 or more flights all average between 10 minutes early and 30 minutes late, because an average over many flights lets the unusual ones cancel out.
+The planes with few flights average anywhere from 53 minutes early to 320 minutes late.
+An average over many flights lets the unusual ones cancel out, so the busiest planes fall in a narrow band.
 
 ### Exercise 12
 
@@ -516,7 +516,7 @@ plane_delays |>
 
 ###
 
-That drops 640 of the 4,037 planes and keeps 3,397, whose averages run from about 30 minutes early to about 67 minutes late.
+That drops 640 of the 4,037 planes and keeps 3,397.
 The chapter's own exercises use the same cutoff, `filter(n > 10)`, when they summarize delays.
 
 ### Exercise 13
@@ -572,6 +572,32 @@ From New York, Alaska flies only from Newark to Seattle, and Hawaiian only from 
 
 ### Exercise 14
 
+Describe what this graphic shows.
+
+```{r}
+#| label: names-spaces-and-pipes-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic plots each plane's average arrival delay against its number of flights, for the 3,397 planes with more than 10 flights. Planes with fewer flights have more extreme average delays, and the busiest planes fall in a narrow band.
+
+###
+
+It's OK to shirk some of these rules if your pipeline fits easily on one line.
+But in our collective experience, it's common for short snippets to grow longer, so you'll usually save time in the long run by starting with all the vertical space you need.
+
+### Exercise 15
+
 Commit `analysis.qmd` with the message below, and push.
 
 ```default
@@ -581,7 +607,7 @@ Plot average delay by plane
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: names-spaces-and-pipes-14
+#| label: names-spaces-and-pipes-15
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Plot average delay by plane In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -671,8 +697,8 @@ flights |>
 
 ###
 
-The fastest flight covered the 762 miles from LaGuardia to Atlanta in 65 minutes, an average of 703 mph, more than 50 mph faster than any other.
-The median flight on that route spent 112 minutes in the air, so this one's air time is suspect.
+The fastest flight, from LaGuardia to Atlanta, averaged 703 mph.
+The median flight on that route spent 112 minutes in the air, so this one's 65 minutes is suspect.
 
 ### Exercise 3
 
@@ -814,7 +840,7 @@ flights |>
 
 ###
 
-The one flight to LaGuardia, scheduled by US Airways (carrier `US`) to leave Newark at 1:06 am on July 27, never departed, so it has no air time and no speed.
+The one flight to LaGuardia, from Newark, never departed, so it has no air time and no speed.
 It also has no tail number, so it is one of the 2,512 flights that the previous topic left out.
 
 ### Exercise 7
@@ -862,7 +888,7 @@ The warning under your plot says that 1 row was removed: LaGuardia, whose speed 
 
 ### Exercise 8
 
-Beneath the points, add a thick, light gray smooth curve with no confidence band. Put each argument of the curve's function on its own line. Add `#| warning: false` and `#| message: false` to the chunk, so that the warning about LaGuardia and the message about the curve no longer appear. Render.
+Beneath the points, add a thick, light gray smooth curve with no confidence band, with each of its arguments on its own line. Add `#| warning: false` and `#| message: false` to hide the warning and the message. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -870,7 +896,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: ggplot2-and-sectioning-comments-8
 #| echo: false
 learnr2::question(
-  "Beneath the points, add a thick, light gray smooth curve with no confidence band. Put each argument of the curve's function on its own line. Add #| warning: false and #| message: false to the chunk, so that the warning about LaGuardia and the message about the curve no longer appear. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Beneath the points, add a thick, light gray smooth curve with no confidence band, with each of its arguments on its own line. Add #| warning: false and #| message: false to hide the warning and the message. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -947,7 +973,7 @@ flights |>
 
 ###
 
-The six fastest destinations are Anchorage, Honolulu, and four Caribbean airports, such as SJU, San Juan, at 486 mph, while LAX, Los Angeles, averages only 453 mph despite being farther away.
+The six fastest destinations are Anchorage, Honolulu, and four Caribbean airports, while LAX, Los Angeles, averages only 453 mph.
 Flights west to California fly into the jet stream, the strong winds that blow from west to east across the United States, while flights south to the Caribbean do not.
 
 ### Exercise 10
@@ -1058,12 +1084,37 @@ As your scripts get longer, you can use **sectioning** comments to break up your
 
 ### Exercise 12
 
+In your own words, what should you do with a very long pipe?
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-12
+#| echo: false
+learnr2::question(
+  "In your own words, what should you do with a very long pipe?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+Break it up into smaller sub-tasks, and give each one an informative name, such as `dest_speeds`. Sectioning comments then break the file into manageable pieces.
+
+###
+
+The names will help cue the reader into what's happening and make it easier to check that intermediate results are as expected.
+
+### Exercise 13
+
 Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the distances with commas, and give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: ggplot2-and-sectioning-comments-12
+#| label: ggplot2-and-sectioning-comments-13
 #| echo: false
 learnr2::question(
   "Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the distances with commas, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -1077,7 +1128,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: ggplot2-and-sectioning-comments-12-answer
+#| label: ggplot2-and-sectioning-comments-13-answer
 #| echo: true
 #| fig-alt: "Scatterplot of average speed, in miles per hour, against average distance, in miles, with one point per destination, over a thick light gray smooth curve. Longer flights fly faster, but speed levels off beyond about 1,000 miles, at between 400 and 490 miles per hour."
 #| warning: false
@@ -1120,8 +1171,34 @@ dest_speeds |>
 
 ###
 
-Short flights spend much of their air time climbing and descending, so they average far less than cruising speed: 176 mph to PHL, Philadelphia, only 94 miles away.
-Every destination more than 1,000 miles away averages between 403 and 490 mph.
+Short flights spend much of their air time climbing and descending, so they average far less than cruising speed.
+The flights to PHL, Philadelphia, only 94 miles away, average 176 mph.
+
+### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: ggplot2-and-sectioning-comments-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic plots each destination's average speed against its average distance, over a smooth curve. Longer flights fly faster, but speed levels off beyond about 1,000 miles.
+
+###
+
+Always put a space after a comma, just like in standard English.
+The chunk that made this plot follows that rule, and puts no space inside or outside the parentheses of a function call.
 
 ## Summary
 

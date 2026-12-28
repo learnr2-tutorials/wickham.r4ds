@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 1: Data visualization](https://r4ds.hadley.nz/data-visualize.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[ggplot2](https://ggplot2.tidyverse.org/)** builds a plot in layers, by mapping variables to aesthetics such as position, color, and shape, and how to plot the distribution of one variable and the relationships among two or more.
+This tutorial covers [Chapter 1: Data visualization](https://r4ds.hadley.nz/data-visualize.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[ggplot2](https://ggplot2.tidyverse.org/)** builds a plot in layers, by mapping variables to aesthetics such as position, color, and shape, and how to plot the distribution of one variable and the relationships among two or more. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -98,7 +98,6 @@ library(ggthemes)
 
 ###
 
-In addition to tidyverse, we will also use the **palmerpenguins** package, which includes the `penguins` dataset containing body measurements for penguins on three islands in the Palmer Archipelago, and the ggthemes package, which offers a colorblind safe color palette.
 R 4.5 and later has a `penguins` of its own, with shorter column names such as `flipper_len`, but loading **palmerpenguins** puts its version first.
 
 ## First steps
@@ -189,7 +188,7 @@ Description:
 
 ###
 
-`penguins_raw`, also in **palmerpenguins**, has all 17 columns of the original data, such as the date each nest was found with one egg. The Source section credits the Palmer Station Antarctica LTER, a Long Term Ecological Research site, and Dr. Kristen Gorman, who measured these penguins from 2007 to 2009.
+The Source section credits the Palmer Station Antarctica LTER, a Long Term Ecological Research site, and Dr. Kristen Gorman, who measured these penguins from 2007 to 2009.
 
 ### Exercise 4
 
@@ -224,7 +223,7 @@ ggplot(
 ###
 
 The `mapping` argument of the `ggplot()` function defines how variables in your dataset are mapped to visual properties (**aesthetics**) of your plot.
-The axes already span the data, flipper lengths from 172 to 231 mm and body masses from 2,700 to 6,300 g, but no penguin is on the plot yet.
+The axes already span the data, but no penguin is on the plot yet.
 
 ### Exercise 5
 
@@ -259,7 +258,6 @@ ggplot(
 
 ###
 
-The function `geom_point()` adds a layer of points to your plot, which creates a scatterplot.
 The relationship appears to be positive (as flipper length increases, so does body mass), fairly linear (the points are clustered around a line instead of a curve), and moderately strong (there isn't too much scatter around such a line).
 
 ### Exercise 6
@@ -321,7 +319,6 @@ ggplot(
 
 ###
 
-The warning is gone from your page, but the two penguins are still left out, so the plot shows 342 of the 344.
 Scatterplots are useful for displaying the relationship between two numerical variables, but it's always a good idea to be skeptical of any apparent relationship between two variables and ask if there may be other variables that explain or change the nature of this apparent relationship.
 
 ### Exercise 8
@@ -359,7 +356,6 @@ ggplot(
 ###
 
 When a categorical variable is mapped to an aesthetic, ggplot2 will automatically assign a unique value of the aesthetic (here a unique color) to each unique level of the variable (each of the three species), a process known as **scaling**.
-The Gentoo penguins, in blue, form their own cluster at the upper right, with longer flippers and heavier bodies than nearly every Adelie or Chinstrap penguin.
 
 ### Exercise 9
 
@@ -436,7 +432,6 @@ ggplot(
 ###
 
 Since we want points to be colored based on species but don't want the lines to be separated out for them, we should specify `color = species` for `geom_point()` only.
-The message you hid, `formula = 'y ~ x'`, said that the line predicts body mass, on the y-axis, from flipper length, on the x-axis.
 
 ### Exercise 11
 
@@ -479,7 +474,7 @@ Note that the legend is automatically updated to reflect the different shapes of
 
 ### Exercise 12
 
-Improve the plot. Add a title, axis labels with units, a legend titled "Species", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, show the body masses with commas, and give the plot a minimal theme. Render.
+Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette with a single legend for species, and give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -487,7 +482,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: first-steps-12
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels with units, a legend titled \"Species\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, show the body masses with commas, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette with a single legend for species, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -530,6 +525,31 @@ In addition, we can improve the color palette to be colorblind safe with the `sc
 
 ### Exercise 13
 
+Describe what this graphic shows.
+
+```{r}
+#| label: first-steps-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the body mass of each Palmer penguin against the length of its flippers, with one line of best fit. Penguins with longer flippers weigh more, and the Gentoo penguins are the heaviest.
+
+###
+
+The Gentoo penguins form their own cluster at the upper right, with longer flippers and heavier bodies than nearly every Adelie or Chinstrap penguin.
+
+### Exercise 14
+
 Commit `analysis.qmd` with the message below, and push.
 
 ```default
@@ -539,7 +559,7 @@ Plot body mass against flipper length
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: first-steps-13
+#| label: first-steps-14
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Plot body mass against flipper length In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -664,7 +684,6 @@ ggplot(penguins, aes(x = body_mass_g)) +
 ###
 
 A histogram divides the x-axis into equally spaced bins and then uses the height of a bar to display the number of observations that fall in each bin.
-In the graph above, the tallest bar shows that 39 observations have a `body_mass_g` value between 3,500 and 3,700 grams, which are the left and right edges of the bar.
 
 ### Exercise 4
 
@@ -806,12 +825,37 @@ Otherwise, we *set* the value of an aesthetic.
 
 ### Exercise 8
 
+In your own words, what is the difference between mapping and setting an aesthetic?
+
+```{r}
+#| label: distributions-and-relationships-8
+#| echo: false
+learnr2::question(
+  "In your own words, what is the difference between mapping and setting an aesthetic?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+Mapping a variable to an aesthetic makes that visual property change with the variable's values, as each species gets its own color. Setting an aesthetic gives it one fixed value, as the same transparency for every curve.
+
+###
+
+The Adelie and Chinstrap curves overlap almost completely, and the partly transparent fill lets you see one through the other.
+
+### Exercise 9
+
 Replace the density plot with a box plot of body mass for each island. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: distributions-and-relationships-8
+#| label: distributions-and-relationships-9
 #| echo: false
 learnr2::question(
   "Replace the density plot with a box plot of body mass for each island. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -825,7 +869,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: distributions-and-relationships-8-answer
+#| label: distributions-and-relationships-9-answer
 #| echo: true
 #| fig-alt: "Side-by-side box plots of body_mass_g for the islands Biscoe, Dream, and Torgersen. The Biscoe box sits well above the other two, which have medians near 3,700 grams."
 #| warning: false
@@ -835,17 +879,17 @@ ggplot(penguins, aes(x = island, y = body_mass_g)) +
 
 ###
 
-The median body mass on Biscoe Island is 4,775 g, about 1,000 g more than on Dream (3,688 g) or Torgersen (3,700 g).
+The median body mass on Biscoe Island is 4,775 g, about 1,000 g more than on Dream or Torgersen.
 Either something about Biscoe makes its penguins heavier, or heavier penguins live there.
 
-### Exercise 9
+### Exercise 10
 
 Replace the code in that chunk so that it counts the penguins of each species on each island. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: distributions-and-relationships-9
+#| label: distributions-and-relationships-10
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk so that it counts the penguins of each species on each island. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -857,7 +901,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: distributions-and-relationships-9-answer
+#| label: distributions-and-relationships-10-answer
 #| echo: true
 #| warning: false
 penguins |>
@@ -869,14 +913,14 @@ penguins |>
 Gentoo penguins live only on Biscoe, Chinstrap penguins only on Dream, and Adelie penguins on all three islands.
 Biscoe's 124 Gentoo penguins outnumber its 44 Adelie penguins almost three to one.
 
-### Exercise 10
+### Exercise 11
 
 Replace the code in that chunk with a bar chart that has one bar for each island, filled by species, in which every bar is the same height so that it shows each species' share of the island's penguins. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: distributions-and-relationships-10
+#| label: distributions-and-relationships-11
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk with a bar chart that has one bar for each island, filled by species, in which every bar is the same height so that it shows each species' share of the island's penguins. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -890,7 +934,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: distributions-and-relationships-10-answer
+#| label: distributions-and-relationships-11-answer
 #| echo: true
 #| fig-alt: "Stacked bar chart with one bar per island, each scaled to a height of 1, filled by species. Gentoo penguins make up about three quarters of the Biscoe bar, Chinstrap about half of the Dream bar, and Adelie all of the Torgersen bar. The y-axis is labeled count."
 #| warning: false
@@ -901,16 +945,15 @@ ggplot(penguins, aes(x = island, fill = species)) +
 ###
 
 In creating these bar charts, we map the variable that will be separated into bars to the `x` aesthetic, and the variable that will change the colors inside the bars to the `fill` aesthetic.
-Unfortunately, ggplot2 labels the y-axis `"count"` by default, but this is something we can override by adding a `labs()` layer where we specify the y-axis label as `"proportion"`.
 
-### Exercise 11
+### Exercise 12
 
 Replace the bar chart with a scatterplot of body mass against flipper length, in which the color of each point shows its species and the shape shows its island. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: distributions-and-relationships-11
+#| label: distributions-and-relationships-12
 #| echo: false
 learnr2::question(
   "Replace the bar chart with a scatterplot of body mass against flipper length, in which the color of each point shows its species and the shape shows its island. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -924,7 +967,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: distributions-and-relationships-11-answer
+#| label: distributions-and-relationships-12-answer
 #| echo: true
 #| fig-alt: "Scatterplot of body_mass_g against flipper_length_mm, with points colored by species and shaped by island. The plot is busy, and the shapes are hard to tell apart."
 #| warning: false
@@ -937,14 +980,14 @@ ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
 However adding too many aesthetic mappings to a plot makes it cluttered and difficult to make sense of.
 Another way, which is particularly useful for categorical variables, is to split your plot into **facets**, subplots that each display one subset of the data.
 
-### Exercise 12
+### Exercise 13
 
 Change the plot so that each island has its own panel, and both the color and the shape of each point show its species. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: distributions-and-relationships-12
+#| label: distributions-and-relationships-13
 #| echo: false
 learnr2::question(
   "Change the plot so that each island has its own panel, and both the color and the shape of each point show its species. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -958,7 +1001,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: distributions-and-relationships-12-answer
+#| label: distributions-and-relationships-13-answer
 #| echo: true
 #| fig-alt: "Scatterplot of body_mass_g against flipper_length_mm, with one panel for each of Biscoe, Dream, and Torgersen, and points colored and shaped by species. Only the Biscoe panel has Gentoo penguins, and in every panel heavier penguins have longer flippers."
 #| warning: false
@@ -972,17 +1015,17 @@ ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
 The variable that you pass to `facet_wrap()` should be categorical.
 In every panel, heavier penguins have longer flippers, and only the Biscoe panel has Gentoo penguins.
 
-### Exercise 13
+### Exercise 14
 
-Improve the plot. Add a title, axis labels with units, a legend titled "Species", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, show the body masses with commas, and give the plot a minimal theme. Render.
+Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette with a single legend for species, and give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: distributions-and-relationships-13
+#| label: distributions-and-relationships-14
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels with units, a legend titled \"Species\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, show the body masses with commas, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, axis labels with units, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette with a single legend for species, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -993,7 +1036,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: distributions-and-relationships-13-answer
+#| label: distributions-and-relationships-14-answer
 #| echo: true
 #| fig-alt: "Scatterplot of body mass, in grams, against flipper length, in millimeters, with one panel for each of Biscoe, Dream, and Torgersen, and Adelie, Chinstrap, and Gentoo penguins in different colors and shapes. Gentoo penguins, the heaviest species, live only on Biscoe Island."
 #| warning: false
@@ -1017,7 +1060,31 @@ ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
 ###
 
 Adelie penguins, the one species on all three islands, have about the same median body mass on each: 3,750 g on Biscoe, 3,575 g on Dream, and 3,700 g on Torgersen.
-So Biscoe's penguins are heavier because of the species that lives there, not because of the island.
+
+### Exercise 15
+
+Describe what this graphic shows.
+
+```{r}
+#| label: distributions-and-relationships-15
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the body mass of each penguin against its flipper length, in one panel for each island. In every panel, heavier penguins have longer flippers, and Gentoo penguins, the heaviest species, live only on Biscoe Island.
+
+###
+
+Biscoe's penguins are heavier because of the species that lives there, not because of the island.
 
 ## Summary
 
@@ -1051,8 +1118,7 @@ https://github.com/your-github-username/data-visualization/blob/main/analysis.qm
 
 ###
 
-Generally, however, we recommend that you assemble your final reports using Quarto, a reproducible authoring system that allows you to interleave your code and your prose and automatically include your plots in your write-ups.
-To save a single plot as an image file instead, the chapter uses `ggsave()`, which saves the plot made most recently.
+To save a single plot as an image file, the chapter uses `ggsave()`, which saves the plot made most recently.
 
 ### Exercise 2
 

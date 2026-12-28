@@ -31,7 +31,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 22: Arrow](https://r4ds.hadley.nz/arrow.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[arrow](https://arrow.apache.org/docs/r/)** opens a CSV file without loading it into memory, how to query it with **[dplyr](https://dplyr.tidyverse.org/)**, and how rewriting it as parquet files, one for each year, makes it smaller and faster to query.
+This tutorial covers [Chapter 22: Arrow](https://r4ds.hadley.nz/arrow.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[arrow](https://arrow.apache.org/docs/r/)** opens a CSV file without loading it into memory, how to query it with **[dplyr](https://dplyr.tidyverse.org/)**, and how rewriting it as parquet files, one for each year, makes it smaller and faster to query. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -200,7 +200,7 @@ Physical,Horizon,BOOK,2016,6,1,The college dorm survival guide : how to survive 
 
 ###
 
-A CSV file is plain text: a header line that names the 12 columns, then one line for each row, with commas between the values.
+A CSV file is plain text: a header line that names the 12 columns, then one line for each row.
 Each row counts the checkouts of one title in one month, so both of these printed books were checked out once in June 2016.
 
 ### Exercise 2
@@ -234,7 +234,7 @@ seattle_csv
 
 ###
 
-The first line in the output tells you that `seattle_csv` is stored locally on-disk as a single CSV file; it will only be loaded into memory as needed.
+`seattle_csv` is not a tibble in memory: it points to a CSV file on disk, which **arrow** reads only when a query needs it.
 The remainder of the output tells you the column type that arrow has imputed for each column.
 
 ### Exercise 3
@@ -269,7 +269,7 @@ seattle_csv |> glimpse()
 ###
 
 Your sample has 3,000 rows and the same 12 columns as the book's file, which has 41,389,465 rows.
-Once the data has been scanned by `open_dataset()`, it records what it's found and stops; it will only read further rows as you specifically request them.
+**arrow** has read only enough of the file to learn its columns, and it reads the rest only when a query asks for it.
 
 ### Exercise 4
 
@@ -302,7 +302,7 @@ seattle_csv |>
 ###
 
 The `ISBN` column contains blank values for the first 80,000 rows, so we have to specify the column type to help arrow work out the data structure.
-Your sample has an ISBN in only 110 of its 3,000 rows, every one of them from May 2022 or later.
+Your sample has an ISBN in only 110 rows, all from May 2022 or later.
 
 ### Exercise 5
 
@@ -436,8 +436,8 @@ seattle_csv |>
 
 ###
 
-One row, 579 checkouts of Ta-Nehisi Coates's *We Were Eight Years in Power* in November 2017, is 41% of your sample's 2017 total of 1,429.
-In a sample of 3,000 rows, one bestseller can make a year look like a boom, and *The Giver of Stars*, with 207 checkouts in October 2020, lifts 2020 above 2019.
+One row, 579 checkouts of Ta-Nehisi Coates's *We Were Eight Years in Power* in November 2017, is 41% of your sample's 2017 total.
+In a small sample, one bestseller can make a year look like a boom.
 
 ### Exercise 9
 
@@ -515,7 +515,7 @@ seattle_csv |>
 
 ###
 
-Rows per month climb from 8.1 in 2005 to 18.5 in 2016, fall from 16.2 in 2019 to 10.8 in 2020, and recover.
+Rows per month climb to 18.5 in 2016, fall to 10.8 in 2020, and recover.
 Unlike the totals of checkouts, this line has no spike in 2017, because Coates's book counts as one row, like any other.
 
 ### Exercise 11
@@ -565,10 +565,35 @@ seattle_csv |>
 
 ###
 
-The fall came in physical items, which must be picked up at a library: your sample has 138 physical rows in 2019 and 53 in 2020, while digital rows rose from 56 to 77.
-In the full data, rows fell from 2,589,001 in 2019 to 1,721,376 in 2020, also a fall of a third.
+The fall came in physical items, which must be picked up at a library: your sample has 138 physical rows in 2019 and 53 in 2020.
+In the full data, rows also fell by a third.
 
 ### Exercise 12
+
+Describe what this graphic shows.
+
+```{r}
+#| label: opening-a-dataset-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the number of titles borrowed per month from the Seattle Public Library, in a sample, for each year from 2005 to 2022. The number rises until 2016 and then falls by a third in 2020.
+
+###
+
+A random sample of 3,000 rows shows the same fall in 2020 as the full file of 41,389,465 rows, at a tiny fraction of its size.
+
+### Exercise 13
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -579,7 +604,7 @@ Count Seattle library titles by year
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: opening-a-dataset-12
+#| label: opening-a-dataset-13
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Count Seattle library titles by year In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -703,7 +728,7 @@ tibble(
 ###
 
 As a rough guide, arrow suggests that you avoid files smaller than 20MB and larger than 2GB and avoid partitions that produce more than 10,000 files.
-Your files are between 11.5 and 32.0 KB, far below that, because each holds one year of a 3,000-row sample.
+Your files are far smaller, because each holds one year of a small sample.
 
 ### Exercise 4
 
@@ -737,7 +762,7 @@ tibble(
 ###
 
 Parquet files are usually smaller than the equivalent CSV file.
-Your 18 files total 438 KB, about two thirds of the CSV file's 645 KB, much as the book's 9 GB file became about 4 GB.
+Your files total 438 KB, about two thirds of the CSV file's 645 KB.
 
 ### Exercise 5
 
@@ -767,11 +792,11 @@ seattle_pq
 ###
 
 `CheckoutYear` is now the last column, and an `int32`, because **arrow** reads it from the folder names, not from inside the files.
-You should also try to partition by variables that you filter by; as you'll see shortly, that allows arrow to skip a lot of work by reading only the relevant files.
+Partition by a variable that you often filter on, so that a query can skip the files it does not need.
 
 ### Exercise 6
 
-Delete the line that prints `seattle_pq`, so that the chunk only opens the dataset. Start a new chunk that builds, but does not run, a query named `query` that totals the checkouts of printed books (`MaterialType` is `"BOOK"`) in each month from 2018 on, sorted by year and month. Print `query`. Render.
+Delete the line that prints `seattle_pq`. Start a new chunk that builds, but does not run, a query named `query` that totals the checkouts of printed books (`MaterialType` is `"BOOK"`) in each month from 2018 on. Print `query`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -779,7 +804,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: the-parquet-format-6
 #| echo: false
 learnr2::question(
-  "Delete the line that prints seattle_pq, so that the chunk only opens the dataset. Start a new chunk that builds, but does not run, a query named query that totals the checkouts of printed books (MaterialType is \"BOOK\") in each month from 2018 on, sorted by year and month. Print query. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Delete the line that prints seattle_pq. Start a new chunk that builds, but does not run, a query named query that totals the checkouts of printed books (MaterialType is \"BOOK\") in each month from 2018 on. Print query. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -870,7 +895,7 @@ query |>
 
 ###
 
-Your sample has no printed book checked out from April to July or in September 2020, and only 3 checkouts in August, against 44 in February.
+Your sample has no printed book checked out from April to July 2020.
 In the full data, printed books were checked out 317,946 times in February 2020 and only 70 times in April, after the COVID-19 pandemic closed the library's buildings.
 
 ### Exercise 9
@@ -941,19 +966,44 @@ seattle_pq |>
 ###
 
 Partitioning improves performance because this query uses `CheckoutYear == 2021` to filter the data, and arrow is smart enough to recognize that it only needs to read 1 of the 18 parquet files.
-With only 3,000 rows, both of your queries take well under a second, while the book's parquet query took 0.063 seconds against 11.4 for its CSV query.
+With only 3,000 rows, both of your queries take well under a second.
 
 ### Exercise 11
 
-Replace the code in that chunk with the total checkouts of printed books in each year from 2018 on, newest year first, computed by DuckDB instead of **arrow**: hand `seattle_pq` to DuckDB before filtering. Add `#| message: false` to the chunk, to hide DuckDB's message about where it keeps its files. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, how does partitioning the data by year speed up a query for 2021?
 
 ```{r}
 #| label: the-parquet-format-11
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk with the total checkouts of printed books in each year from 2018 on, newest year first, computed by DuckDB instead of arrow: hand seattle_pq to DuckDB before filtering. Add #| message: false to the chunk, to hide DuckDB's message about where it keeps its files. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, how does partitioning the data by year speed up a query for 2021?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The parquet data is split into one file for each year. A query that keeps only 2021 needs to read just 1 of the 18 files, while the CSV query has to read every row.
+
+###
+
+The parquet format improves performance by storing data in a binary format that can be read more directly into memory.
+
+### Exercise 12
+
+Replace the code in that chunk with the total checkouts of printed books in each year from 2018 on, computed by DuckDB instead of **arrow**. Add `#| message: false` to hide DuckDB's message about where it keeps its files. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: the-parquet-format-12
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with the total checkouts of printed books in each year from 2018 on, computed by DuckDB instead of arrow. Add #| message: false to hide DuckDB's message about where it keeps its files. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -962,7 +1012,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: the-parquet-format-11-answer
+#| label: the-parquet-format-12-answer
 #| echo: true
 #| message: false
 seattle_pq |>
@@ -977,16 +1027,16 @@ seattle_pq |>
 ###
 
 The neat thing about `to_duckdb()` is that the transfer doesn't involve any memory copying, and speaks to the goals of the arrow ecosystem: enabling seamless transitions from one computing environment to another.
-The warning says that SQL, the language DuckDB speaks, always leaves out missing values when it sums, which changes nothing here, since no row is missing its `Checkouts`.
+The warning says that SQL, the language DuckDB speaks, always leaves out missing values when it sums.
 
-### Exercise 12
+### Exercise 13
 
 Replace the code in that chunk with a count of the rows of each material type in `seattle_pq`, from most rows to fewest. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: the-parquet-format-12
+#| label: the-parquet-format-13
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk with a count of the rows of each material type in seattle_pq, from most rows to fewest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -998,7 +1048,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: the-parquet-format-12-answer
+#| label: the-parquet-format-13-answer
 #| echo: true
 seattle_pq |>
   count(MaterialType, sort = TRUE) |>
@@ -1010,14 +1060,14 @@ seattle_pq |>
 Printed books (`BOOK`, 1,562 rows) and ebooks (`EBOOK`, 481 rows) are the two largest material types.
 Some rows, such as `SOUNDDISC, VIDEODISC`, name two types for one item.
 
-### Exercise 13
+### Exercise 14
 
 Replace the code in that chunk with a line plot, with a point for each year, of the total checkouts of printed books and of ebooks in each year from 2018 on, with one line for each. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: the-parquet-format-13
+#| label: the-parquet-format-14
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk with a line plot, with a point for each year, of the total checkouts of printed books and of ebooks in each year from 2018 on, with one line for each. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -1031,7 +1081,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: the-parquet-format-13-answer
+#| label: the-parquet-format-14-answer
 #| echo: true
 #| fig-alt: "Line chart of Checkouts by CheckoutYear, 2018 to 2022, colored by MaterialType, with one line for BOOK and one for EBOOK. The BOOK line falls from about 285 in 2018 to about 120 in 2020 and climbs back to about 300 in 2022, and the EBOOK line jumps from about 170 in 2019 to about 370 in 2020, above BOOK in 2020 and 2021."
 seattle_pq |>
@@ -1045,20 +1095,20 @@ seattle_pq |>
 
 ###
 
-Book checkouts fall from 285 in 2018 to 119 in 2020, while ebook checkouts more than double, from 168 in 2019 to 366.
+Book checkouts fall from 285 in 2018 to 119 in 2020, while ebook checkouts more than double.
 Ebooks lead in 2020 and 2021, and printed books lead again in 2022.
 
-### Exercise 14
+### Exercise 15
 
-Improve the plot. Add a title, axis labels, a legend titled "Format" that reads "Book" and "Ebook", and a caption that names the source and says that the data are a sample. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Add a title, axis labels, a clearer legend, and a caption that names the source and says that the data are a sample. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: the-parquet-format-14
+#| label: the-parquet-format-15
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels, a legend titled \"Format\" that reads \"Book\" and \"Ebook\", and a caption that names the source and says that the data are a sample. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, axis labels, a clearer legend, and a caption that names the source and says that the data are a sample. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1069,7 +1119,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: the-parquet-format-14-answer
+#| label: the-parquet-format-15-answer
 #| echo: true
 #| fig-alt: "Line chart of the checkouts of printed books and of ebooks from the Seattle Public Library, in a sample of 3,000 rows, by year from 2018 to 2022. Ebook checkouts pass book checkouts in 2020 and 2021, and books lead again in 2022."
 seattle_pq |>
@@ -1099,8 +1149,34 @@ unlink("data/seattle-library-checkouts", recursive = TRUE)
 
 ###
 
-Of 2020's 366 ebook checkouts, 207 are one row, *The Giver of Stars* in October, but even without it, ebooks (159) beat printed books (119).
-The full data agrees: 2,793,961 ebook checkouts against 1,241,999 book checkouts in 2020.
+Of 2020's 366 ebook checkouts, 207 are one row, *The Giver of Stars*, but ebooks still beat printed books without it.
+In the full data, ebooks had more than twice as many checkouts as printed books in 2020.
+
+### Exercise 16
+
+Describe what this graphic shows.
+
+```{r}
+#| label: the-parquet-format-16
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows checkouts of printed books and of ebooks from the Seattle Public Library, in a sample, for each year from 2018 to 2022. Ebook checkouts passed printed book checkouts in 2020 and 2021, and books led again in 2022.
+
+###
+
+Parquet files are "column-oriented".
+This means that they're organized column-by-column, much like R's data frame.
 
 ## Summary
 
@@ -1135,7 +1211,6 @@ https://github.com/your-github-username/arrow/blob/main/analysis.qmd
 ###
 
 The book's parquet query ran about 180 times faster than its CSV query, 0.063 seconds against 11.4.
-This massive difference in performance is why it pays off to convert large CSVs to parquet!
 
 ### Exercise 2
 

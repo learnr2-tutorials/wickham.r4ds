@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 24: Web scraping](https://r4ds.hadley.nz/webscraping.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[rvest](https://rvest.tidyverse.org/)** reads the HTML of a web page, how CSS selectors find the elements you want in it, and how to pull their text and attributes into a tibble.
+This tutorial covers [Chapter 24: Web scraping](https://r4ds.hadley.nz/webscraping.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[rvest](https://rvest.tidyverse.org/)** reads the HTML of a web page, how CSS selectors find the elements you want in it, and how to pull their text and attributes into a tibble. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -354,7 +354,7 @@ tibble(
 ###
 
 Attributes are also used to record the destination of links (the `href` attribute of `<a>` elements) and the source of images (the `src` attribute of the `<img>` element).
-A scraper that followed all 60 of these links would ask the site for dozens of pages, and the **[polite](https://dmi3kno.github.io/polite/)** package would pause between those requests for you.
+A scraper that followed all 60 of these links would ask one site for dozens of pages, and the **[polite](https://dmi3kno.github.io/polite/)** package pauses between such requests.
 
 ### Exercise 8
 
@@ -554,6 +554,31 @@ The 18 links inside the code join function names, such as `read_html`, to their 
 
 ### Exercise 13
 
+Describe what this graphic shows.
+
+```{r}
+#| label: extracting-data-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic counts the elements on the **rvest** home page for each of its 10 most common tags. The `<span>` bar, at 200, is by far the longest, and nearly all of those spans sit inside the page's code blocks.
+
+###
+
+Block tags like `<h1>` (heading 1), `<section>` (section), `<p>` (paragraph), and `<ol>` (ordered list) form the overall structure of the page.
+
+### Exercise 14
+
 Commit `analysis.qmd` with the message below, and push.
 
 ```default
@@ -563,7 +588,7 @@ Count the elements on the rvest home page
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: extracting-data-13
+#| label: extracting-data-14
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Count the elements on the rvest home page In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -693,12 +718,37 @@ There's an important difference between `html_element()` and `html_elements()` w
 
 ### Exercise 4
 
+In your own words, what is the difference between `html_elements()` and `html_element()`?
+
+```{r}
+#| label: putting-it-all-together-4
+#| echo: false
+learnr2::question(
+  "In your own words, what is the difference between html_elements() and html_element()?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+`html_elements()` finds every matching element, and we use it for the elements that become rows, such as the seven sections. `html_element()` finds one match inside each of those, and returns a missing value when there is none.
+
+###
+
+Another important function is `html_element()` which always returns the same number of outputs as inputs.
+
+### Exercise 5
+
 Change the code so that it shows the text of the element with class `director` inside each section. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: putting-it-all-together-4
+#| label: putting-it-all-together-5
 #| echo: false
 learnr2::question(
   "Change the code so that it shows the text of the element with class director inside each section. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -710,7 +760,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: putting-it-all-together-4-answer
+#| label: putting-it-all-together-5-answer
 #| echo: true
 read_html("data/starwars.html") |>
   html_elements("section") |>
@@ -723,14 +773,14 @@ read_html("data/starwars.html") |>
 Even if the data is public, you should be extremely careful about scraping personally identifiable information like names, email addresses, phone numbers, dates of birth, etc.
 These four directors' names are public facts about famous films, but the same code pointed at the profiles on a social site would collect personal data.
 
-### Exercise 5
+### Exercise 6
 
 Replace the code with a tibble that has one row per film and two columns, `title` and `director`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: putting-it-all-together-5
+#| label: putting-it-all-together-6
 #| echo: false
 learnr2::question(
   "Replace the code with a tibble that has one row per film and two columns, title and director. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -742,7 +792,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: putting-it-all-together-5-answer
+#| label: putting-it-all-together-6-answer
 #| echo: true
 sections <- read_html("data/starwars.html") |>
   html_elements("section")
@@ -762,14 +812,14 @@ tibble(
 If you're lucky, your data will be already stored in an HTML table, and it'll be a matter of just reading it from that table.
 This page has no table, so each column of the tibble comes from its own selector, applied to the same seven sections.
 
-### Exercise 6
+### Exercise 7
 
 Add a column, `released`, with each film's release date, from the first paragraph in its section, stored as a date. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: putting-it-all-together-6
+#| label: putting-it-all-together-7
 #| echo: false
 learnr2::question(
   "Add a column, released, with each film's release date, from the first paragraph in its section, stored as a date. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -781,7 +831,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: putting-it-all-together-6-answer
+#| label: putting-it-all-together-7-answer
 #| echo: true
 sections <- read_html("data/starwars.html") |>
   html_elements("section")
@@ -806,57 +856,9 @@ tibble(
 We did a little more processing of `released` to get a variable that will be easy to use later in our analysis.
 The paragraph reads `Released: 1999-05-19`, so the code removes the label before reading the rest as a date.
 
-### Exercise 7
-
-Each section's `<h2>` has an attribute, `data-id`, that holds the film's episode number. Add a column, `episode`, with that number stored as an integer. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
-
-```{r}
-#| label: putting-it-all-together-7
-#| echo: false
-learnr2::question(
-  "Each section's <h2> has an attribute, data-id, that holds the film's episode number. Add a column, episode, with that number stored as an integer. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{r}
-#| label: putting-it-all-together-7-answer
-#| echo: true
-sections <- read_html("data/starwars.html") |>
-  html_elements("section")
-
-tibble(
-  title = sections |>
-    html_element("h2") |>
-    html_text2(),
-  episode = sections |>
-    html_element("h2") |>
-    html_attr("data-id") |>
-    parse_integer(),
-  released = sections |>
-    html_element("p") |>
-    html_text2() |>
-    str_remove("Released: ") |>
-    parse_date(),
-  director = sections |>
-    html_element(".director") |>
-    html_text2()
-)
-```
-
-###
-
-`html_attr()` always returns a string, so if you're extracting numbers or dates, you'll need to do some post-processing.
-The rows run in episode order, 1 to 7, but the release dates do not: Episode 4 came out in 1977, 22 years before Episode 1.
-
 ### Exercise 8
 
-Add a column, `crawl`, with the text of each film's opening crawl, the element with class `crawl`. Render.
+Each section's `<h2>` has an attribute, `data-id`, that holds the film's episode number. Add a column, `episode`, with that number stored as an integer. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -864,7 +866,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: putting-it-all-together-8
 #| echo: false
 learnr2::question(
-  "Add a column, crawl, with the text of each film's opening crawl, the element with class crawl. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Each section's <h2> has an attribute, data-id, that holds the film's episode number. Add a column, episode, with that number stored as an integer. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -893,21 +895,18 @@ tibble(
     parse_date(),
   director = sections |>
     html_element(".director") |>
-    html_text2(),
-  crawl = sections |>
-    html_element(".crawl") |>
     html_text2()
 )
 ```
 
 ###
 
-Notably absent from copyright protection are data.
-Titles, dates, and directors are facts, but each crawl is original writing, which copyright does protect.
+`html_attr()` always returns a string, so if you're extracting numbers or dates, you'll need to do some post-processing.
+The rows run in episode order, 1 to 7, but the release dates do not: Episode 4 came out in 1977, 22 years before Episode 1.
 
 ### Exercise 9
 
-Add a column, `paragraphs`, with the number of paragraphs in each crawl. Render.
+Add a column, `crawl`, with the text of each film's opening crawl, the element with class `crawl`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -915,7 +914,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: putting-it-all-together-9
 #| echo: false
 learnr2::question(
-  "Add a column, paragraphs, with the number of paragraphs in each crawl. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Add a column, crawl, with the text of each film's opening crawl, the element with class crawl. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -948,18 +947,17 @@ tibble(
   crawl = sections |>
     html_element(".crawl") |>
     html_text2()
-) |>
-  mutate(paragraphs = str_count(crawl, "\n\n") + 1)
+)
 ```
 
 ###
 
-Six crawls have three paragraphs, but The Force Awakens has one.
-The data behind the page marks that crawl's paragraph breaks differently from the others, so the page puts all of it in a single `<p>`, and a scraper cannot see the three paragraphs the text really has.
+Notably absent from copyright protection are data.
+Titles, dates, and directors are facts, but each crawl is original writing, which copyright does protect.
 
 ### Exercise 10
 
-Sort the films by release date. Render.
+Add a column, `paragraphs`, with the number of paragraphs in each crawl. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -967,7 +965,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: putting-it-all-together-10
 #| echo: false
 learnr2::question(
-  "Sort the films by release date. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Add a column, paragraphs, with the number of paragraphs in each crawl. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1001,6 +999,58 @@ tibble(
     html_element(".crawl") |>
     html_text2()
 ) |>
+  mutate(paragraphs = str_count(crawl, "\n\n") + 1)
+```
+
+###
+
+Six crawls have three paragraphs, but The Force Awakens has one.
+The page puts all of that crawl in a single `<p>`, so a scraper cannot see the three paragraphs the text really has.
+
+### Exercise 11
+
+Sort the films by release date. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: putting-it-all-together-11
+#| echo: false
+learnr2::question(
+  "Sort the films by release date. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: putting-it-all-together-11-answer
+#| echo: true
+sections <- read_html("data/starwars.html") |>
+  html_elements("section")
+
+tibble(
+  title = sections |>
+    html_element("h2") |>
+    html_text2(),
+  episode = sections |>
+    html_element("h2") |>
+    html_attr("data-id") |>
+    parse_integer(),
+  released = sections |>
+    html_element("p") |>
+    html_text2() |>
+    str_remove("Released: ") |>
+    parse_date(),
+  director = sections |>
+    html_element(".director") |>
+    html_text2(),
+  crawl = sections |>
+    html_element(".crawl") |>
+    html_text2()
+) |>
   mutate(paragraphs = str_count(crawl, "\n\n") + 1) |>
   arrange(released)
 ```
@@ -1010,17 +1060,17 @@ tibble(
 In release order, the episodes run 4, 5, 6, 1, 2, 3, 7.
 An episode number says where a film falls in the story, a release date says when audiences saw it, and the page lists the films by the first.
 
-### Exercise 11
+### Exercise 12
 
-The plot needs only each film's title, episode, release date, and director, so remove the `crawl` and `paragraphs` columns. Replace the sort with a scatterplot of episode number against release date. Render.
+Replace the sort with a scatterplot of episode number against release date. The plot does not need the `crawl` and `paragraphs` columns, so remove them. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: putting-it-all-together-11
+#| label: putting-it-all-together-12
 #| echo: false
 learnr2::question(
-  "The plot needs only each film's title, episode, release date, and director, so remove the crawl and paragraphs columns. Replace the sort with a scatterplot of episode number against release date. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the sort with a scatterplot of episode number against release date. The plot does not need the crawl and paragraphs columns, so remove them. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1031,7 +1081,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: putting-it-all-together-11-answer
+#| label: putting-it-all-together-12-answer
 #| echo: true
 #| fig-alt: "Scatterplot of episode, from 1 to 7, against release date, from the late 1970s to 2015. Episodes 4, 5, and 6 sit at the left, before 1985, episodes 1, 2, and 3 sit around 2000, and episode 7 is alone at the right."
 sections <- read_html("data/starwars.html") |>
@@ -1063,14 +1113,14 @@ tibble(
 From left to right, the points climb from Episode 4 to 6, drop to Episode 1, and climb again, so story order and release order are two different variables.
 The empty stretch in the middle is the 16 years between Return of the Jedi, in 1983, and The Phantom Menace, in 1999.
 
-### Exercise 12
+### Exercise 13
 
 Improve the plot. Label each point with the film's title, color each point by its director, and put the legend at the bottom. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot, and give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: putting-it-all-together-12
+#| label: putting-it-all-together-13
 #| echo: false
 learnr2::question(
   "Improve the plot. Label each point with the film's title, color each point by its director, and put the legend at the bottom. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -1084,7 +1134,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: putting-it-all-together-12-answer
+#| label: putting-it-all-together-13-answer
 #| echo: true
 #| fig-alt: "Scatterplot of episode against release date for the seven Star Wars films, each point labeled with its title and colored by its director. A New Hope, The Empire Strikes Back, and Return of the Jedi, episodes 4 to 6, came out first, The Phantom Menace, Attack of the Clones, and Revenge of the Sith, episodes 1 to 3, followed around 2000, all directed by George Lucas, and The Force Awakens, episode 7, came last."
 sections <- read_html("data/starwars.html") |>
@@ -1132,6 +1182,32 @@ tibble(
 
 George Lucas directed the first film released, A New Hope, and all three of Episodes 1 to 3, which began 16 years after Return of the Jedi.
 The Force Awakens, Episode 7, came out in 2015, more than ten years after Revenge of the Sith, with a new director, J. J. Abrams.
+
+### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: putting-it-all-together-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic plots each Star Wars film's episode number against its release date, colored by director. Episodes 4 to 6 came out first, Episodes 1 to 3 followed around 2000, and Episode 7, The Force Awakens, came last.
+
+###
+
+Web scraping is possible because most pages that contain data that you want to scrape generally have a consistent structure.
+The seven sections on this page all share one structure, so one set of selectors reads every film.
 
 ## Summary
 
@@ -1197,7 +1273,7 @@ https://your-github-username.github.io/web-scraping/
 ###
 
 From time-to-time, however, you'll hit a site where `html_elements()` and friends don't return anything like what you see in the browser.
-Such a site builds its page with JavaScript, and **rvest**'s `read_html_live()`, added since the book was written, reads it in a real Chrome browser through the **[chromote](https://rstudio.github.io/chromote/)** package.
+Such a site builds its page with JavaScript, which **rvest**'s newer `read_html_live()` can read in a real browser.
 
 ## Your Answers
 

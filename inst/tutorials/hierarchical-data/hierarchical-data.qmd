@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 23: Hierarchical data](https://r4ds.hadley.nz/rectangling.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn what lists and list-columns are, how **[tidyr](https://tidyr.tidyverse.org/)** turns them into rows and columns, and how JSON, the format most web APIs use, maps onto R's lists.
+This tutorial covers [Chapter 23: Hierarchical data](https://r4ds.hadley.nz/rectangling.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn what lists and list-columns are, how **[tidyr](https://tidyr.tidyverse.org/)** turns them into rows and columns, and how JSON, the format most web APIs use, maps onto R's lists. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -223,7 +223,6 @@ tibble(json = gh_repos) |>
 ###
 
 Named list-columns naturally unnest into columns: each named element becomes a new named column.
-This has worked but the result is a little overwhelming: there are so many columns that tibble doesn't even print all of them!
 
 ### Exercise 5
 
@@ -388,11 +387,10 @@ tibble(json = gh_repos) |>
 ###
 
 Note that JSON doesn't have any native way to represent dates or date-times, so they're often stored as strings, and you'll need to use `readr::parse_date()` or `readr::parse_datetime()` to turn them into the correct data structure.
-The last update, at 03:09 UTC on October 25, 2016, dates the request for these repositories to that day or soon after.
 
 ### Exercise 10
 
-**repurrrsive** also has `gh_users`, a list with one element for each of the same six users. Replace the code in that chunk with a tibble made from `gh_users` that has one row per user and two columns, `login` and `public_repos`. Render.
+Replace the code in that chunk with a table made from `gh_users`, another list from **repurrrsive**, with one row for each of the same six users and the columns `login` and `public_repos`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -400,7 +398,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: lists-and-unnesting-10
 #| echo: false
 learnr2::question(
-  "repurrrsive also has gh_users, a list with one element for each of the same six users. Replace the code in that chunk with a tibble made from gh_users that has one row per user and two columns, login and public_repos. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk with a table made from gh_users, another list from repurrrsive, with one row for each of the same six users and the columns login and public_repos. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -507,7 +505,7 @@ Every `in_gh_repos` bar stops at 30 or less, however long the user's other bar i
 
 ### Exercise 13
 
-Improve the plot. Order the users by their number of public repositories, and give the two kinds of bar readable labels. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Order the users by their public repositories, and give the two kinds of bar readable labels. Add a title, axis labels, a caption naming the source, and a subtitle stating the main thing you learn. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -515,7 +513,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: lists-and-unnesting-13
 #| echo: false
 learnr2::question(
-  "Improve the plot. Order the users by their number of public repositories, and give the two kinds of bar readable labels. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Order the users by their public repositories, and give the two kinds of bar readable labels. Add a title, axis labels, a caption naming the source, and a subtitle stating the main thing you learn. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -565,6 +563,31 @@ That 84 of its 176 repositories are written in R, for example, says little about
 
 ### Exercise 14
 
+Describe what this graphic shows.
+
+```{r}
+#| label: lists-and-unnesting-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows, for each of six GitHub users, how many public repositories they have and how many of them are in `gh_repos`. No user has more than 30 in `gh_repos`, so it holds only 176 of their 443 repositories.
+
+###
+
+Of jennybc's 168 public repositories, `gh_repos` holds only the first 30. Getting all of them would take one request for each page of 30 results.
+
+### Exercise 15
+
 Commit `analysis.qmd` with the message below, and push.
 
 ```default
@@ -574,7 +597,7 @@ Rectangle the GitHub repositories
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: lists-and-unnesting-14
+#| label: lists-and-unnesting-15
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Rectangle the GitHub repositories In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -749,7 +772,7 @@ tibble(json = got_chars) |>
 ###
 
 Each list-column holds a character vector whose length varies from row to row.
-Tyrion Lannister, `1052`, has 11 aliases, and Will, `1109`, has no allegiances at all, `<NULL>`.
+Tyrion Lannister, 1052, has 11 aliases, and Will, 1109, has no allegiances at all, `<NULL>`.
 
 ### Exercise 6
 
@@ -781,7 +804,7 @@ tibble(json = got_chars) |>
 ###
 
 You might expect to see this data in its own table because it would be easy to join to the characters data as needed.
-Some characters, such as Will, `1109`, have an empty string, `""`, where a title would be.
+Some characters, such as Will, 1109, have an empty string, `""`, where a title would be.
 
 ### Exercise 7
 
@@ -944,12 +967,38 @@ So Theon's two titles come from the file as a list of 2 strings, where `got_char
 
 ### Exercise 12
 
+In your own words, what is a JSON array?
+
+```{r}
+#| label: relational-data-and-json-12
+#| echo: false
+learnr2::question(
+  "In your own words, what is a JSON array?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A JSON array is written with square brackets and is like an unnamed list in R. Theon Greyjoy's two titles are an array in the file, so R reads them as a list of two strings.
+
+###
+
+An **object** is like a named list, and is written with `{}`.
+For example, `{"x": 1, "y": 2}` is an object that maps `x` to 1 and `y` to 2.
+
+### Exercise 13
+
 Replace the code in that chunk with a bar chart of the number of point-of-view characters in each book, made from `got_chars`. Put the books on the y-axis. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: relational-data-and-json-12
+#| label: relational-data-and-json-13
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk with a bar chart of the number of point-of-view characters in each book, made from got_chars. Put the books on the y-axis. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -963,7 +1012,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: relational-data-and-json-12-answer
+#| label: relational-data-and-json-13-answer
 #| echo: true
 #| fig-alt: "Horizontal bar chart of the count of point-of-view characters for each of five books, in alphabetical order from A Clash of Kings at the bottom to A Storm of Swords at the top. A Dance with Dragons has the longest bar, at about 18, and A Game of Thrones the shortest, at about 9."
 tibble(json = got_chars) |>
@@ -979,17 +1028,17 @@ tibble(json = got_chars) |>
 **[ggplot2](https://ggplot2.tidyverse.org/)** sorts the books alphabetically, from A Clash of Kings at the bottom to A Storm of Swords at the top.
 A factor whose levels follow the order of publication would let the bars tell the story in order.
 
-### Exercise 13
+### Exercise 14
 
-Improve the plot. Put the books in the order in which they were published, with A Game of Thrones (1996) at the top, then A Clash of Kings (1998), A Storm of Swords (2000), A Feast for Crows (2005), and A Dance with Dragons (2011). Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Put the books in the order in which they were published, with A Game of Thrones at the top and A Dance with Dragons at the bottom. Add a title, axis labels, a caption naming the source, and a subtitle stating the main thing you learn. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: relational-data-and-json-13
+#| label: relational-data-and-json-14
 #| echo: false
 learnr2::question(
-  "Improve the plot. Put the books in the order in which they were published, with A Game of Thrones (1996) at the top, then A Clash of Kings (1998), A Storm of Swords (2000), A Feast for Crows (2005), and A Dance with Dragons (2011). Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Put the books in the order in which they were published, with A Game of Thrones at the top and A Dance with Dragons at the bottom. Add a title, axis labels, a caption naming the source, and a subtitle stating the main thing you learn. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1000,7 +1049,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: relational-data-and-json-13-answer
+#| label: relational-data-and-json-14-answer
 #| echo: true
 #| fig-alt: "Horizontal bar chart of the number of point-of-view characters in each of the first five books of A Song of Ice and Fire, in order of publication from top to bottom: 9 in A Game of Thrones, 10 in A Clash of Kings, 12 in A Storm of Swords, 12 in A Feast for Crows, and 18 in A Dance with Dragons. The fifth book has twice as many point-of-view characters as the first."
 tibble(json = got_chars) |>
@@ -1030,6 +1079,31 @@ tibble(json = got_chars) |>
 
 A Storm of Swords and A Feast for Crows have 12 each, so most of the rise comes in the fifth book.
 If these case studies have whetted your appetite for more real-life rectangling, you can see a few more examples in `vignette("rectangling", package = "tidyr")`.
+
+### Exercise 15
+
+Describe what this graphic shows.
+
+```{r}
+#| label: relational-data-and-json-15
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the number of point-of-view characters in each of the first five books, in the order they were published. The count rises from 9 in A Game of Thrones to 18 in A Dance with Dragons, twice as many.
+
+###
+
+Each bar counts the rows of a table with one row for each character and book. Tyrion Lannister narrates 4 books, so he counts in 4 of the bars.
 
 ## Summary
 

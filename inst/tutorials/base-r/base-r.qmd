@@ -28,7 +28,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 27: A field guide to base R](https://r4ds.hadley.nz/base-R.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how base R selects elements with `[`, `[[`, and `$`, how its apply family and `for` loops repeat a task, and how its own plotting functions draw a quick exploratory plot.
+This tutorial covers [Chapter 27: A field guide to base R](https://r4ds.hadley.nz/base-R.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how base R selects elements with `[`, `[[`, and `$`, how its apply family and `for` loops repeat a task, and how its own plotting functions draw a quick exploratory plot. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -94,7 +94,7 @@ library(tidyverse)
 
 ###
 
-It's not possible to use the tidyverse without using base R, so we've actually already taught you a **lot** of base R functions: from `library()` to load packages, to `sum()` and `mean()` for numeric summaries, to the factor, date, and POSIXct data types, and of course all the basic operators like `+`, `-`, `/`, `*`, `|`, `&`, and `!`.
+We teach the tidyverse in this book because tidyverse packages share a common design philosophy, increasing the consistency across functions, and making each new function or package a little easier to learn and use.
 The tutorial's data, `diamonds`, comes with **[ggplot2](https://ggplot2.tidyverse.org/)**, which the tidyverse loads.
 
 ## Selecting elements
@@ -217,7 +217,7 @@ big_diamonds[order(big_diamonds$carat, decreasing = TRUE), ]
 ###
 
 You can use `order(decreasing = TRUE)` to sort all columns in descending order or `-rank(col)` to sort columns in decreasing order individually.
-The heaviest diamond, at 5.01 carats, costs \$18,018, less than the 4.5-carat diamond below it, at \$18,531.
+The heaviest diamond, at 5.01 carats, costs less than the 4.5-carat diamond below it.
 
 ### Exercise 5
 
@@ -307,8 +307,8 @@ big_diamonds |>
 
 ###
 
-It's 100% okay to write code that uses a mix of approaches, and don't let anyone tell you otherwise!
-Square brackets picked the 40 big diamonds and dplyr counted them: 24 have the worst clarity, I1, 15 the next worst, SI2, and just one, VS2, is any clearer.
+Square brackets picked the 40 big diamonds and dplyr counted them, a mix of approaches that is perfectly fine.
+Only one of the 40, a VS2, is clearer than the two lowest grades, I1 and SI2.
 
 ### Exercise 8
 
@@ -459,7 +459,7 @@ If this pepper shaker is your list `pepper`, then, `pepper[1]` is a pepper shake
 
 ### Exercise 13
 
-Replace the code in that chunk with a bar chart that has one bar for each weight band, under 0.5 carats, 0.5 to 1, 1 to 1.5, 1.5 to 2, 2 to 3, and 3 carats or more, in which every bar is the same height and is filled by clarity, so that it shows each clarity's share of the band's diamonds. Render.
+Replace the code in that chunk with a bar chart of each clarity's share of the diamonds in each weight band: under 0.5 carats, 0.5 to 1, 1 to 1.5, 1.5 to 2, 2 to 3, and 3 carats or more. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -467,7 +467,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: selecting-elements-13
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk with a bar chart that has one bar for each weight band, under 0.5 carats, 0.5 to 1, 1 to 1.5, 1.5 to 2, 2 to 3, and 3 carats or more, in which every bar is the same height and is filled by clarity, so that it shows each clarity's share of the band's diamonds. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a bar chart of each clarity's share of the diamonds in each weight band: under 0.5 carats, 0.5 to 1, 1 to 1.5, 1.5 to 2, 2 to 3, and 3 carats or more. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -489,12 +489,12 @@ diamonds |>
 
 ###
 
-Under 0.5 carats, the two lowest clarities, I1 and SI2, make up 6% of the diamonds, and the three best, VVS2, VVS1, and IF, make up 35%.
-From 2 to 3 carats, I1 and SI2 make up 55% of the diamonds, and the three best clarities less than 1%.
+Under 0.5 carats, the two lowest clarities, I1 and SI2, make up 6% of the diamonds.
+From 2 to 3 carats, they make up 55%.
 
 ### Exercise 14
 
-Improve the plot. Label the weight bands the way a person says them, and show the shares as percentages. Add a title, axis labels, a legend titled "Clarity", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot, and give the plot a minimal theme. Render.
+Improve the plot. Label the weight bands the way a person says them, and show the shares as percentages. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot, and give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -502,7 +502,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: selecting-elements-14
 #| echo: false
 learnr2::question(
-  "Improve the plot. Label the weight bands the way a person says them, and show the shares as percentages. Add a title, axis labels, a legend titled \"Clarity\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Label the weight bands the way a person says them, and show the shares as percentages. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -541,10 +541,35 @@ diamonds |>
 
 ###
 
-The median I1 diamond weighs 1.12 carats, three times the 0.35 carats of the median IF diamond.
+The median I1 diamond weighs 1.12 carats, three times the median IF diamond.
 The help page gives \$18,823 as the highest price in the data, so a big diamond of the best clarity, which would cost more, may simply be missing.
 
 ### Exercise 15
+
+Describe what this graphic shows.
+
+```{r}
+#| label: selecting-elements-15
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the share of diamonds of each clarity in six weight bands, from under 0.5 carats to 3 carats or more. Heavy diamonds have low clarity: I1 and SI2 make up 6% of diamonds under 0.5 carats, but 39 of the 40 diamonds of 3 carats or more.
+
+###
+
+A filled bar chart shows shares, not counts, so the bar for the 40 diamonds of 3 carats or more is as tall as the bars for bands that hold thousands.
+
+### Exercise 16
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -555,7 +580,7 @@ Plot clarity by weight
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: selecting-elements-15
+#| label: selecting-elements-16
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Plot clarity by weight In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -701,7 +726,7 @@ Price per carat compares diamonds of different sizes: the first diamond, 0.23 ca
 
 ### Exercise 5
 
-Keep the line that adds `price_per_carat`. Replace the line after it with one grouped summary, made with base R's apply family rather than dplyr: the median price per carat of the diamonds in each tenth of a carat, from 0.2 to 0.29 carats, 0.3 to 0.39 carats, and so on. Render.
+Keep the line that adds `price_per_carat`. Replace the line after it with a base R grouped summary, not dplyr: the median price per carat of the diamonds in each tenth of a carat, such as 0.2 to 0.29 carats. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -709,7 +734,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: iteration-and-plots-5
 #| echo: false
 learnr2::question(
-  "Keep the line that adds price_per_carat. Replace the line after it with one grouped summary, made with base R's apply family rather than dplyr: the median price per carat of the diamonds in each tenth of a carat, from 0.2 to 0.29 carats, 0.3 to 0.39 carats, and so on. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Keep the line that adds price_per_carat. Replace the line after it with a base R grouped summary, not dplyr: the median price per carat of the diamonds in each tenth of a carat, such as 0.2 to 0.29 carats. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -726,12 +751,12 @@ tapply(diamonds$price_per_carat, floor(diamonds$carat * 10) / 10, median)
 
 ###
 
-Unfortunately `tapply()` returns its results in a named vector which requires some gymnastics if you want to collect multiple summaries and grouping variables into a data frame (it's certainly possible to not do this and just work with free floating vectors, but in our experience that just delays the work).
-The biggest jump in this vector, 33%, is from \$2,344 per carat for diamonds of 0.4 to 0.49 carats to \$3,122 for diamonds of 0.5 to 0.59 carats.
+The result is a named vector, with one median for each tenth of a carat, which is harder to work with than a data frame.
+The biggest jump, 33%, comes between diamonds of 0.4 to 0.49 carats and those of 0.5 to 0.59 carats.
 
 ### Exercise 6
 
-Keep the line that adds `price_per_carat`. Replace the summary with a `for` loop that goes through the weights 0.5, 1, 1.5, and 2 carats and, for each one, prints the median price per carat of the diamonds that weigh at least that much but less than 0.1 carat more. Render.
+Replace the summary with a `for` loop that prints, for each of the weights 0.5, 1, 1.5, and 2 carats, the median price per carat of the diamonds in the 0.1 carat starting at that weight. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -739,7 +764,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: iteration-and-plots-6
 #| echo: false
 learnr2::question(
-  "Keep the line that adds price_per_carat. Replace the summary with a for loop that goes through the weights 0.5, 1, 1.5, and 2 carats and, for each one, prints the median price per carat of the diamonds that weigh at least that much but less than 0.1 carat more. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the summary with a for loop that prints, for each of the weights 0.5, 1, 1.5, and 2 carats, the median price per carat of the diamonds in the 0.1 carat starting at that weight. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -764,7 +789,7 @@ This loop only prints, so it saves nothing: its four medians climb from \$3,122 
 
 ### Exercise 7
 
-Change the loop so that it saves its results instead of printing them. Before the loop, make an empty list, `jumps`, with one element for each weight. In the loop, go through the positions of the weights, and store in `jumps` a one-row tibble with the weight, the median price per carat of the diamonds in the 0.1 carat just below that weight, and the median of those in the 0.1 carat starting at it. After the loop, print `jumps`. Render.
+Change the loop so that it saves, in a list named `jumps`, a one-row tibble for each weight: the median price per carat in the 0.1 carat just below that weight and in the 0.1 carat starting at it. Print `jumps`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -772,7 +797,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: iteration-and-plots-7
 #| echo: false
 learnr2::question(
-  "Change the loop so that it saves its results instead of printing them. Before the loop, make an empty list, jumps, with one element for each weight. In the loop, go through the positions of the weights, and store in jumps a one-row tibble with the weight, the median price per carat of the diamonds in the 0.1 carat just below that weight, and the median of those in the 0.1 carat starting at it. After the loop, print jumps. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Change the loop so that it saves, in a list named jumps, a one-row tibble for each weight: the median price per carat in the 0.1 carat just below that weight and in the 0.1 carat starting at it. Print jumps. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -841,17 +866,42 @@ do.call(rbind, jumps)
 
 ###
 
-At every one of the four weights, a carat costs more just above it than just below: 33% more at 0.5 carats, 16% at 1 carat, 14% at 1.5 carats, and 7% at 2 carats.
-Growing a tibble one row at a time inside the loop would also work, but it gets slower as the tibble grows, which is why the loop fills a list made in advance.
+At every one of the four weights, a carat costs more just above it than just below, from 33% more at 0.5 carats to 7% more at 2 carats.
+Growing a tibble one row at a time would also work, but it gets slower as the tibble grows.
 
 ### Exercise 9
+
+In your own words, how does the loop save its results?
+
+```{r}
+#| label: iteration-and-plots-9
+#| echo: false
+learnr2::question(
+  "In your own words, how does the loop save its results?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+Before the loop starts, we make an empty list with one element for each weight. Each pass through the loop puts a one-row tibble in its own element, and afterward we combine the four rows into one tibble.
+
+###
+
+`for` loops are powerful and general tools that are important to learn as you become a more experienced R programmer.
+
+### Exercise 10
 
 Keep the line that adds `price_per_carat`. Replace the rest of the code in that chunk with a histogram of `carat`, drawn with base R's plotting functions, not ggplot2. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: iteration-and-plots-9
+#| label: iteration-and-plots-10
 #| echo: false
 learnr2::question(
   "Keep the line that adds price_per_carat. Replace the rest of the code in that chunk with a histogram of carat, drawn with base R's plotting functions, not ggplot2. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -865,7 +915,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: iteration-and-plots-9-answer
+#| label: iteration-and-plots-10-answer
 #| echo: true
 #| fig-alt: "Histogram titled Histogram of diamonds$carat, with Frequency on the y-axis and bars 0.5 carats wide from 0 to 5.5 carats. The first bar holds almost 19,000 diamonds, and the bars fall steadily to the right, with almost no diamonds above 2.5 carats."
 diamonds$price_per_carat <- diamonds$price / diamonds$carat
@@ -875,16 +925,16 @@ hist(diamonds$carat)
 ###
 
 There are two main types of base plot you'll see in the wild: scatterplots and histograms, produced with `plot()` and `hist()` respectively.
-The bars of this histogram, 0.5 carats wide, are too wide to show the spikes at round weights, but they do show that 48,498 of the 53,940 diamonds weigh 1.5 carats or less.
+The bars of this histogram are too wide to show the spikes at round weights, but they show that most diamonds weigh 1.5 carats or less.
 
-### Exercise 10
+### Exercise 11
 
 Replace the histogram with a base R scatterplot of price per carat against carat. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: iteration-and-plots-10
+#| label: iteration-and-plots-11
 #| echo: false
 learnr2::question(
   "Replace the histogram with a base R scatterplot of price per carat against carat. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -898,7 +948,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: iteration-and-plots-10-answer
+#| label: iteration-and-plots-11-answer
 #| echo: true
 #| fig-alt: "Scatterplot of diamonds$price_per_carat, from about 1,000 to 18,000, against diamonds$carat, from 0 to 5. The points form dense vertical bands, whose left edges rise sharply at 1, 1.5, and 2 carats, and only a few points lie beyond 3 carats."
 diamonds$price_per_carat <- diamonds$price / diamonds$carat
@@ -910,14 +960,14 @@ plot(diamonds$carat, diamonds$price_per_carat)
 Note that base plotting functions work with vectors, so you need to pull columns out of the data frame using `$` or some other technique.
 The dense bands of points start abruptly at 1, 1.5, and 2 carats, where the price per carat leaps up.
 
-### Exercise 11
+### Exercise 12
 
 Replace the base plot with a ggplot2 scatterplot of the median price per carat at each weight, for the diamonds under 2.5 carats. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: iteration-and-plots-11
+#| label: iteration-and-plots-12
 #| echo: false
 learnr2::question(
   "Replace the base plot with a ggplot2 scatterplot of the median price per carat at each weight, for the diamonds under 2.5 carats. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -931,7 +981,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: iteration-and-plots-11-answer
+#| label: iteration-and-plots-12-answer
 #| echo: true
 #| fig-alt: "Scatterplot of the median price_per_carat, from about 1,800 to 9,000, against carat, from 0.2 to 2.5, with one point for each weight. The points climb in steps, flat or falling between round weights and jumping up at 0.5, 0.7, 0.9, 1, and 1.5 carats, and they scatter more widely above 1.5 carats."
 diamonds$price_per_carat <- diamonds$price / diamonds$carat
@@ -945,19 +995,19 @@ diamonds |>
 ###
 
 Many R users who don't otherwise use the tidyverse prefer ggplot2 for plotting due to helpful features like sensible defaults, automatic legends, and a modern look.
-Each of the 230 points is one weight, and the points climb in steps: flat or falling between round weights, then jumping at 0.5, 0.7, 0.9, 1, and 1.5 carats.
+Each of the 230 points is one weight, and the points climb in steps, jumping at round weights such as 1 and 1.5 carats.
 
-### Exercise 12
+### Exercise 13
 
-Improve the plot. Make the size of each point show how many diamonds have that weight. Add a title, axis labels with units, a legend titled "Diamonds", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the prices in dollars, and give the plot a minimal theme. Render.
+Improve the plot. Make the size of each point show how many diamonds have that weight. Add a title, axis labels with units, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the prices in dollars, and give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: iteration-and-plots-12
+#| label: iteration-and-plots-13
 #| echo: false
 learnr2::question(
-  "Improve the plot. Make the size of each point show how many diamonds have that weight. Add a title, axis labels with units, a legend titled \"Diamonds\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the prices in dollars, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Make the size of each point show how many diamonds have that weight. Add a title, axis labels with units, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the prices in dollars, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -968,7 +1018,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: iteration-and-plots-12-answer
+#| label: iteration-and-plots-13-answer
 #| echo: true
 #| fig-alt: "Scatterplot of the median price per carat, in dollars, against weight, in carats, for diamonds under 2.5 carats, with each point sized by the number of diamonds of that weight. The price per carat climbs in steps, jumping at 0.5, 0.7, 0.9, 1, and 1.5 carats. The largest points are below 1 carat, and the points above 1.5 carats are small and scattered."
 diamonds$price_per_carat <- diamonds$price / diamonds$carat
@@ -993,6 +1043,31 @@ diamonds |>
 
 Only 23 diamonds weigh 0.99 carats, against 1,558 at exactly 1 carat, and this jump in price per carat shows why a cutter would aim for the round weight.
 Above 1.5 carats, each weight holds fewer diamonds, so its median moves around more from one weight to the next.
+
+### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: iteration-and-plots-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the median price per carat of diamonds at each weight under 2.5 carats, with bigger points for weights that hold more diamonds. Price per carat jumps at round weights: 0.5, 0.7, 0.9, 1, and 1.5 carats.
+
+###
+
+The base R scatterplot showed the same steps, but **ggplot2** made it easy to summarize first, size the points by count, and label the axes.
 
 ## Summary
 
@@ -1027,7 +1102,6 @@ https://github.com/your-github-username/base-r/blob/main/analysis.qmd
 ###
 
 Compared to approaches discussed elsewhere in the book, these functions tend to have more of a "vector" flavor than a "data frame" flavor because base R functions tend to take individual vectors, rather than a data frame and some column specification.
-This often makes life easier for programming and so becomes more important as you write more functions and begin to write your own packages.
 
 ### Exercise 2
 

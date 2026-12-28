@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 3: Data transformation](https://r4ds.hadley.nz/data-transform.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how the **[dplyr](https://dplyr.tidyverse.org/)** package transforms a data frame, with verbs that pick and sort rows, create and choose columns, and summarize groups, and how the pipe joins those verbs into one readable sequence of steps.
+This tutorial covers [Chapter 3: Data transformation](https://r4ds.hadley.nz/data-transform.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how the **[dplyr](https://dplyr.tidyverse.org/)** package transforms a data frame, with verbs that pick and sort rows, create and choose columns, and summarize groups, and how the pipe joins those verbs into one readable sequence of steps. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -68,7 +68,6 @@ analysis_files
 
 ###
 
-Visualization is an important tool for generating insight, but it's rare that you get the data in exactly the right form you need to make the graph you want.
 Often you'll need to create some new variables or summaries to answer your questions with your data, or maybe you just want to rename the variables or reorder the observations to make the data a little easier to work with.
 
 ### Exercise 2
@@ -162,7 +161,6 @@ glimpse(flights)
 ###
 
 In both views, the variable names are followed by abbreviations that tell you the type of each variable: `<int>` is short for integer, `<dbl>` is short for double (aka real numbers), `<chr>` for character (aka strings), and `<dttm>` for date-time.
-`dep_time` is an integer that packs a clock time into hours and minutes, so the first flight's 517 means 5:17 am.
 
 ### Exercise 3
 
@@ -249,7 +247,7 @@ flights |>
 ###
 
 Note that the number of rows has not changed -- we're only arranging the data, we're not filtering it.
-The most delayed flight, Hawaiian Airlines (`HA`) flight 51 on January 9, left 1,301 minutes late, almost 22 hours.
+The most delayed flight, Hawaiian Airlines (`HA`) flight 51, left 1,301 minutes late, almost 22 hours.
 
 ### Exercise 6
 
@@ -278,12 +276,12 @@ flights |>
 
 ###
 
-There are 224 routes, and the two busiest are JFK to Los Angeles (`LAX`), with 11,262 flights, and LaGuardia (`LGA`) to Atlanta (`ATL`), with 10,263.
+There are 224 routes, and the second busiest is LaGuardia (`LGA`) to Atlanta (`ATL`), with 10,263 flights.
 To list the routes without counting them, the chapter uses `distinct()`, which keeps one row for each unique combination of the columns you name.
 
 ### Exercise 7
 
-Replace the code in that chunk so that it adds two new columns to `flights`, as its first two columns: `gain`, the departure delay minus the arrival delay, which is how much time a delayed flight made up in the air, and `speed`, the average speed in miles per hour. Render.
+Replace the code in that chunk so that it adds two columns to the front of `flights`: `gain`, the time a delayed flight made up in the air, and `speed`, its average speed in miles per hour. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -291,7 +289,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: rows-and-columns-7
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it adds two new columns to flights, as its first two columns: gain, the departure delay minus the arrival delay, which is how much time a delayed flight made up in the air, and speed, the average speed in miles per hour. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it adds two columns to the front of flights: gain, the time a delayed flight made up in the air, and speed, its average speed in miles per hour. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -313,7 +311,7 @@ flights |>
 ###
 
 By default, `mutate()` adds new columns on the right-hand side of your dataset, which makes it difficult to see what's happening here.
-The first flight left 2 minutes late and arrived 11 minutes late, so its `gain` is -9: it lost 9 minutes in the air.
+The first flight left 2 minutes late and arrived 11 minutes late, so it lost 9 minutes in the air.
 
 ### Exercise 8
 
@@ -346,7 +344,7 @@ flights |>
 ###
 
 Even though this pipeline has four steps, it's easy to skim because the verbs come at the start of each line: start with the `flights` data, then filter, then mutate, then select, then arrange.
-The fastest flight to IAH, United (`UA`) flight 226 on July 9, averaged 522 miles per hour.
+The fastest flight to IAH, United (`UA`) flight 226, averaged 522 miles per hour.
 
 ### Exercise 9
 
@@ -377,8 +375,8 @@ flights |>
 
 ###
 
-Delta (`DL`) flight 1499 from LaGuardia to Atlanta on May 25 averaged 703 miles per hour, 53 more than any other flight.
-Either the plane was remarkably fast, or its recorded air time of 65 minutes is wrong.
+Delta (`DL`) flight 1499 from LaGuardia to Atlanta averaged 703 miles per hour, 53 more than any other flight.
+Either the plane was remarkably fast, or its recorded air time is wrong.
 
 ### Exercise 10
 
@@ -409,7 +407,7 @@ flights |>
 
 ###
 
-The next shortest of the 10,263 flights on this route took 86 minutes, 21 minutes longer than flight 1499.
+The next shortest flight on this route took 86 minutes, 21 minutes longer than flight 1499.
 A gap that large points to an error in the recorded air time, not to a record-breaking flight.
 
 ### Exercise 11
@@ -556,9 +554,33 @@ flights |>
 ###
 
 The two columns of points at the right are the flights to Anchorage (`ANC`), 3,370 miles from Newark, and Honolulu (`HNL`), about 4,970 miles from Newark and JFK.
-The fastest flight to Honolulu averaged 530 miles per hour, far slower than the four suspect flights.
 
 ### Exercise 15
+
+Describe what this graphic shows.
+
+```{r}
+#| label: rows-and-columns-15
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the average speed of each flight from New York City in 2013 against its distance. Longer flights are faster, and four short flights sit far above the rest, at speeds near 650 to 700 miles per hour, which look too fast to be true.
+
+###
+
+The fastest flight to Honolulu averaged 530 miles per hour, far slower than the four suspect flights.
+
+### Exercise 16
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -569,7 +591,7 @@ Find the fastest flights from New York City
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: rows-and-columns-15
+#| label: rows-and-columns-16
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Find the fastest flights from New York City In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -693,7 +715,6 @@ flights |>
 
 ###
 
-Means and counts can get you a surprisingly long way in data science!
 February, the shortest month, has the fewest flights, 24,951, and July the most, 29,425.
 
 ### Exercise 4
@@ -791,7 +812,7 @@ flights |>
 ###
 
 `.by` works with all verbs and has the advantage that you don't need to use the `.groups` argument to suppress the grouping message or `ungroup()` when you're done.
-The quietest day of 2013 was Thanksgiving, November 28, with 634 flights, while the day before it was the busiest, with 1,014.
+The quietest day of 2013 was Thanksgiving, with 634 flights.
 
 ### Exercise 7
 
@@ -824,7 +845,7 @@ as_tibble(Batting)
 
 ### Exercise 8
 
-Replace the code in that chunk so that it makes one row for each player, with two columns: `performance`, the player's career batting average, which is total hits divided by total at-bats, and `n`, total at-bats. Render.
+Replace the code in that chunk so that it makes one row for each player, with the player's career batting average as `performance` and total at-bats as `n`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -832,7 +853,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: groups-8
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it makes one row for each player, with two columns: performance, the player's career batting average, which is total hits divided by total at-bats, and n, total at-bats. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it makes one row for each player, with the player's career batting average as performance and total at-bats as n. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -889,16 +910,40 @@ Batting |>
 ###
 
 The top of the list holds 124 players with a perfect 1.000 average, none of whom batted more than 3 times.
-You can find a good explanation of this problem and how to overcome it at <http://varianceexplained.org/r/empirical_bayes_baseball/> and <https://www.evanmiller.org/how-not-to-sort-by-average-rating.html>.
 
 ### Exercise 10
+
+In your own words, what can a count tell you when you summarize groups?
+
+```{r}
+#| label: groups-10
+#| echo: false
+learnr2::question(
+  "In your own words, what can a count tell you when you summarize groups?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A count shows how many rows each summary is based on. It warns you when a result rests on very little data, like the 124 players with a perfect average from 3 at-bats or fewer.
+
+###
+
+You can find a good explanation of this problem and how to overcome it at <http://varianceexplained.org/r/empirical_bayes_baseball/> and <https://www.evanmiller.org/how-not-to-sort-by-average-rating.html>.
+
+### Exercise 11
 
 Keep only the players with more than 100 at-bats, still sorted from the highest batting average to the lowest. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: groups-10
+#| label: groups-11
 #| echo: false
 learnr2::question(
   "Keep only the players with more than 100 at-bats, still sorted from the highest batting average to the lowest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -910,7 +955,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: groups-10-answer
+#| label: groups-11-answer
 #| echo: true
 Batting |>
   group_by(playerID) |>
@@ -924,17 +969,16 @@ Batting |>
 
 ###
 
-Among the 10,469 players with more than 100 at-bats, the best average, .401, belongs to `smithch12`, Charlie Smith, who played in the Negro Leagues from 1924 to 1930.
-Ty Cobb (`cobbty01`), sixth at .366, had 11,436 at-bats.
+Among the 10,469 players with more than 100 at-bats, the best average, .401, belongs to `smithch12`, Charlie Smith, who played in the Negro Leagues.
 
-### Exercise 11
+### Exercise 12
 
 Replace the sorting with a scatterplot of batting average against at-bats for the players with more than 100 at-bats. Make the points partly transparent. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: groups-11
+#| label: groups-12
 #| echo: false
 learnr2::question(
   "Replace the sorting with a scatterplot of batting average against at-bats for the players with more than 100 at-bats. Make the points partly transparent. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -948,7 +992,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: groups-11-answer
+#| label: groups-12-answer
 #| echo: true
 #| fig-alt: "Scatterplot of performance, on the y-axis, against n, on the x-axis, for players with more than 100 at-bats. Near the left edge the points spread from about 0.03 to 0.4, and as n grows they narrow into a band between about 0.25 and 0.35."
 Batting |>
@@ -965,16 +1009,16 @@ Batting |>
 ###
 
 The variation in `performance` is larger among players with fewer at-bats.
-A player with 150 at-bats who gets 10 more hits raises his average by .067, while one with 10,000 at-bats raises it by .001.
+Ten more hits raise the average of a player with 150 at-bats by .067.
 
-### Exercise 12
+### Exercise 13
 
 Add a smooth curve through the points, with no confidence band around it. Add `#| message: false` to the chunk, so that the message about the curve's method no longer appears. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: groups-12
+#| label: groups-13
 #| echo: false
 learnr2::question(
   "Add a smooth curve through the points, with no confidence band around it. Add #| message: false to the chunk, so that the message about the curve's method no longer appears. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -988,7 +1032,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: groups-12-answer
+#| label: groups-13-answer
 #| echo: true
 #| fig-alt: "Scatterplot of performance against n for players with more than 100 at-bats, with a smooth blue curve. The curve rises steeply from about 0.2 at the left, then climbs slowly to about 0.3 at the right."
 #| message: false
@@ -1007,16 +1051,15 @@ Batting |>
 ###
 
 There's a positive correlation between skill (`performance`) and opportunities to hit the ball (`n`) because teams want to give their best batters the most opportunities to hit the ball.
-The message you hid said that the curve is a `gam`, a generalized additive model, which ggplot2 fits when a plot has 1,000 points or more.
 
-### Exercise 13
+### Exercise 14
 
 Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the at-bats with commas, and give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: groups-13
+#| label: groups-14
 #| echo: false
 learnr2::question(
   "Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the at-bats with commas, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -1030,7 +1073,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: groups-13-answer
+#| label: groups-14-answer
 #| echo: true
 #| fig-alt: "Scatterplot of career batting average against career at-bats for players with more than 100 at-bats, with a smooth curve. Averages vary widely among players with few at-bats and narrow as at-bats grow, while the curve rises from about 0.2 to about 0.3."
 #| message: false
@@ -1057,7 +1100,31 @@ Batting |>
 
 ###
 
-The curve climbs from about .195 at 100 at-bats to about .257 at 2,000, and then more slowly, to about .295 at 10,000.
+The curve climbs steeply from about .195 at 100 at-bats, and then more slowly after 2,000.
+
+### Exercise 15
+
+Describe what this graphic shows.
+
+```{r}
+#| label: groups-15
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the career batting average of each player with more than 100 at-bats against his career at-bats. Averages vary most among players with few at-bats, and the curve rises from about .2 to about .3, so the best hitters bat most.
+
+###
+
 The point farthest to the right is Pete Rose (`rosepe01`), with 14,053 at-bats and a .303 average.
 
 ## Summary
@@ -1092,7 +1159,6 @@ https://github.com/your-github-username/data-transformation/blob/main/analysis.q
 
 ###
 
-The tools are roughly grouped into three categories: those that manipulate the rows (like `filter()` and `arrange()`), those that manipulate the columns (like `select()` and `mutate()`) and those that manipulate groups (like `group_by()` and `summarize()`).
 Alternatives to **dplyr** include **[data.table](https://rdatatable.gitlab.io/data.table/)**, with its own compact syntax and great speed, and **[arrow](https://arrow.apache.org/docs/r/)**, which runs dplyr verbs on files too large to fit in memory.
 
 ### Exercise 2

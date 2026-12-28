@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 29: Quarto formats](https://r4ds.hadley.nz/quarto-formats.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to set a document's output format and its options in the YAML header, render one document to several formats, turn a document into slides, and add interactive maps and tables with htmlwidgets.
+This tutorial covers [Chapter 29: Quarto formats](https://r4ds.hadley.nz/quarto-formats.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to set a document's output format and its options in the YAML header, render one document to several formats, turn a document into slides, and add interactive maps and tables with htmlwidgets. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -107,7 +107,7 @@ execute:
 
 ## Output options and documents
 
-This topic sets the output format of `analysis.qmd` and its options in the YAML header, renders the document in a second format, and maps the heights of Maungawhau, a volcano in the middle of Auckland, New Zealand.
+A document's output format, and the options that go with it, live in its YAML header. This section sets them while mapping the heights of Maungawhau, a volcano in Auckland, New Zealand.
 
 ### Exercise 1
 
@@ -169,7 +169,7 @@ heights
 
 ###
 
-`volcano` is a matrix, with 87 rows and 61 columns of heights, so `heights` has 87 × 61 = 5,307 rows. Each row of the grid is 10 m from the next, which is why `x` and `y` count up in tens.
+`volcano` is a matrix of heights with 87 rows and 61 columns, and `heights` has one row for each of its cells. Neighboring cells are 10 m apart, which is why `x` and `y` count up in tens.
 
 ### Exercise 3
 
@@ -205,7 +205,7 @@ heights |>
 ###
 
 The summit of Maungawhau is 195 m high, at `x` = 200 and `y` = 310.
-The lowest points, 94 m, lie near the edge of the grid where `x` is 820 to 870, so the mountain rises 101 m above them.
+The lowest points of the grid lie near its edge.
 
 ### Exercise 4
 
@@ -243,7 +243,7 @@ ggplot(heights, aes(x = height)) +
 
 ###
 
-The tallest bar, centered on 110 m, holds 547 of the 5,307 points, and half of the points are 124 m high or lower. Only 232 points, about 4%, are 180 m or higher: the grid is mostly the low ground around the mountain.
+Half of the points are 124 m high or lower, and only about 4% are 180 m or higher. The grid is mostly the low ground around the mountain.
 
 ### Exercise 5
 
@@ -309,8 +309,8 @@ execute:
 
 ###
 
-Many formats share some output options (e.g., `toc: true` for including a table of contents), but others have options that are format specific (e.g., `code-fold: true` collapses code chunks into a `<details>` tag for HTML output so the user can display it on demand, it's not applicable in a PDF or Word document).
-A theme is specific to HTML too: it sets the page's fonts and colors, and a PDF or a Word document has no use for it.
+A theme is specific to HTML: it sets the page's fonts and colors, and a PDF or a Word document has no use for it.
+Other options, such as a table of contents, work in many formats.
 
 ### Exercise 7
 
@@ -505,11 +505,11 @@ ggplot(heights, aes(x = x, y = y, fill = height)) +
 
 ###
 
-Viridis runs from dark to light as the heights rise, so it reads in the same order for readers with color blindness and in black and white. The ring of light green and yellow is the rim of the hollow, and the brightest point on it, at `x` = 200 and `y` = 310, is the summit you found in Exercise 3.
+Viridis runs from dark to light as the heights rise, so it reads in the same order for readers with color blindness and in black and white. The ring of light green and yellow is the rim of the hollow, and the summit sits on it.
 
 ### Exercise 12
 
-Improve the plot. Add a title, axis labels with units, a legend titled "Height (m)", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Add a title, a subtitle that states the main thing you learn from it, axis and legend labels with units, and a caption naming the source. Give it a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -517,7 +517,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: output-options-and-documents-12
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels with units, a legend titled \"Height (m)\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, a subtitle that states the main thing you learn from it, axis and legend labels with units, and a caption naming the source. Give it a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -559,6 +559,31 @@ ggplot(heights, aes(x = x, y = y, fill = height)) +
 
 ### Exercise 13
 
+Describe what this graphic shows.
+
+```{r}
+#| label: output-options-and-documents-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The map shows the heights of Maungawhau on a grid 870 m across and 610 m deep, from purple for low ground to yellow for high. The summit, 195 m high, sits on the rim of a crater.
+
+###
+
+A plot like this one is a raster: a grid of equal cells, each filled with one color for its value. Rasters are the usual way to draw any value measured on a regular grid, such as heights or temperatures.
+
+### Exercise 14
+
 Commit `analysis.qmd` with the message below, and push.
 
 ```default
@@ -568,7 +593,7 @@ Map the heights of Maungawhau
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: output-options-and-documents-13
+#| label: output-options-and-documents-14
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Map the heights of Maungawhau In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -592,7 +617,7 @@ GitHub shows a `.md` file in a repo as a formatted page, which makes `gfm` a goo
 
 ## Presentations and interactivity
 
-A document can also be rendered as slides, and an HTML page can hold maps and tables that the reader moves, zooms, and sorts. This topic renders `analysis.qmd` as a presentation, adds an interactive map and table, and then measures the depth of Maungawhau's crater.
+A document can also be rendered as slides, and an HTML page can hold maps and tables that the reader moves, zooms, and sorts.
 
 ### Exercise 1
 
@@ -663,7 +688,7 @@ Just like any HTML document, HTML documents created with Quarto can contain inte
 
 ### Exercise 3
 
-Below your map, add a second-level heading, `## Where is Maungawhau?`, and under it a new chunk with an interactive map centered on Maungawhau, at longitude 174.764 and latitude -36.877, zoomed in close, with a marker whose popup says "Maungawhau". Render.
+Below your map, add a second-level heading, `## Where is Maungawhau?`, and under it a new chunk with an interactive map centered on Maungawhau, at longitude 174.764 and latitude -36.877, zoomed in close, with a marker on the mountain. Render.
 
 Drag the map and zoom in and out. Then take a screenshot of the map in your rendered page and paste it below.
 
@@ -671,7 +696,7 @@ Drag the map and zoom in and out. Then take a screenshot of the map in your rend
 #| label: presentations-and-interactivity-3
 #| echo: false
 learnr2::question(
-  "Below your map, add a second-level heading, ## Where is Maungawhau?, and under it a new chunk with an interactive map centered on Maungawhau, at longitude 174.764 and latitude -36.877, zoomed in close, with a marker whose popup says \"Maungawhau\". Render. Drag the map and zoom in and out. Then take a screenshot of the map in your rendered page and paste it below.",
+  "Below your map, add a second-level heading, ## Where is Maungawhau?, and under it a new chunk with an interactive map centered on Maungawhau, at longitude 174.764 and latitude -36.877, zoomed in close, with a marker on the mountain. Render. Drag the map and zoom in and out. Then take a screenshot of the map in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -749,7 +774,7 @@ heights |>
 
 ###
 
-These 87 points make one line across the grid, from `x` = 10 to `x` = 870, through the summit at `x` = 200.
+These 87 points make one line across the grid, through the summit.
 `heights` was made in your first topic's chunk, and every later chunk can use it, because a render runs the chunks in order in one R session.
 
 ### Exercise 6
@@ -787,12 +812,37 @@ On the one hand, that's great because you can distribute the HTML file without a
 
 ### Exercise 7
 
+In your own words, what does it mean that htmlwidgets provide client-side interactivity?
+
+```{r}
+#| label: presentations-and-interactivity-7
+#| echo: false
+learnr2::question(
+  "In your own words, what does it mean that htmlwidgets provide client-side interactivity?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+All the interactivity happens in the reader's browser, without R. So you can share the HTML file, and its maps and tables still work, without any connection to R.
+
+###
+
+However, that fundamentally limits what you can do to things that have been implemented in HTML and JavaScript.
+
+### Exercise 8
+
 Replace the table with a line plot of `height` against `x` for those points. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: presentations-and-interactivity-7
+#| label: presentations-and-interactivity-8
 #| echo: false
 learnr2::question(
   "Replace the table with a line plot of height against x for those points. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -806,7 +856,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: presentations-and-interactivity-7-answer
+#| label: presentations-and-interactivity-8-answer
 #| echo: true
 #| fig-alt: "Line plot of height against x along the grid line y = 310. The line climbs steeply from about 110 at the left to a peak near 195 at x = 200, drops into a dip near 155 at x = 300, rises to a second, lower peak near 180 at x = 385, and then falls gradually to about 100 at the right."
 heights |>
@@ -820,14 +870,14 @@ heights |>
 Along this line the ground climbs to the summit at `x` = 200, falls into a dip, and climbs again to a lower peak before falling away.
 That dip is the hollow you saw on your map of heights.
 
-### Exercise 8
+### Exercise 9
 
 Replace the plot with code that finds the lowest point of that line between the summit, at `x` = 200, and the second peak, near `x` = 390. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: presentations-and-interactivity-8
+#| label: presentations-and-interactivity-9
 #| echo: false
 learnr2::question(
   "Replace the plot with code that finds the lowest point of that line between the summit, at x = 200, and the second peak, near x = 390. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -839,7 +889,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: presentations-and-interactivity-8-answer
+#| label: presentations-and-interactivity-9-answer
 #| echo: true
 heights |>
   filter(y == 310, between(x, 200, 390)) |>
@@ -848,19 +898,19 @@ heights |>
 
 ###
 
-On this line the crater floor is 156 m high, at `x` = 300, 39 m below the summit. The second peak, 178 m at `x` = 380 and 390, is the far side of the crater's rim.
+On this line the crater floor is 156 m high, 39 m below the summit. The second peak is the far side of the crater's rim.
 
-### Exercise 9
+### Exercise 10
 
-Your map put the darkest part of the crater a little above the line `y` = 310. Replace the code with code that finds the lowest point of `heights` with `x` from 250 to 350 and `y` from 300 to 400. Render.
+Your map put the darkest part of the crater a little above the line `y` = 310. Find the lowest point of `heights` with `x` from 250 to 350 and `y` from 300 to 400. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: presentations-and-interactivity-9
+#| label: presentations-and-interactivity-10
 #| echo: false
 learnr2::question(
-  "Your map put the darkest part of the crater a little above the line y = 310. Replace the code with code that finds the lowest point of heights with x from 250 to 350 and y from 300 to 400. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Your map put the darkest part of the crater a little above the line y = 310. Find the lowest point of heights with x from 250 to 350 and y from 300 to 400. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -869,7 +919,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: presentations-and-interactivity-9-answer
+#| label: presentations-and-interactivity-10-answer
 #| echo: true
 heights |>
   filter(between(x, 250, 350), between(y, 300, 400)) |>
@@ -878,17 +928,17 @@ heights |>
 
 ###
 
-The bottom of the crater is 148 m high, at `x` = 300 and `y` = 340, 47 m below the summit.
-That is 8 m lower than the lowest point on the line through the summit, so the line `y` = 340 cuts through the deepest part of the crater.
+The bottom of the crater is 148 m high, at `y` = 340, 47 m below the summit.
+It is lower than any point on the line through the summit, which misses the deepest part of the crater.
 
-### Exercise 10
+### Exercise 11
 
 Replace the code with a line plot of `height` against `x` with one line for `y` = 310 and one for `y` = 340, each in its own color. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: presentations-and-interactivity-10
+#| label: presentations-and-interactivity-11
 #| echo: false
 learnr2::question(
   "Replace the code with a line plot of height against x with one line for y = 310 and one for y = 340, each in its own color. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -902,7 +952,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: presentations-and-interactivity-10-answer
+#| label: presentations-and-interactivity-11-answer
 #| echo: true
 #| fig-alt: "Line plot of height against x, with one line for y = 310 and one for y = 340, colored by y. Both lines climb to a peak at x = 200 and dip at x = 300, and the line for y = 340 dips lower, to about 150, than the line for y = 310."
 heights |>
@@ -918,17 +968,17 @@ heights |>
 An alternative approach is to use **shiny**, a package that allows you to create interactivity using R code, not JavaScript.
 That's the fundamental trade-off of shiny: you can do anything in a shiny document that you can do in R, but it requires someone to be running R.
 
-### Exercise 11
+### Exercise 12
 
-Improve the plot. Add a title, axis labels with units, a legend titled "Grid line", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Add a title, a subtitle that states the main thing you learn from it, axis labels with units, a legend title, and a caption naming the source. Give it a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: presentations-and-interactivity-11
+#| label: presentations-and-interactivity-12
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels with units, a legend titled \"Grid line\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, a subtitle that states the main thing you learn from it, axis labels with units, a legend title, and a caption naming the source. Give it a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -939,7 +989,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: presentations-and-interactivity-11-answer
+#| label: presentations-and-interactivity-12-answer
 #| echo: true
 #| fig-alt: "Line plot of height, in meters, against x position, in meters, along two grid lines, y = 310 meters and y = 340 meters. Both rise to the crater rim near x = 200, and the line for y = 340 dips to the crater floor, 148 meters high, 47 meters below the 195-meter summit."
 heights |>
@@ -968,6 +1018,31 @@ project:
 ```
 
 That YAML goes in a file named `_quarto.yml`, beside `.qmd` files like `analysis.qmd`, and a file named `index.qmd` becomes the site's home page.
+
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: presentations-and-interactivity-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The plot shows the height of the ground along two lines across the grid, `y` = 310 m and `y` = 340 m. Both climb to the crater rim, and the line for `y` = 340 dips to the crater floor, 148 m high, 47 m below the 195 m summit.
+
+###
+
+A slice through a surface, like these two lines, is called a profile or cross-section. It shows the heights along one line more precisely than the colors of a map can.
 
 ## Summary
 

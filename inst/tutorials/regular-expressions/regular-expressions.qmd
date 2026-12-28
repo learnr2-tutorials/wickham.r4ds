@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 15: Regular expressions](https://r4ds.hadley.nz/regexps.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how a regular expression describes a pattern in text, with literal characters, metacharacters, character classes, alternation, quantifiers, anchors, and groups, and how the **[stringr](https://stringr.tidyverse.org/)** package uses those patterns to detect, count, and extract text in the names given to babies born in the United States.
+This tutorial covers [Chapter 15: Regular expressions](https://r4ds.hadley.nz/regexps.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how a regular expression describes a pattern in text, and how the **[stringr](https://stringr.tidyverse.org/)** package uses patterns to detect, count, and extract text in the names given to babies born in the United States. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -97,12 +97,12 @@ library(babynames)
 ###
 
 In this chapter, we'll use regular expression functions from stringr and tidyr, both core members of the tidyverse, as well as data from the babynames package.
-**stringr** also supplies three character vectors for practice: `fruit`, with 80 fruits, `words`, with 980 common English words, and `sentences`, with 720 short sentences.
+**stringr** also supplies `fruit`, `words`, and `sentences`, three character vectors for practice.
 
 ## Pattern basics
 
-This topic builds patterns from literal characters, metacharacters, character classes, alternation, and quantifiers, and then uses one to follow names with an x in them from 1880 to 2017.
-Counting babies rather than names turns out to tell a different story, and one family of names explains most of it.
+A pattern is built from literal characters, metacharacters, character classes, alternation, and quantifiers.
+This section builds each kind and then follows the names with an x in them from 1880 to 2017.
 
 ### Exercise 1
 
@@ -372,8 +372,8 @@ babynames |>
 
 ###
 
-Names with an x made up 6.5 of every 1,000 names in 1880, fell to 4.5 per 1,000 in 1974, and then more than tripled, to 16.3 per 1,000 in 2016.
-It looks like they've radically increased in popularity lately!
+The share of names with an x fell until the 1970s and then more than tripled, to 16.3 of every 1,000 names in 2016.
+Each name counts once here, however many babies got it.
 
 ### Exercise 10
 
@@ -407,8 +407,8 @@ babynames |>
 
 ###
 
-Counted in babies, the share stayed between 2 and 5 per 1,000 until 1980, then rose sixfold, to 21.7 per 1,000 in 2000.
-The last plot took a mean over rows, which counts each name once however many babies got it, so it could not show a few names becoming very popular.
+Counted in babies, the share rose sixfold from 1980 to 2000, to 21.7 of every 1,000 babies.
+A few names with an x became very popular, which a count of names could not show.
 
 ### Exercise 11
 
@@ -447,12 +447,12 @@ babynames |>
 
 ###
 
-In 1995, names with "Alex" accounted for 18.2 of the 21.1 per 1,000 babies with an x in their name.
-Since 2000 the Alex names have faded, and other names with an x, led by Jaxon, Jaxson, and Axel in 2017, have taken their place.
+In 1995, most babies with an x in their name had a name with "Alex" in it.
+Since 2000 the Alex names have faded, and other names with an x, such as Jaxon and Axel, have taken their place.
 
 ### Exercise 12
 
-Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the proportions as percentages, and give the plot a minimal theme. Render.
+Improve the plot. Add a title, a subtitle that states the main thing you learn from it, axis labels, a legend title, and a caption naming the source. Show the proportions as percentages, and give it a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -460,7 +460,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: pattern-basics-12
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the proportions as percentages, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, a subtitle that states the main thing you learn from it, axis labels, a legend title, and a caption naming the source. Show the proportions as percentages, and give it a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -497,10 +497,35 @@ babynames |>
 
 ###
 
-Every name in `babynames` begins with a capital letter, so "Alex" can match only at the start of a name, and the lowercase "x" misses Xavier and every other name that begins with X.
-Names that begin with X were given to 3.4 of every 1,000 babies born in 2017.
+Every name in `babynames` begins with a capital letter, so the lowercase "x" missed Xavier and every other name that begins with X.
+Those names were given to 3.4 of every 1,000 babies born in 2017.
 
 ### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: pattern-basics-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The plot shows the share of US babies whose name contains an x, and whose name contains Alex, from 1880 to 2017. The share with an x rose sixfold from 1980 to 2000, mostly through names with Alex, which have since declined.
+
+###
+
+A plain mean over the rows counts each name once, and a mean weighted by `n` counts each baby once. Which one is right depends on whether your question is about names or about babies.
+
+### Exercise 14
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -511,7 +536,7 @@ Plot the share of babies with an x in their name
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: pattern-basics-13
+#| label: pattern-basics-14
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Plot the share of babies with an x in their name In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -535,8 +560,8 @@ The way to read one is the way you checked each pattern in this topic: say in wo
 
 ## Pattern details
 
-This topic counts, repeats, groups, and anchors patterns in the baby names, and tests a pattern on names it should and should not match.
-It ends with the girls' names that end in ley, leigh, or lee, which boomed twice, for very different reasons.
+Patterns can also count, repeat, group, and anchor.
+This section uses them on the girls' names that end in ley, leigh, or lee.
 
 ### Exercise 1
 
@@ -604,7 +629,7 @@ babynames |>
 
 ###
 
-Lowercasing every name first is one fix, and adding the capitals to the class, `[aeiouAEIOU]`, is another.
+Adding the capitals to the class, `[aeiouAEIOU]`, would also work.
 This variety of approaches is pretty typical when working with strings --- there are often multiple ways to reach your goal, either by making your pattern more complicated or by doing some preprocessing on your string.
 
 ### Exercise 3
@@ -672,12 +697,12 @@ babynames |>
 ###
 
 The first way to use a capturing group is to refer back to it within a match with **back reference**: `\1` refers to the match contained in the first parenthesis, `\2` in the second parenthesis, and so on.
-The `ignore_case = TRUE` flag lets the capital D that begins David, the most popular of these 5,785 names, match the lowercase d that ends it.
+Ignoring case lets the capital D that begins David match the lowercase d that ends it.
 
 
 ### Exercise 5
 
-A pattern meant to find names that end in "ley", "leigh", or "lee" is `ley|leigh|lee$`. Replace the code in that chunk so that it tests this pattern on five names: three that it should match, Riley, Kayleigh, and Kaylee, and two that it should not, Daleyza and Aleigha. Show each name beside whether the pattern matched it. Render.
+A pattern meant to find names that end in "ley", "leigh", or "lee" is `ley|leigh|lee$`. Test it on Riley, Kayleigh, and Kaylee, which it should match, and on Daleyza and Aleigha, which it should not. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -685,7 +710,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: pattern-details-5
 #| echo: false
 learnr2::question(
-  "A pattern meant to find names that end in \"ley\", \"leigh\", or \"lee\" is ley|leigh|lee$. Replace the code in that chunk so that it tests this pattern on five names: three that it should match, Riley, Kayleigh, and Kaylee, and two that it should not, Daleyza and Aleigha. Show each name beside whether the pattern matched it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "A pattern meant to find names that end in \"ley\", \"leigh\", or \"lee\" is ley|leigh|lee$. Test it on Riley, Kayleigh, and Kaylee, which it should match, and on Daleyza and Aleigha, which it should not. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -703,7 +728,7 @@ tibble(name = c("Riley", "Kayleigh", "Kaylee", "Daleyza", "Aleigha")) |>
 ###
 
 Daleyza and Aleigha matched, because alternation has low precedence: the `$` anchors only "lee", so the pattern means "ley" anywhere, "leigh" anywhere, or "lee" at the end.
-Names that should not match are what caught the mistake, since all three names that should match passed.
+Only the names that should not match caught the mistake.
 
 ### Exercise 6
 
@@ -737,12 +762,37 @@ But unlike algebra you're unlikely to remember the precedence rules for regexes,
 
 ### Exercise 7
 
+In your own words, what do the parentheses in `(ley|leigh|lee)$` do?
+
+```{r}
+#| label: pattern-details-7
+#| echo: false
+learnr2::question(
+  "In your own words, what do the parentheses in (ley|leigh|lee)$ do?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+They group the three endings, so the `$` anchors all three to the end of the name. Without them, alternation has low precedence, and the `$` anchors only "lee".
+
+###
+
+An anchor ties a pattern to a place in the string: `^` to the start and `$` to the end. A pattern anchored at both ends must match the whole string.
+
+### Exercise 8
+
 Replace the code in that chunk so that it uses the fixed pattern to show the most popular names given to girls born in 2017 that end in "ley", "leigh", or "lee". Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: pattern-details-7
+#| label: pattern-details-8
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk so that it uses the fixed pattern to show the most popular names given to girls born in 2017 that end in \"ley\", \"leigh\", or \"lee\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -754,7 +804,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: pattern-details-7-answer
+#| label: pattern-details-8-answer
 #| echo: true
 babynames |>
   filter(year == 2017, sex == "F", str_detect(name, "(ley|leigh|lee)$")) |>
@@ -764,42 +814,11 @@ babynames |>
 ###
 
 By default, regular expressions will match any part of a string.
-Anchored to the end, the pattern finds 791 names, led by Riley, Paisley, and Kinsley, which together were given to 94,473 girls, 5.5% of all the girls born in 2017.
-
-### Exercise 8
-
-Replace the code in that chunk so that it shows the girls' names, over all the years, that are spelled like Hailey: they start with "Ha", may have an "i" or a "y" next, then have an "l", and end in "ey", "ee", or "eigh". Show the total number of babies given each name, most popular first. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
-
-```{r}
-#| label: pattern-details-8
-#| echo: false
-learnr2::question(
-  "Replace the code in that chunk so that it shows the girls' names, over all the years, that are spelled like Hailey: they start with \"Ha\", may have an \"i\" or a \"y\" next, then have an \"l\", and end in \"ey\", \"ee\", or \"eigh\". Show the total number of babies given each name, most popular first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{r}
-#| label: pattern-details-8-answer
-#| echo: true
-babynames |>
-  filter(sex == "F", str_detect(name, "^Ha[iy]?l(ey|ee|eigh)$")) |>
-  count(name, wt = n, sort = TRUE)
-```
-
-###
-
-In `^Ha[iy]?l(ey|ee|eigh)$`, the character class `[iy]` matches an i or a y, the `?` makes it optional, and the group holds the three endings.
-The one sound comes in 9 spellings, from Hailey, with 156,942 girls, to Haileigh, with 1,734, and the pattern still leaves out spellings that end in "ie", such as Haylie.
+Anchored to the end, the pattern finds 791 names, led by Riley, Paisley, and Kinsley.
 
 ### Exercise 9
 
-Replace the code in that chunk so that it shows, for each year, the share of all girls born that year whose name ends in "ley", in "leigh", and in "lee", with one row for each year and ending. Render.
+Show the girls' names, over all the years, that are spelled like Hailey: "Ha", then maybe an "i" or a "y", then an "l", then "ey", "ee", or "eigh". Show the total number of girls given each name, most popular first. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -807,7 +826,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: pattern-details-9
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it shows, for each year, the share of all girls born that year whose name ends in \"ley\", in \"leigh\", and in \"lee\", with one row for each year and ending. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Show the girls' names, over all the years, that are spelled like Hailey: \"Ha\", then maybe an \"i\" or a \"y\", then an \"l\", then \"ey\", \"ee\", or \"eigh\". Show the total number of girls given each name, most popular first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -819,6 +838,37 @@ learnr2::question(
 #| label: pattern-details-9-answer
 #| echo: true
 babynames |>
+  filter(sex == "F", str_detect(name, "^Ha[iy]?l(ey|ee|eigh)$")) |>
+  count(name, wt = n, sort = TRUE)
+```
+
+###
+
+In `^Ha[iy]?l(ey|ee|eigh)$`, the class `[iy]` matches an i or a y, the `?` makes it optional, and the group holds the three endings.
+The one sound comes in 9 spellings, and the pattern still leaves out spellings that end in "ie", such as Haylie.
+
+### Exercise 10
+
+Replace the code in that chunk so that it shows, for each year, the share of all girls born that year whose name ends in "ley", in "leigh", and in "lee", with one row for each year and ending. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: pattern-details-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it shows, for each year, the share of all girls born that year whose name ends in \"ley\", in \"leigh\", and in \"lee\", with one row for each year and ending. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: pattern-details-10-answer
+#| echo: true
+babynames |>
   filter(sex == "F") |>
   count(year, ending = str_extract(name, "(ley|leigh|lee)$"), wt = n) |>
   mutate(share = n / sum(n), .by = year) |>
@@ -827,17 +877,17 @@ babynames |>
 
 ###
 
-The tibble has 345 rows, fewer than 3 for each of the 138 years, because in some years no girl's name in the data has one of the endings, and none ends in "leigh" until 1923.
-`str_extract()` returns the part of each name that matched, and `NA` for a name with no match, so the share is computed out of all girls before those names are dropped.
+Extracting a pattern returns the part of each name that matched, and `NA` for a name with no match.
+The share is computed out of all girls before the names with no match are dropped.
 
-### Exercise 10
+### Exercise 11
 
 Replace the table with a line plot of the share over the years, with one line for each ending. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: pattern-details-10
+#| label: pattern-details-11
 #| echo: false
 learnr2::question(
   "Replace the table with a line plot of the share over the years, with one line for each ending. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -851,7 +901,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: pattern-details-10-answer
+#| label: pattern-details-11-answer
 #| echo: true
 #| fig-alt: "Line plot of share against year, with one line each for the endings lee, leigh, and ley. The ley line has a sharp peak near 0.04 in the 1930s, falls to about 0.005 by the 1970s, and climbs again in the 1980s to between 0.03 and 0.037. The lee and leigh lines stay near zero until about 1980, then rise to about 0.017 and 0.008."
 babynames |>
@@ -865,17 +915,17 @@ babynames |>
 
 ###
 
-Names that end in "ley" boomed twice: they reached 4.1% of girls in 1935, fell to 0.5% in 1976, and were back at 3.1% in 2017.
-Only the second boom brought the other spellings, and in 2017 "lee" and "leigh" ended the names of 41,959 girls, 44% of the family.
+Names that end in "ley" boomed twice, first in the 1930s and again from the 1980s.
+Only the second boom brought the other spellings, "lee" and "leigh".
 
-### Exercise 11
+### Exercise 12
 
 Find out what caused the first boom. Replace the code in that chunk so that it shows the most popular names given to girls born in 1935 that end in "ley", "leigh", or "lee". Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: pattern-details-11
+#| label: pattern-details-12
 #| echo: false
 learnr2::question(
   "Find out what caused the first boom. Replace the code in that chunk so that it shows the most popular names given to girls born in 1935 that end in \"ley\", \"leigh\", or \"lee\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -887,7 +937,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: pattern-details-11-answer
+#| label: pattern-details-12-answer
 #| echo: true
 babynames |>
   filter(year == 1935, sex == "F", str_detect(name, "(ley|leigh|lee)$")) |>
@@ -896,20 +946,20 @@ babynames |>
 
 ###
 
-One name made the first boom: Shirley, given to 42,355 of the 44,151 girls in 1935 whose names end this way, the year that the child actor Shirley Temple became the top box-office star in the United States.
-The second boom is the opposite, with 791 names in 2017 and none of them given to more than 6,343 girls.
+One name made the first boom: Shirley, given to 42,355 of the 44,151 girls in 1935 whose names end this way.
+That was the year the child actor Shirley Temple became the top box-office star in the United States.
 
-### Exercise 12
+### Exercise 13
 
-Put the line plot back, and improve it. Add a title, axis labels, a legend titled "Ending", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the shares as percentages, and give the plot a minimal theme. Render.
+Put the line plot back, and improve it. Add a title, a subtitle that states the main thing you learn from it, axis labels, a legend title, and a caption naming the source. Show the shares as percentages, and give it a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: pattern-details-12
+#| label: pattern-details-13
 #| echo: false
 learnr2::question(
-  "Put the line plot back, and improve it. Add a title, axis labels, a legend titled \"Ending\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the shares as percentages, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Put the line plot back, and improve it. Add a title, a subtitle that states the main thing you learn from it, axis labels, a legend title, and a caption naming the source. Show the shares as percentages, and give it a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -920,7 +970,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: pattern-details-12-answer
+#| label: pattern-details-13-answer
 #| echo: true
 #| fig-alt: "Line plot of the share of US girls whose name ends in ley, leigh, or lee, from 1880 to 2017, in percent. Names ending in ley peaked at about 4% in the 1930s, fell below 1%, and rose again to about 3% in the 1980s, when the spellings lee and leigh also rose from near zero."
 babynames |>
@@ -945,11 +995,35 @@ babynames |>
 ###
 
 In general, if you get stuck trying to create a single regexp that solves your problem, take a step back and think if you could break the problem down into smaller pieces, solving each challenge before moving onto the next one.
+
+### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: pattern-details-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The plot shows the share of US girls whose name ends in ley, leigh, or lee, from 1880 to 2017. Names ending in ley boomed with Shirley in the 1930s and again in the 1980s, when the spellings lee and leigh joined them.
+
+###
+
 This plot took three small pieces: a pattern that extracts the ending, a count of girls for each ending, and a share out of all the girls born each year.
 
 ## Summary
 
-This tutorial covered [Chapter 15: Regular expressions](https://r4ds.hadley.nz/regexps.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how a regular expression describes a pattern in text, with literal characters, metacharacters, character classes, alternation, quantifiers, anchors, and groups, and how the **stringr** package uses those patterns to detect, count, and extract text in the names given to babies born in the United States.
+This tutorial covered [Chapter 15: Regular expressions](https://r4ds.hadley.nz/regexps.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You have learned how a regular expression describes a pattern in text, and how the **stringr** package uses patterns to detect, count, and extract text in the names given to babies born in the United States.
 
 For the full pattern language that **stringr** supports, read its [Regular expressions](https://stringr.tidyverse.org/articles/regular-expressions.html) article. For how regular expressions work in any language, and their most advanced features, see the [Regular-Expressions.info tutorial](https://www.regular-expressions.info/tutorial.html), which the chapter recommends.
 

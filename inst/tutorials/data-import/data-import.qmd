@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 7: Data import](https://r4ds.hadley.nz/data-import.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[readr](https://readr.tidyverse.org/)** reads a CSV file into R, how to fix the missing values, column names, and column types it gets wrong, how to read several files at once, and how to save data so that its column types survive.
+This tutorial covers [Chapter 7: Data import](https://r4ds.hadley.nz/data-import.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[readr](https://readr.tidyverse.org/)** reads a CSV file into R, how to fix the missing values, column names, and column types it gets wrong, how to read several files at once, and how to save data so that its column types survive. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -256,7 +256,7 @@ read_csv("data/students.csv")
 ###
 
 When you run `read_csv()`, it prints out a message telling you the number of rows and columns of data, the delimiter that was used, and the column specifications (names of columns organized by the type of data the column contains).
-Here that is 6 rows and 5 columns, with only `Student ID` read as numbers (`dbl`) and the other four read as character strings (`chr`).
+Here only `Student ID` is read as numbers.
 
 ### Exercise 3
 
@@ -347,7 +347,7 @@ read_csv("data/students.csv", na = c("N/A", ""), show_col_types = FALSE) |>
 ###
 
 You might also notice that the `Student ID` and `Full Name` columns are surrounded by backticks.
-That's because they contain spaces, breaking R's usual rules for variable names; they're **non-syntactic** names.
+Names with spaces are *non-syntactic*: they break R's usual rules for variable names.
 
 ### Exercise 6
 
@@ -448,7 +448,7 @@ So `five` gets a bar of its own, apart from the bar for 5, and Leon Rossini's mi
 
 ### Exercise 9
 
-In a file of thousands of rows, you could not spot a value like `five` by eye. Replace the code in that chunk: read the file again, as before but without cleaning the names, telling **readr** that `AGE` holds numbers, and then list the problems **readr** reports. Render.
+In a file of thousands of rows, you could not spot a value like `five` by eye. Replace the code in that chunk so that it reads the file with `AGE` as numbers and lists the problems **readr** reports. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -456,7 +456,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: reading-data-from-a-file-9
 #| echo: false
 learnr2::question(
-  "In a file of thousands of rows, you could not spot a value like five by eye. Replace the code in that chunk: read the file again, as before but without cleaning the names, telling readr that AGE holds numbers, and then list the problems readr reports. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In a file of thousands of rows, you could not spot a value like five by eye. Replace the code in that chunk so that it reads the file with AGE as numbers and lists the problems readr reports. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -478,11 +478,11 @@ read_csv(
 ###
 
 A CSV file doesn't contain any information about the type of each variable (i.e. whether it's a logical, number, string, etc.), so readr will try to guess the type.
-Told that `AGE` is a number, **readr** reports one problem: in row 6 of the file, counting the header as row 1, it expected a double in column 5 and found `five`.
+Told that `AGE` is a number, **readr** reports one problem: it found `five` where it expected a number.
 
 ### Exercise 10
 
-Replace the code in that chunk so that it reads the file with `N/A` as a missing value, cleans the names, and makes `meal_plan` a factor, as in Exercise 7. Then fix `age`: `five` becomes 5, and `age` becomes a number. Render.
+Replace the code in that chunk with the cleaned data from Exercise 7, and then fix `age` so that it is a number, with `five` as 5. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -490,7 +490,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: reading-data-from-a-file-10
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it reads the file with N/A as a missing value, cleans the names, and makes meal_plan a factor, as in Exercise 7. Then fix age: five becomes 5, and age becomes a number. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk with the cleaned data from Exercise 7, and then fix age so that it is a number, with five as 5. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -590,12 +590,12 @@ read_csv("data/students.csv", na = c("N/A", ""), show_col_types = FALSE) |>
 
 ###
 
-The two students on breakfast and lunch are 7 and 5, and the three on lunch only whose age we know are 4, 5, and 6.
+The two students on breakfast and lunch are 7 and 5, and the others range from 4 to 6.
 Six students are far too few to say whether age and meal plan are related.
 
 ### Exercise 13
 
-Improve the plot. Add a title, an x-axis label with units, a y-axis label, a legend titled "Meal plan", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Add a title, an x-axis label with units, a y-axis label, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -603,7 +603,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: reading-data-from-a-file-13
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, an x-axis label with units, a y-axis label, a legend titled \"Meal plan\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, an x-axis label with units, a y-axis label, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -644,6 +644,31 @@ This heuristic works well if you have a clean dataset, but in real life, you'll 
 
 ### Exercise 14
 
+Describe what this graphic shows.
+
+```{r}
+#| label: reading-data-from-a-file-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the age of each of six students, with each bar filled by the student's meal plan. The students are 4 to 7 years old, and one student's age is missing.
+
+###
+
+A chart is only as good as the import behind it: without the fixes, `five` would have a bar of its own and `N/A` would look like a food.
+
+### Exercise 15
+
 Commit `analysis.qmd` with the message below, and push.
 
 ```default
@@ -653,7 +678,7 @@ Read and clean the students data
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: reading-data-from-a-file-14
+#| label: reading-data-from-a-file-15
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Read and clean the students data In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -672,7 +697,7 @@ learnr2::question(
 
 ###
 
-Once you've mastered `read_csv()`, using readr's other functions is straightforward; it's just a matter of knowing which function to reach for:
+**readr** has a function for each common kind of plain-text file:
 
 -   `read_tsv()` reads tab-delimited files.
 -   `read_delim()` reads in files with any delimiter, attempting to automatically guess the delimiter if you don't specify it.
@@ -841,7 +866,7 @@ list.files("data", pattern = "sales\\.csv$", full.names = TRUE) |>
 
 ###
 
-Only item 1234 sold in all three months, and five of March's six items, such as 3627 and 8820, sold in no other month.
+Only item 1234 sold in all three months, and most of March's items sold in no other month.
 The book does not say what the brands and items are, so these files are an illustration, not a record of a real business.
 
 ### Exercise 6
@@ -994,12 +1019,37 @@ Both mistakes come from the column types that `sales.csv` forgot.
 
 ### Exercise 10
 
+In your own words, what goes wrong when you save data to a CSV file and read it back?
+
+```{r}
+#| label: multiple-files-and-writing-10
+#| echo: false
+learnr2::question(
+  "In your own words, what goes wrong when you save data to a CSV file and read it back?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A CSV file does not record the column types. Read back from `sales.csv`, `month` is a character column again and `brand` is a number, so the months sort alphabetically and the brands are shaded as if they were quantities.
+
+###
+
+A binary format such as RDS stores each column's type along with its values, so nothing has to be guessed when the file is read.
+
+### Exercise 11
+
 Save the data to an RDS file, `sales.rds`, instead of `sales.csv`, and make the plot from the data read back from `sales.rds`. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: multiple-files-and-writing-10
+#| label: multiple-files-and-writing-11
 #| echo: false
 learnr2::question(
   "Save the data to an RDS file, sales.rds, instead of sales.csv, and make the plot from the data read back from sales.rds. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -1013,7 +1063,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: multiple-files-and-writing-10-answer
+#| label: multiple-files-and-writing-11-answer
 #| echo: true
 #| fig-alt: "Stacked bar chart of n by month, filled by brand, with one color for brand 1 and another for brand 2. The months run January, February, March, and each bar is shorter than the one before."
 list.files("data", pattern = "sales\\.csv$", full.names = TRUE) |>
@@ -1034,17 +1084,17 @@ read_rds("sales.rds") |>
 An RDS file keeps every column's type, so the months are in calendar order again and the two brands get two separate colors.
 Parquet tends to be much faster than RDS and is usable outside of R, but does require the arrow package.
 
-### Exercise 11
+### Exercise 12
 
-Improve the plot. Add a title, axis labels, a legend titled "Brand", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: multiple-files-and-writing-11
+#| label: multiple-files-and-writing-12
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels, a legend titled \"Brand\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1055,7 +1105,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: multiple-files-and-writing-11-answer
+#| label: multiple-files-and-writing-12-answer
 #| echo: true
 #| fig-alt: "Stacked bar chart of units sold in January, February, and March 2019, filled by brand 1 and brand 2. Sales fell every month, from 36 units in January to 17 in March."
 list.files("data", pattern = "sales\\.csv$", full.names = TRUE) |>
@@ -1102,6 +1152,31 @@ tribble(
   "March",    "2",    10
 )
 ```
+
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: multiple-files-and-writing-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the units sold in January, February, and March 2019, with each bar split by brand. Sales fell every month, from 36 units in January to 17 in March.
+
+###
+
+The arrow package allows you to read and write parquet files, a fast binary file format that can be shared across programming languages.
 
 ## Summary
 

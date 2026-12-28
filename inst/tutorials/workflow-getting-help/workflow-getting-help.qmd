@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 8: Workflow: getting help](https://r4ds.hadley.nz/workflow-help.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to search Google and Stack Overflow for help with an error message, how to read a function's help page, and how to make a minimal reproducible example, a reprex, with the **[reprex](https://reprex.tidyverse.org/)** package.
+This tutorial covers [Chapter 8: Workflow: getting help](https://r4ds.hadley.nz/workflow-help.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to search Google and Stack Overflow for help with an error message, how to read a function's help page, and how to make a minimal reproducible example, a reprex, with the **[reprex](https://reprex.tidyverse.org/)** package. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -191,7 +191,7 @@ flights |>
 
 ###
 
-The average for hour 1 is `NaN`, "not a number": its one flight has no departure delay, so once the missing delay is left out there is nothing to average. That flight, US Airways flight 1632 from Newark on July 27, never left, the same cancelled flight that the Workflow: Code Style tutorial found.
+The average for hour 1 is `NaN`, "not a number." Its one flight has no departure delay, so once the missing delay is left out there is nothing to average.
 
 ### Exercise 4
 
@@ -225,7 +225,7 @@ flights |>
 
 ###
 
-The 19 hours come in the order in which each first appears in `flights`, which puts 6 pm fifth. The average delay ranges from 0.688 minutes at 5 am to 24.8 minutes at 7 pm.
+The 19 hours come in the order in which each first appears in `flights`, not in time order. The average delay ranges from under 1 minute at 5 am to 24.8 minutes at 7 pm.
 
 ### Exercise 5
 
@@ -297,7 +297,7 @@ https://stackoverflow.com/questions/39679057/r-ggplot2-stat-count-must-not-be-us
 ###
 
 Chances are that someone else has been confused by it in the past, and there will be help somewhere on the web.
-The error's wording has changed over the years, from "must not be used with a y aesthetic" to "must only have an x or y aesthetic", so the pages you find may quote an older version of it.
+The error's wording has changed over the years, so the pages you find may quote an older version of it.
 
 ### Exercise 7
 
@@ -395,7 +395,7 @@ flights |>
 
 ###
 
-The bars grow almost every hour, from 0.688 minutes at 5 am to 24.8 minutes at 7 pm, and stay near 24 until 9 pm. The x-axis labels only every fifth hour, so a reader has to count bars to find 7 pm.
+The bars grow almost every hour until 7 pm, and stay about as tall until 9 pm. The x-axis labels only every fifth hour, so a reader has to count bars to find 7 pm.
 
 ### Exercise 10
 
@@ -486,9 +486,35 @@ flights |>
 
 ###
 
-A delay early in the day can push back every later flight that uses the same plane or crew, so delays pile up as the day goes on. The 1,061 flights scheduled at 11 pm average 14.0 minutes, about 10 minutes less than those at 7 pm.
+A delay early in the day can push back every later flight that uses the same plane or crew, so delays pile up as the day goes on. The flights scheduled at 11 pm average 14.0 minutes, about 10 minutes less than those at 7 pm.
 
 ### Exercise 12
+
+Describe what this graphic shows.
+
+```{r}
+#| label: google-is-your-friend-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the average departure delay of the flights scheduled in each hour of the day, from 5 am to 11 pm. Delays build through the day, from under 1 minute at 5 am to about 25 minutes between 7 and 9 pm.
+
+###
+
+If you get stuck, start with Google.
+This plot needed two searches, one for the error and one for the labels on the x-axis.
+
+### Exercise 13
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -499,7 +525,7 @@ Plot departure delay by hour
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: google-is-your-friend-12
+#| label: google-is-your-friend-13
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Plot departure delay by hour In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -640,13 +666,38 @@ Anyone else can copy, paste, and run this immediately.
 
 ### Exercise 4
 
+In your own words, what must a reprex include?
+
+```{r}
+#| label: making-a-reprex-4
+#| echo: false
+learnr2::question(
+  "In your own words, what must a reprex include?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A reprex must include everything needed to run it, such as the `library()` calls and the code that creates every object it uses. Then anyone can copy, paste, and run it.
+
+###
+
+**Packages** should be loaded at the top of the script so it's easy to see which ones the example needs.
+
+### Exercise 5
+
 This is a good time to check that you're using the latest version of each package; you may have discovered a bug that's been fixed since you installed or last updated the package.
 For packages in the tidyverse, the easiest way to check is to run `tidyverse_update()`.
 
 In the R Terminal, run `tidyverse::tidyverse_update()`. CP/CR.
 
 ```{r}
-#| label: making-a-reprex-4
+#| label: making-a-reprex-5
 #| echo: false
 learnr2::question(
   "This is a good time to check that you're using the latest version of each package; you may have discovered a bug that's been fixed since you installed or last updated the package. For packages in the tidyverse, the easiest way to check is to run tidyverse_update(). In the R Terminal, run tidyverse::tidyverse_update(). CP/CR.",
@@ -664,9 +715,9 @@ All tidyverse packages up-to-date
 
 ###
 
-When some packages are out of date, `tidyverse_update()` lists each one, with the version you have and the version on CRAN, and prints the `install.packages()` command that updates them. **reprex** also records its own version on the last line of its output, here v2.1.1, so whoever helps you knows what you ran.
+When some packages are out of date, `tidyverse_update()` lists each one and prints the `install.packages()` command that updates them. **reprex** also records its own version on the last line of its output, so whoever helps you knows what you ran.
 
-### Exercise 5
+### Exercise 6
 
 The easiest way to include **data** is to use `dput()` to generate the R code needed to recreate it.
 
@@ -677,7 +728,7 @@ nycflights13::flights |> dplyr::select(dep_time) |> tail(8) |> dput()
 ```
 
 ```{r}
-#| label: making-a-reprex-5
+#| label: making-a-reprex-6
 #| echo: false
 learnr2::question(
   "The easiest way to include data is to use dput() to generate the R code needed to recreate it. In the R Terminal, run the command below, which prints the code that recreates the departure times of the last eight flights in flights. CP/CR. nycflights13::flights |> dplyr::select(dep_time) |> tail(8) |> dput()",
@@ -698,16 +749,16 @@ NA)), row.names = c(NA, -8L), class = c("tbl_df", "tbl", "data.frame"
 ###
 
 Try to use the smallest subset of your data that still reveals the problem.
-The last eight flights, all on September 30, include two that left, at 11:07 pm and 11:49 pm, and six that were cancelled, since `flights` lists a day's cancelled flights after the ones that left.
+The last eight flights, all on September 30, include two that left and six that were cancelled.
 
-### Exercise 6
+### Exercise 7
 
 In `reprex.R`, replace the `library(nycflights13)` line with a line that assigns the code you just printed to `flights`, so the file makes its own small `flights`. Keep `library(tidyverse)` and the line with `filter()`.
 
 In the R Terminal, run `show_file("reprex.R")`. CP/CR.
 
 ```{r}
-#| label: making-a-reprex-6
+#| label: making-a-reprex-7
 #| echo: false
 learnr2::question(
   "In reprex.R, replace the library(nycflights13) line with a line that assigns the code you just printed to flights, so the file makes its own small flights. Keep library(tidyverse) and the line with filter(). In the R Terminal, run show_file(\"reprex.R\"). CP/CR.",
@@ -733,7 +784,7 @@ flights |> filter(dep_time == NA)
 This usually involves creating a much smaller and simpler R object than the one you're facing in real life or even using built-in data.
 Your `flights` now has 8 rows and one column, not 336,776 rows and 19 columns, and the reprex no longer needs **nycflights13** at all.
 
-### Exercise 7
+### Exercise 8
 
 Use comments to indicate where your problem lies.
 
@@ -742,7 +793,7 @@ Add a comment above the line with `filter()` that says what you expected and wha
 CP/CR.
 
 ```{r}
-#| label: making-a-reprex-7
+#| label: making-a-reprex-8
 #| echo: false
 learnr2::question(
   "Use comments to indicate where your problem lies. Add a comment above the line with filter() that says what you expected and what you got. Run the reprex() command in the R Terminal again, and overwrite the old output. In the bash Terminal, run cat reprex_reprex.md. CP/CR.",
@@ -775,14 +826,14 @@ flights |> filter(dep_time == NA)
 The shorter your code is, the easier it is to understand and the easier it is to fix.
 Your reprex is now a few lines that anyone can run, and it shows the same empty result as your analysis.
 
-### Exercise 8
+### Exercise 9
 
 `filter()` keeps the rows where its condition is `TRUE`. In `reprex.R`, replace the line with `filter()` with a line that adds a column to `flights` holding the result of `dep_time == NA` for each row, and change the comment to match. Run the `reprex()` command again, and overwrite the old output. In the bash Terminal, run `cat reprex_reprex.md`.
 
 CP/CR.
 
 ```{r}
-#| label: making-a-reprex-8
+#| label: making-a-reprex-9
 #| echo: false
 learnr2::question(
   "filter() keeps the rows where its condition is TRUE. In reprex.R, replace the line with filter() with a line that adds a column to flights holding the result of dep_time == NA for each row, and change the comment to match. Run the reprex() command again, and overwrite the old output. In the bash Terminal, run cat reprex_reprex.md. CP/CR.",
@@ -822,16 +873,16 @@ flights |> mutate(cancelled = dep_time == NA)
 ###
 
 80% of the time, creating an excellent reprex reveals the source of your problem.
-Here, `dep_time == NA` is `NA` in every row, even for 2307, because R cannot say whether a value equals one it does not know, and so `filter()` found no row that was `TRUE`.
+Here, `dep_time == NA` is `NA` in every row, even for 2307, because R cannot say whether a value equals one it does not know.
 
-### Exercise 9
+### Exercise 10
 
 Back in `analysis.qmd`, fix the code in the last chunk so that it keeps the flights whose departure time is missing. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: making-a-reprex-9
+#| label: making-a-reprex-10
 #| echo: false
 learnr2::question(
   "Back in analysis.qmd, fix the code in the last chunk so that it keeps the flights whose departure time is missing. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -843,7 +894,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: making-a-reprex-9-answer
+#| label: making-a-reprex-10-answer
 #| echo: true
 flights |>
   filter(is.na(dep_time))
@@ -853,14 +904,14 @@ flights |>
 
 `is.na()` asks whether each value is missing, a question that always has a `TRUE` or `FALSE` answer, so all 8,255 cancelled flights come through. It's amazing how often the process of writing up a self-contained and minimal example allows you to answer your own question.
 
-### Exercise 10
+### Exercise 11
 
 Add a column with each flight's date, made from its year, month, and day. Then count the cancelled flights on each date, sorted from the most to the fewest. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: making-a-reprex-10
+#| label: making-a-reprex-11
 #| echo: false
 learnr2::question(
   "Add a column with each flight's date, made from its year, month, and day. Then count the cancelled flights on each date, sorted from the most to the fewest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -872,7 +923,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: making-a-reprex-10-answer
+#| label: making-a-reprex-11-answer
 #| echo: true
 flights |>
   filter(is.na(dep_time)) |>
@@ -882,16 +933,16 @@ flights |>
 
 ###
 
-The table has 358 rows, so 7 days of 2013 had no cancelled flights at all. February 8, with 472 cancelled flights, and February 9, with 393, are far ahead of May 23, the next worst day, with 221.
+The table has 358 rows, so 7 days of 2013 had no cancelled flights at all. February 8 and February 9 are far ahead of every other day.
 
-### Exercise 11
+### Exercise 12
 
 Replace the sorted table with a line plot of the number of cancelled flights on each date, across the year. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: making-a-reprex-11
+#| label: making-a-reprex-12
 #| echo: false
 learnr2::question(
   "Replace the sorted table with a line plot of the number of cancelled flights on each date, across the year. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -905,7 +956,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: making-a-reprex-11-answer
+#| label: making-a-reprex-12-answer
 #| echo: true
 #| fig-alt: "Line plot of n against date, across 2013. Most days have few cancelled flights, with one spike far taller than the rest in early February, near 470, and smaller spikes in March, May, the summer, September, and December."
 flights |>
@@ -918,16 +969,16 @@ flights |>
 
 ###
 
-The weather data in **nycflights13** explains the spike: on February 8, Newark recorded 0.71 inches of precipitation and all three airports reported visibility of half a mile, as a blizzard reached New York. On the median day of 2013, only 7 flights were cancelled.
+The weather data in **nycflights13** explains the spike, since a blizzard reached New York on February 8. On the median day of 2013, only 7 flights were cancelled.
 
-### Exercise 12
+### Exercise 13
 
 Improve the plot. Add a title, a y-axis label, and a caption naming the source, and remove the x-axis label, since the dates speak for themselves. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: making-a-reprex-12
+#| label: making-a-reprex-13
 #| echo: false
 learnr2::question(
   "Improve the plot. Add a title, a y-axis label, and a caption naming the source, and remove the x-axis label, since the dates speak for themselves. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -941,7 +992,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: making-a-reprex-12-answer
+#| label: making-a-reprex-13-answer
 #| echo: true
 #| fig-alt: "Line plot of the number of cancelled flights from New York City on each day of 2013. Most days have few cancellations, but they peaked at 472 on February 8, when a blizzard hit New York."
 flights |>
@@ -962,7 +1013,33 @@ flights |>
 
 ###
 
-Airlines cancelled 472 of the 930 flights scheduled for February 8 and 393 of the 684 scheduled for February 9, more than half on each day. The plot leaves out the 7 days with no cancellations, since a day with no cancelled flights has no rows to count.
+Airlines cancelled more than half of the flights scheduled for February 8, and again for February 9. The plot leaves out the 7 days with no cancellations, since a day with no cancelled flights has no rows to count.
+
+### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: making-a-reprex-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the number of cancelled flights from New York City on each day of 2013. Most days have few cancellations, but they peaked at 472 on February 8, when a blizzard hit New York.
+
+###
+
+A good reprex makes it easier for other people to help you, and often you'll figure out the problem yourself in the course of making it.
+Your reprex found the bug that kept the cancelled flights out of this plot.
 
 ## Summary
 

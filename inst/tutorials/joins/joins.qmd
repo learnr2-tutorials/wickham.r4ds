@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 19: Joins](https://r4ds.hadley.nz/joins.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how keys connect a pair of data frames, how **[dplyr](https://dplyr.tidyverse.org/)**'s mutating joins add columns from one data frame to another and its filtering joins keep or drop rows, and how non-equi joins match rows by inequalities, the closest value, and date ranges.
+This tutorial covers [Chapter 19: Joins](https://r4ds.hadley.nz/joins.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how keys connect a pair of data frames, how **[dplyr](https://dplyr.tidyverse.org/)**'s mutating joins add columns from one data frame to another and its filtering joins keep or drop rows, and how non-equi joins match rows by inequalities, the closest value, and date ranges. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -226,7 +226,6 @@ planes |>
 ###
 
 No tail number appears twice, so the result has 0 rows, and `tailnum` is a primary key of all 3,322 planes.
-You should also check for missing values in your primary keys --- if a value is missing then it can't identify an observation!
 
 ### Exercise 3
 
@@ -292,7 +291,7 @@ weather |>
 ###
 
 At 2 a.m. on November 3, 2013, New York's clocks went back an hour for the end of daylight saving time, so the hour from 1 a.m. to 2 a.m. happened twice, and each airport has two rows for it.
-`time_hour` is a date-time, which tells those two hours apart, so it belongs in the key and `hour` does not.
+`time_hour` tells those two hours apart, so it belongs in the key and `hour` does not.
 
 ### Exercise 5
 
@@ -450,7 +449,7 @@ flights2 |>
 ###
 
 Implicitly missing values don't show up as `NA`s but instead only exist as an absence.
-All four destinations, Aguadilla (`BQN`), San Juan (`SJU`), and Ponce (`PSE`) in Puerto Rico and St. Thomas (`STT`) in the US Virgin Islands, are missing because `airports` has no airport in Puerto Rico or the US Virgin Islands.
+The four destinations, Aguadilla (`BQN`), San Juan (`SJU`), Ponce (`PSE`), and St. Thomas (`STT`), are missing because `airports` has no airport in Puerto Rico or the US Virgin Islands.
 
 ### Exercise 10
 
@@ -551,7 +550,7 @@ The third-highest bar, Frontier Airlines, is at only 7%, against 96% for Envoy A
 
 ### Exercise 13
 
-Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the proportions as percentages, and give the plot a minimal theme. Render.
+Improve the plot. Show the proportions as percentages. Add a title, axis labels, a caption naming the source, and a subtitle stating the main thing you learn. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -559,7 +558,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: keys-and-basic-joins-13
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the proportions as percentages, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Show the proportions as percentages. Add a title, axis labels, a caption naming the source, and a subtitle stating the main thing you learn. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -597,6 +596,31 @@ An anti-join finds which keys fail to match, and a left join with a count of `NA
 
 ### Exercise 14
 
+Describe what this graphic shows.
+
+```{r}
+#| label: keys-and-basic-joins-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows, for each airline, the share of its 2013 flights from New York City whose plane has no record in `planes`. Most Envoy Air and American Airlines flights have no record, because those airlines report fleet numbers, not tail numbers.
+
+###
+
+A key can fail to match because it is in the wrong form, like a fleet number, or because it is missing altogether, like the tail numbers of Endeavor Air's 1,044 flights. Either way, the join leaves `NA` in every column it adds.
+
+### Exercise 15
+
 Commit `analysis.qmd` with the message below, and push.
 
 ```default
@@ -606,7 +630,7 @@ Find the flights with no plane record
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: keys-and-basic-joins-14
+#| label: keys-and-basic-joins-15
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Find the flights with no plane record In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -664,7 +688,6 @@ parties
 ###
 
 Your company is rather cheap so instead of having individual parties, you only have a party once each quarter.
-The rules for determining when a party will be held are a little complex: parties are always on a Monday, you skip the first week of January since a lot of people are on holiday, and the first Monday of Q3 2022 is July 4, so that has to be pushed back a week.
 
 ### Exercise 2
 
@@ -693,7 +716,6 @@ employees
 
 ###
 
-Rolling joins are particularly useful when you have two tables of dates that don't perfectly line up and you want to find (e.g.) the closest date in table 1 that comes before (or after) some date in table 2.
 The birthdays run from January 4 to December 31, and for each employee we want the last party on or before their birthday.
 
 ### Exercise 3
@@ -826,17 +848,42 @@ employees |>
 
 ### Exercise 7
 
-Maks and Nalani, born on January 7 and January 4, have no party, because the first party is on January 10. A fix is to give each party a period, from `start` to `end`, and to match a birthday to the party whose period contains it.
-
-Start a new chunk that replaces `parties` with a tibble of four columns: `q` and `party` as before, `start`, which is 2022-01-01, 2022-04-04, 2022-07-11, and 2022-10-03, and `end`, which is 2022-04-03, 2022-07-11, 2022-10-02, and 2022-12-31. Print `parties`. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what is the difference between a semi-join and an anti-join?
 
 ```{r}
 #| label: how-joins-work-7
 #| echo: false
 learnr2::question(
-  "Start a new chunk that replaces parties with a tibble of four columns: q and party as before, start, which is 2022-01-01, 2022-04-04, 2022-07-11, and 2022-10-03, and end, which is 2022-04-03, 2022-07-11, 2022-10-02, and 2022-12-31. Print parties. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what is the difference between a semi-join and an anti-join?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A semi-join keeps the rows of `x` that have a match in `y`. An anti-join keeps the rows of `x` that have no match in `y`, which is how we found the employees with no party.
+
+###
+
+Neither kind of filtering join adds any columns from `y`. It only decides which rows of `x` to keep.
+
+### Exercise 8
+
+Maks and Nalani, born on January 7 and January 4, have no party, because the first party is on January 10. A fix is to give each party a period and to match a birthday to the party whose period contains it.
+
+Start a new chunk that replaces `parties` with a tibble that adds each party's period, from `start` to `end`. The periods start on 2022-01-01, 2022-04-04, 2022-07-11, and 2022-10-03, and end on 2022-04-03, 2022-07-11, 2022-10-02, and 2022-12-31. Print `parties`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: how-joins-work-8
+#| echo: false
+learnr2::question(
+  "Start a new chunk that replaces parties with a tibble that adds each party's period, from start to end. The periods start on 2022-01-01, 2022-04-04, 2022-07-11, and 2022-10-03, and end on 2022-04-03, 2022-07-11, 2022-10-02, and 2022-12-31. Print parties. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -845,7 +892,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: how-joins-work-7-answer
+#| label: how-joins-work-8-answer
 #| echo: true
 parties <- tibble(
   q = 1:4,
@@ -861,7 +908,7 @@ parties
 The first period now starts on January 1, nine days before its party, so it covers Maks and Nalani.
 `between(x, y_lower, y_upper)` is short for `x >= y_lower, x <= y_upper`.
 
-### Exercise 8
+### Exercise 9
 
 Hadley is hopelessly bad at data entry so he also wanted to check that the party periods don't overlap.
 
@@ -870,7 +917,7 @@ Replace the line that prints `parties` with code that joins `parties` to itself 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: how-joins-work-8
+#| label: how-joins-work-9
 #| echo: false
 learnr2::question(
   "Replace the line that prints parties with code that joins parties to itself to find any two periods that overlap, and shows the start and end of each period in every overlapping pair. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -882,7 +929,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: how-joins-work-8-answer
+#| label: how-joins-work-9-answer
 #| echo: true
 parties <- tibble(
   q = 1:4,
@@ -900,14 +947,14 @@ parties |>
 The second quarter's period ends on July 11, the day the third quarter's begins, so an employee born on July 11 would get two parties.
 The `q < q` keeps each pair once, as the second and third quarters, and stops each period from matching itself.
 
-### Exercise 9
+### Exercise 10
 
 Fix the data entry: the second quarter's period should end on 2022-07-10. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: how-joins-work-9
+#| label: how-joins-work-10
 #| echo: false
 learnr2::question(
   "Fix the data entry: the second quarter's period should end on 2022-07-10. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -919,7 +966,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: how-joins-work-9-answer
+#| label: how-joins-work-10-answer
 #| echo: true
 parties <- tibble(
   q = 1:4,
@@ -937,16 +984,14 @@ parties |>
 The check now finds 0 overlapping pairs.
 None of the 100 employees was born on July 11, so the mistake changed no one's party this year, and only a check of `parties` itself could find it.
 
-### Exercise 10
-
-This is a good place to use `unmatched = "error"` because we want to quickly find out if any employees didn't get assigned a party.
+### Exercise 11
 
 Start a new chunk that matches each employee to the party whose period, from `start` to `end`, contains their birthday, and stops with an error if any employee has no match. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: how-joins-work-10
+#| label: how-joins-work-11
 #| echo: false
 learnr2::question(
   "Start a new chunk that matches each employee to the party whose period, from start to end, contains their birthday, and stops with an error if any employee has no match. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -958,7 +1003,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: how-joins-work-10-answer
+#| label: how-joins-work-11-answer
 #| echo: true
 employees |>
   inner_join(
@@ -973,14 +1018,14 @@ employees |>
 There was no error, and the result has 100 rows, so every employee has exactly one party.
 The first party celebrates 29 birthdays, the second 28, the third 24, and the fourth 19.
 
-### Exercise 11
+### Exercise 12
 
 Replace the code in that chunk with a scatterplot of each employee's party date, on the y-axis, against their birthday, on the x-axis. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: how-joins-work-11
+#| label: how-joins-work-12
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk with a scatterplot of each employee's party date, on the y-axis, against their birthday, on the x-axis. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -994,7 +1039,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: how-joins-work-11-answer
+#| label: how-joins-work-12-answer
 #| echo: true
 #| fig-alt: "Scatterplot of party against birthday for 100 employees. The points form four horizontal rows, one for each party, and each row covers about three months of birthdays."
 employees |>
@@ -1012,17 +1057,17 @@ employees |>
 Each row of points is one party, and, apart from the first, it stretches from that party's date to the day before the next one.
 The two points at the far left of the bottom row are Maks and Nalani, whose birthdays come before their party.
 
-### Exercise 12
+### Exercise 13
 
-Improve the plot. Add a grey line where the party date equals the birthday, so that a point below the line is a birthday after its party. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Add a grey line where the party date equals the birthday, so that a point below the line is a birthday after its party. Add a title, axis labels, a caption naming the source, and a subtitle stating the main thing you learn. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: how-joins-work-12
+#| label: how-joins-work-13
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a grey line where the party date equals the birthday, so that a point below the line is a birthday after its party. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a grey line where the party date equals the birthday, so that a point below the line is a birthday after its party. Add a title, axis labels, a caption naming the source, and a subtitle stating the main thing you learn. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1033,7 +1078,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: how-joins-work-12-answer
+#| label: how-joins-work-13-answer
 #| echo: true
 #| fig-alt: "Scatterplot of the party date against the birthday of 100 employees, with a grey diagonal line where the two dates are equal. The points form four horizontal rows, one for each quarterly party, and all but two lie on or below the line: two early-January birthdays sit just above it."
 employees |>
@@ -1057,8 +1102,32 @@ employees |>
 
 ###
 
-The employees are imaginary, so the plot says nothing about real birthdays, but the method carries over to any two tables of dates, such as sales and price changes, or patients and clinic visits.
 An overlap join matched each birthday to a period, which a rolling join, matching only to the latest party before it, could not do for the birthdays before January 10.
+
+### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: how-joins-work-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows each employee's party date against their birthday, with one row of points for each quarterly party. Each party comes on or before the birthdays it celebrates, except for two birthdays in the first nine days of January.
+
+###
+
+The employees are imaginary, so the plot says nothing about real birthdays, but the method carries over to any two tables of dates, such as sales and price changes, or patients and clinic visits.
 
 ## Summary
 

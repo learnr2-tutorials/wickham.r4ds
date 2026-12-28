@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 18: Missing values](https://r4ds.hadley.nz/missing-values.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[tidyr](https://tidyr.tidyverse.org/)** and **[dplyr](https://dplyr.tidyverse.org/)** fill in, replace, and reveal missing values: values recorded as `NA`, rows that are simply absent, and groups with no observations.
+This tutorial covers [Chapter 18: Missing values](https://r4ds.hadley.nz/missing-values.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[tidyr](https://tidyr.tidyverse.org/)** and **[dplyr](https://dplyr.tidyverse.org/)** fill in, replace, and reveal missing values: values recorded as `NA`, rows that are simply absent, and groups with no observations. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -67,7 +67,6 @@ analysis_files
 
 ###
 
-Missing values are weird!
 Sometimes they're recorded as an explicit `NA` but other times you only notice them by their absence.
 
 ### Exercise 2
@@ -101,8 +100,7 @@ The functions for working with missing data mostly come from dplyr and tidyr, wh
 
 ## Explicit and implicit missing values
 
-This topic fills in the missing values of a small dataset entered by hand, and then counts the flights from New York City to each destination in each month of 2013.
-Making the months with no flights explicit shows which destinations got flights in only some seasons.
+This topic fills in the missing values of a small dataset entered by hand, and then finds the destinations that went without flights from New York City in some months of 2013.
 
 ### Exercise 1
 
@@ -361,38 +359,33 @@ Albuquerque (`ABQ`) now shows `NA` for January, February, and March, because its
 
 ### Exercise 8
 
-Go back to one row for each destination and month, but give every destination a row for all 12 months, with a missing count for each month in which it had no flights. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, explain the difference between an explicit and an implicit missing value.
 
 ```{r}
 #| label: explicit-and-implicit-missing-values-8
 #| echo: false
 learnr2::question(
-  "Go back to one row for each destination and month, but give every destination a row for all 12 months, with a missing count for each month in which it had no flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, explain the difference between an explicit and an implicit missing value.",
   type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
   show_text = FALSE
 )
 ```
 
 ###
 
-```{r}
-#| label: explicit-and-implicit-missing-values-8-answer
-#| echo: true
-flights |>
-  count(dest, month) |>
-  complete(dest, month)
-```
+An explicit missing value is an `NA` that you can see in the data. An implicit missing value is a row that is simply absent, like a month in which a destination had no flights.
 
 ###
 
-`tidyr::complete()` allows you to generate explicit missing values by providing a set of variables that define the combination of rows that should exist.
-The table now has all 1,260 rows, and the 147 that were absent have an `NA` count.
+You've already seen one tool that can make implicit missings explicit and vice versa: pivoting.
+Widening the counts turned each absent row into an `NA` cell.
 
 ### Exercise 9
 
-Replace each missing count with 0. Render.
+Go back to one row for each destination and month, but give every destination a row for all 12 months, with a missing count for each month in which it had no flights. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -400,7 +393,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: explicit-and-implicit-missing-values-9
 #| echo: false
 learnr2::question(
-  "Replace each missing count with 0. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Go back to one row for each destination and month, but give every destination a row for all 12 months, with a missing count for each month in which it had no flights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -413,6 +406,37 @@ learnr2::question(
 #| echo: true
 flights |>
   count(dest, month) |>
+  complete(dest, month)
+```
+
+###
+
+`tidyr::complete()` allows you to generate explicit missing values by providing a set of variables that define the combination of rows that should exist.
+The table now has all 1,260 rows, and the 147 that were absent have an `NA` count.
+
+### Exercise 10
+
+Replace each missing count with 0. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: explicit-and-implicit-missing-values-10
+#| echo: false
+learnr2::question(
+  "Replace each missing count with 0. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: explicit-and-implicit-missing-values-10-answer
+#| echo: true
+flights |>
+  count(dest, month) |>
   complete(dest, month) |>
   mutate(n = coalesce(n, 0))
 ```
@@ -422,14 +446,14 @@ flights |>
 Sometimes missing values represent some fixed and known value, most commonly 0.
 A missing count here means no flights, so 0 is right, but LaGuardia's missing arrival delay is unknown, and replacing it with 0 would claim that a cancelled flight arrived on time.
 
-### Exercise 10
+### Exercise 11
 
 Change the code so that it counts, for each destination, the months in which it had no flights. Keep only the destinations with at least one such month, with the most first. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: explicit-and-implicit-missing-values-10
+#| label: explicit-and-implicit-missing-values-11
 #| echo: false
 learnr2::question(
   "Change the code so that it counts, for each destination, the months in which it had no flights. Keep only the destinations with at least one such month, with the most first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -441,7 +465,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: explicit-and-implicit-missing-values-10-answer
+#| label: explicit-and-implicit-missing-values-11-answer
 #| echo: true
 flights |>
   count(dest, month) |>
@@ -457,17 +481,17 @@ flights |>
 Sometimes you want to make implicit missings explicit in order to have something physical to work with.
 Counting the zeros finds 21 destinations that went at least one month without a flight from New York, and two of them, `LEX` and `LGA`, went 11 months.
 
-### Exercise 11
+### Exercise 12
 
-Replace the table with a plot that has one tile for each month and each of those 21 destinations, with the month on the x-axis, the destination on the y-axis, and the tile's color showing the number of flights. Render.
+Replace the table with a tile plot of those 21 destinations, with one tile for each destination and month, colored by the number of flights. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: explicit-and-implicit-missing-values-11
+#| label: explicit-and-implicit-missing-values-12
 #| echo: false
 learnr2::question(
-  "Replace the table with a plot that has one tile for each month and each of those 21 destinations, with the month on the x-axis, the destination on the y-axis, and the tile's color showing the number of flights. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the table with a tile plot of those 21 destinations, with one tile for each destination and month, colored by the number of flights. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -478,7 +502,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: explicit-and-implicit-missing-values-11-answer
+#| label: explicit-and-implicit-missing-values-12-answer
 #| echo: true
 #| fig-alt: "Tile plot with month, from 1 to 12, on the x-axis and 21 destination codes, from ABQ at the bottom to TVC at the top, on the y-axis, with each tile colored by n, from dark blue for 0 flights to light blue for the most. Most of the tiles are dark, so the eye goes to the months with no flights."
 flights |>
@@ -495,17 +519,17 @@ flights |>
 The darkest tiles are the months with no flights, so the eye goes to the absences, not the flights.
 Vail's airport (`EGE`) got flights only from December to April, while Nantucket (`ACK`) and Martha's Vineyard (`MVY`) got them only from May to October.
 
-### Exercise 12
+### Exercise 13
 
-Improve the plot. Make the months with no flights white, show the months by their names, and put the destinations in alphabetical order from the top. Add a title, axis labels, a legend titled "Flights", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Make the months with no flights white, show the months by their names, and put the destinations in alphabetical order from the top. Add a title, axis labels, a caption naming the source, a subtitle which states the main thing you learn from the plot, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: explicit-and-implicit-missing-values-12
+#| label: explicit-and-implicit-missing-values-13
 #| echo: false
 learnr2::question(
-  "Improve the plot. Make the months with no flights white, show the months by their names, and put the destinations in alphabetical order from the top. Add a title, axis labels, a legend titled \"Flights\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Make the months with no flights white, show the months by their names, and put the destinations in alphabetical order from the top. Add a title, axis labels, a caption naming the source, a subtitle which states the main thing you learn from the plot, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -516,7 +540,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: explicit-and-implicit-missing-values-12-answer
+#| label: explicit-and-implicit-missing-values-13-answer
 #| echo: true
 #| fig-alt: "Tile plot of the number of flights from New York City in each month of 2013 to the 21 destinations that went at least one month without one, with white tiles for months with no flights and darker blue for more flights. The ski airports EGE, HDN, JAC, and MTJ have flights only from December to April, and the island airports ACK and MVY only from May to October."
 flights |>
@@ -544,7 +568,33 @@ flights |>
 The four ski airports are `EGE`, `HDN` (Steamboat Springs), `JAC` (Jackson Hole), and `MTJ` (Montrose, near Telluride), all in the Rockies.
 Other routes began or ended during the year: Wilmington, North Carolina (`ILM`), got its first flights in September, and Charleston, West Virginia (`CRW`), got its last in June.
 
-### Exercise 13
+### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: explicit-and-implicit-missing-values-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the number of flights from New York City in each month of 2013 to the 21 destinations that went at least one month without one. The white tiles are the months with no flights: the ski airports got flights only in winter, and Nantucket and Martha's Vineyard only in summer.
+
+###
+
+Each white tile began as an implicit missing value, a destination and month with no row in the count.
+Making it explicit, and then replacing its `NA` with 0, is what put it on the plot.
+
+### Exercise 15
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -555,7 +605,7 @@ Plot the months each destination went without flights
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: explicit-and-implicit-missing-values-13
+#| label: explicit-and-implicit-missing-values-15
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Plot the months each destination went without flights In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -575,12 +625,11 @@ learnr2::question(
 ###
 
 In other cases, explicit missings are forced upon you by the structure of the data and you want to get rid of them.
-By default, making data longer preserves explicit missing values, but if they are structurally missing values that only exist because the data is not tidy, you can drop them (make them implicit) by setting `values_drop_na = TRUE`.
+Making data longer, the reverse of the widening in this topic, can drop them and make them implicit again.
 
 ## Joins and empty groups
 
-This topic uses joins to find the destinations and planes in `flights` that the other tables of **nycflights13** leave out, and then counts each carrier's flights from each of New York City's three airports, keeping the carriers that had none.
-It ends by asking which carriers flew from only some of the airports.
+This topic finds the destinations and planes in `flights` that the other tables of **nycflights13** leave out, and then asks which carriers flew from only some of New York City's three airports.
 
 ### Exercise 1
 
@@ -646,7 +695,7 @@ The help page for `planes` explains why: "American Airways (AA) and Envoy Air (M
 
 ### Exercise 3
 
-Replace the code in that chunk so that it stores `carrier` as a factor, whose levels are all the carriers in `flights`, then keeps only the flights from JFK and counts the flights of each carrier. Render.
+Replace the code in that chunk so that it stores `carrier` as a factor and counts each carrier's flights from JFK. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -654,7 +703,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: joins-and-empty-groups-3
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it stores carrier as a factor, whose levels are all the carriers in flights, then keeps only the flights from JFK and counts the flights of each carrier. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it stores carrier as a factor and counts each carrier's flights from JFK. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -783,7 +832,7 @@ Southwest (`WN`), for example, flew 6,188 flights from Newark and 6,087 from LaG
 
 ### Exercise 7
 
-Replace the bar chart with a table that has, for each carrier, including the carriers with no flights from JFK, the number of flights from JFK and their mean, minimum, and maximum departure delays, ignoring missing values. `min()` and `max()` warn about the empty groups, so add `#| warning: false` to the chunk. Render.
+Replace the bar chart with a table that gives, for each carrier, including those with no flights from JFK, its number of flights from JFK and their mean, minimum, and maximum departure delays, ignoring missing values. Hide the warnings that the empty groups cause. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -791,7 +840,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: joins-and-empty-groups-7
 #| echo: false
 learnr2::question(
-  "Replace the bar chart with a table that has, for each carrier, including the carriers with no flights from JFK, the number of flights from JFK and their mean, minimum, and maximum departure delays, ignoring missing values. min() and max() warn about the empty groups, so add #| warning: false to the chunk. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the bar chart with a table that gives, for each carrier, including those with no flights from JFK, its number of flights from JFK and their mean, minimum, and maximum departure delays, ignoring missing values. Hide the warnings that the empty groups cause. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -913,7 +962,7 @@ Hawaiian's 342 flights, about one a day, all went from JFK to Honolulu (`HNL`).
 
 ### Exercise 11
 
-Replace the code in that chunk with a bar chart that has one bar for each carrier, filled by the airport its flights left from, in which every bar is the same length so that it shows the share of the carrier's flights from each airport. Render.
+Replace the code in that chunk with a bar chart that has one bar for each carrier, filled by the airport its flights left from, with every bar the same length so that it shows the share of each airport. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -921,7 +970,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: joins-and-empty-groups-11
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk with a bar chart that has one bar for each carrier, filled by the airport its flights left from, in which every bar is the same length so that it shows the share of the carrier's flights from each airport. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a bar chart that has one bar for each carrier, filled by the airport its flights left from, with every bar the same length so that it shows the share of each airport. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -946,7 +995,7 @@ United (`UA`) flew 79% of its flights from Newark, and JetBlue (`B6`) 77% of its
 
 ### Exercise 12
 
-Improve the plot. Put the carriers that flew from the fewest airports at the top, and show the shares as percentages. Add a title, axis labels, a legend titled "Airport", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Put the carriers that flew from the fewest airports at the top, and show the shares as percentages. Add a title, axis labels, a caption naming the source, a subtitle which states the main thing you learn from the plot, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -954,7 +1003,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: joins-and-empty-groups-12
 #| echo: false
 learnr2::question(
-  "Improve the plot. Put the carriers that flew from the fewest airports at the top, and show the shares as percentages. Add a title, axis labels, a legend titled \"Airport\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Put the carriers that flew from the fewest airports at the top, and show the shares as percentages. Add a title, axis labels, a caption naming the source, a subtitle which states the main thing you learn from the plot, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -989,6 +1038,32 @@ ggplot(
 
 The 11 missing carrier and airport pairs are implicit missing values: a carrier that never flew from an airport has no rows there, so only a full set of pairs reveals them.
 Typically, you'll call `complete()` with names of existing variables, filling in the missing combinations.
+
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: joins-and-empty-groups-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows, for each carrier, the share of its 2013 flights from New York City that left from Newark, JFK, and LaGuardia. Five carriers flew from only one of the three airports, three from two, and the other eight from all three.
+
+###
+
+There's an important distinction between empty vectors, which have length 0, and missing values, each of which has length 1.
+An empty group's delays form a vector of length 0, so their mean is 0 divided by 0, which is `NaN`.
 
 ## Summary
 

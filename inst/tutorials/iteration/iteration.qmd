@@ -38,7 +38,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 26: Iteration](https://r4ds.hadley.nz/iteration.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to do the same thing to many columns at once with **[dplyr](https://dplyr.tidyverse.org/)**, how to read many files into one data frame with **[purrr](https://purrr.tidyverse.org/)**, and how to save many outputs, files and plots, in a few lines of code.
+This tutorial covers [Chapter 26: Iteration](https://r4ds.hadley.nz/iteration.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to do the same thing to many columns at once with **[dplyr](https://dplyr.tidyverse.org/)**, how to read many files into one data frame with **[purrr](https://purrr.tidyverse.org/)**, and how to save many outputs, files and plots, in a few lines of code. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -246,7 +246,7 @@ penguins |>
 
 ###
 
-It's important to note that we're passing this function to `across()`, so `across()` can call it; we're not calling it ourselves.
+`across()` calls the function itself, once for each column.
 That means the function name should never be followed by `()`.
 
 ### Exercise 3
@@ -576,7 +576,7 @@ Body mass has the tallest bars, from 0.117 for Chinstrap penguins to 0.200 for A
 
 ### Exercise 12
 
-Improve the plot. Show the differences as percentages, give the measurements readable names, and add a title, axis labels, a legend titled "Species", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Show the differences as percentages and give the measurements readable names. Add a title, axis labels, a legend title, a caption naming the source, and a subtitle stating the main thing you learn. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -584,7 +584,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: modifying-multiple-columns-12
 #| echo: false
 learnr2::question(
-  "Improve the plot. Show the differences as percentages, give the measurements readable names, and add a title, axis labels, a legend titled \"Species\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Show the differences as percentages and give the measurements readable names. Add a title, axis labels, a legend title, a caption naming the source, and a subtitle stating the main thing you learn. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -640,6 +640,31 @@ One pipeline did the same work for four measurements, and it would do it for for
 
 ### Exercise 13
 
+Describe what this graphic shows.
+
+```{r}
+#| label: modifying-multiple-columns-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows how much larger male penguins are than females in four measurements, for each of the three species. Males are larger in every measurement, most of all in body mass, by 12% to 20%.
+
+###
+
+Each bar's height is the male mean divided by the female mean, minus 1, so a bar at zero would mean no difference between the sexes. Showing it as a percentage turns 0.200 into 20%.
+
+### Exercise 14
+
 Commit `analysis.qmd` with the message below, and push.
 
 ```default
@@ -649,7 +674,7 @@ Compare male and female penguins
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: modifying-multiple-columns-13
+#| label: modifying-multiple-columns-14
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Compare male and female penguins In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -775,12 +800,37 @@ list(
 
 ### Exercise 4
 
+In your own words, what does `map()` do?
+
+```{r}
+#| label: multiple-files-and-outputs-4
+#| echo: false
+learnr2::question(
+  "In your own words, what does map() do?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+`map()` calls a function on each element of a vector, in turn, and collects the results in a list. Here it read each of the 12 files, giving a list of 12 data frames.
+
+###
+
+The list holds the data frames in the same order as the paths, from 1952 to 2007. Each data frame has 142 rows, one for each country.
+
+### Exercise 5
+
 Instead of counting the data frames, combine them into a single data frame. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: multiple-files-and-outputs-4
+#| label: multiple-files-and-outputs-5
 #| echo: false
 learnr2::question(
   "Instead of counting the data frames, combine them into a single data frame. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -792,7 +842,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: multiple-files-and-outputs-4-answer
+#| label: multiple-files-and-outputs-5-answer
 #| echo: true
 list.files("data", pattern = "[.]xlsx$", full.names = TRUE) |>
   map(read_excel) |>
@@ -804,14 +854,14 @@ list.files("data", pattern = "[.]xlsx$", full.names = TRUE) |>
 Twelve files of 142 countries each make 1,704 rows, stacked one file on top of the next.
 Unfortunately, sometimes it's not possible to go from `map()` straight to `list_rbind()` because the data frames are so heterogeneous that `list_rbind()` either fails or yields a data frame that's not very useful.
 
-### Exercise 5
+### Exercise 6
 
 Change the code so that it reads only the first row of each file, and combines those 12 rows into one data frame. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: multiple-files-and-outputs-5
+#| label: multiple-files-and-outputs-6
 #| echo: false
 learnr2::question(
   "Change the code so that it reads only the first row of each file, and combines those 12 rows into one data frame. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -823,7 +873,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: multiple-files-and-outputs-5-answer
+#| label: multiple-files-and-outputs-6-answer
 #| echo: true
 list.files("data", pattern = "[.]xlsx$", full.names = TRUE) |>
   map(\(path) read_excel(path, n_max = 1)) |>
@@ -835,14 +885,14 @@ list.files("data", pattern = "[.]xlsx$", full.names = TRUE) |>
 This makes it clear that something is missing: there's no `year` column because that value is recorded in the path, not in the individual files.
 Afghanistan's life expectancy rises in every row, from 28.8 to 43.8 years, but nothing says which year each row belongs to.
 
-### Exercise 6
+### Exercise 7
 
 Read every file in full again, and add a numeric `year` column taken from each file's name. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: multiple-files-and-outputs-6
+#| label: multiple-files-and-outputs-7
 #| echo: false
 learnr2::question(
   "Read every file in full again, and add a numeric year column taken from each file's name. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -854,7 +904,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: multiple-files-and-outputs-6-answer
+#| label: multiple-files-and-outputs-7-answer
 #| echo: true
 list.files("data", pattern = "[.]xlsx$", full.names = TRUE) |>
   set_names(basename) |>
@@ -868,14 +918,14 @@ list.files("data", pattern = "[.]xlsx$", full.names = TRUE) |>
 Sometimes the name of the file is data itself.
 Naming each path after its file, such as `1962.xlsx`, carries that name through to its data frame, and combining the data frames saves the names in a column, from which `year` keeps only the number.
 
-### Exercise 7
+### Exercise 8
 
 Save the result as an object named `gapminder`, and write it to a CSV file, `gapminder.csv`, at the top level of your repo. Render.
 
 In the bash Terminal, run `ls`. CP/CR.
 
 ```{r}
-#| label: multiple-files-and-outputs-7
+#| label: multiple-files-and-outputs-8
 #| echo: false
 learnr2::question(
   "Save the result as an object named gapminder, and write it to a CSV file, gapminder.csv, at the top level of your repo. Render. In the bash Terminal, run ls. CP/CR.",
@@ -905,14 +955,14 @@ analysis.html  analysis.qmd  analysis_files  data  gapminder.csv
 Now when you come back to this problem in the future, you can read in a single csv file.
 If you're working in a project, we suggest calling the file that does this sort of data prep work something like `0-cleanup.R`.
 
-### Exercise 8
+### Exercise 9
 
 Start a new chunk that splits `gapminder` into one data frame per continent, each kept in a list-column next to its continent's name. Save the result as `by_continent`, and print it. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: multiple-files-and-outputs-8
+#| label: multiple-files-and-outputs-9
 #| echo: false
 learnr2::question(
   "Start a new chunk that splits gapminder into one data frame per continent, each kept in a list-column next to its continent's name. Save the result as by_continent, and print it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -924,7 +974,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: multiple-files-and-outputs-8-answer
+#| label: multiple-files-and-outputs-9-answer
 #| echo: true
 by_continent <- gapminder |>
   group_nest(continent)
@@ -937,14 +987,14 @@ by_continent
 `by_continent` has five rows, one per continent, and its `data` column holds a whole data frame in each row, from Africa's 624 rows to Oceania's 24.
 Oceania is just two countries, Australia and New Zealand, measured in 12 years.
 
-### Exercise 9
+### Exercise 10
 
 Replace the printing with code that writes each continent's data frame to its own CSV file, at the top level of your repo, named after the continent, such as `gapminder-Africa.csv`. Render.
 
 In the bash Terminal, run `ls *.csv`. CP/CR.
 
 ```{r}
-#| label: multiple-files-and-outputs-9
+#| label: multiple-files-and-outputs-10
 #| echo: false
 learnr2::question(
   "Replace the printing with code that writes each continent's data frame to its own CSV file, at the top level of your repo, named after the continent, such as gapminder-Africa.csv. Render. In the bash Terminal, run ls *.csv. CP/CR.",
@@ -971,16 +1021,16 @@ gapminder-Americas.csv  gapminder-Europe.csv  gapminder.csv
 ###
 
 This is a little different to our previous uses of `map()` because there are two arguments that are changing, not just one.
-Each file needs its own data frame and its own path, and since writing a file returns nothing worth keeping, `walk2()` steps through both vectors together and throws the results away.
+Each file needs its own data frame and its own path, so `walk2()` steps through the two together.
 
-### Exercise 10
+### Exercise 11
 
 Start a new chunk that defines a function which takes one continent's data frame and returns a line plot of life expectancy over time, with one line for each country. Use it to draw the plot for Africa, the first continent in `by_continent`. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: multiple-files-and-outputs-10
+#| label: multiple-files-and-outputs-11
 #| echo: false
 learnr2::question(
   "Start a new chunk that defines a function which takes one continent's data frame and returns a line plot of life expectancy over time, with one line for each country. Use it to draw the plot for Africa, the first continent in by_continent. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -994,7 +1044,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: multiple-files-and-outputs-10-answer
+#| label: multiple-files-and-outputs-11-answer
 #| echo: true
 #| fig-alt: "Line chart of lifeExp, from about 24 to 76, against year, from 1952 to 2007, with one line for each African country. Most lines rise, but several climb to about 60 by the late 1980s and then fall steeply, and one line plunges to about 24 in 1992 before recovering."
 life_exp_plot <- function(df) {
@@ -1010,17 +1060,17 @@ life_exp_plot(by_continent$data[[1]])
 Most of the lines rise, but several climb to about 60 years by the late 1980s and then fall: Zimbabwe's life expectancy dropped from 62.4 years in 1987 to 43.5 in 2007.
 The line that plunges to 23.6 years in 1992 is Rwanda's, which climbed back to 46.2 by 2007.
 
-### Exercise 11
+### Exercise 12
 
-Replace the plot with code that saves each continent's plot to its own PNG file, 6 inches wide and 6 inches high, at the top level of your repo, named after the continent, such as `life-expectancy-Africa.png`. Keep the function. Render.
+Replace the plot with code that saves each continent's plot to its own PNG file at the top level of your repo, named after the continent, such as `life-expectancy-Africa.png`. Keep the function. Render.
 
 In the bash Terminal, run `ls *.png`. CP/CR.
 
 ```{r}
-#| label: multiple-files-and-outputs-11
+#| label: multiple-files-and-outputs-12
 #| echo: false
 learnr2::question(
-  "Replace the plot with code that saves each continent's plot to its own PNG file, 6 inches wide and 6 inches high, at the top level of your repo, named after the continent, such as life-expectancy-Africa.png. Keep the function. Render. In the bash Terminal, run ls *.png. CP/CR.",
+  "Replace the plot with code that saves each continent's plot to its own PNG file at the top level of your repo, named after the continent, such as life-expectancy-Africa.png. Keep the function. Render. In the bash Terminal, run ls *.png. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1058,14 +1108,14 @@ life-expectancy-Asia.png
 We can take the same basic approach to create many plots.
 Click `life-expectancy-Oceania.png` in the Explorer to open it: its two lines, Australia and New Zealand, rise almost together, from about 69 years in 1952 to more than 80 in 2007.
 
-### Exercise 12
+### Exercise 13
 
 Start a new chunk with a line plot of the median life expectancy of each continent in each year, with one line for each continent. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: multiple-files-and-outputs-12
+#| label: multiple-files-and-outputs-13
 #| echo: false
 learnr2::question(
   "Start a new chunk with a line plot of the median life expectancy of each continent in each year, with one line for each continent. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -1079,7 +1129,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: multiple-files-and-outputs-12-answer
+#| label: multiple-files-and-outputs-13-answer
 #| echo: true
 #| fig-alt: "Line chart of lifeExp against year, from 1952 to 2007, with one line for each of Africa, Americas, Asia, Europe, and Oceania. Every line rises, but the Africa line, the lowest, flattens out after the late 1980s."
 gapminder |>
@@ -1093,17 +1143,17 @@ gapminder |>
 Africa's median life expectancy rose from 38.8 years in 1952 to 51.6 in 1987, then barely moved: it was 51.2 in 2002 and 52.9 in 2007.
 Of Africa's 52 countries, 18 had a lower life expectancy in 2007 than in 1987.
 
-### Exercise 13
+### Exercise 14
 
-Improve the plot. Add a point for each year, a title, axis labels, a legend titled "Continent", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Add a point for each year, a title, axis labels, a legend title, a caption naming the source, and a subtitle stating the main thing you learn. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: multiple-files-and-outputs-13
+#| label: multiple-files-and-outputs-14
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a point for each year, a title, axis labels, a legend titled \"Continent\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a point for each year, a title, axis labels, a legend title, a caption naming the source, and a subtitle stating the main thing you learn. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1114,7 +1164,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: multiple-files-and-outputs-13-answer
+#| label: multiple-files-and-outputs-14-answer
 #| echo: true
 #| fig-alt: "Line chart, with a point for each year, of median life expectancy in years from 1952 to 2007 for Africa, the Americas, Asia, Europe, and Oceania. Africa's median stopped rising after 1987, while the other continents' kept climbing."
 gapminder |>
@@ -1137,6 +1187,31 @@ gapminder |>
 
 If you know much about iteration in other languages, you might be surprised that we didn't discuss the `for` loop.
 That's because R's orientation towards data analysis changes how we iterate: in most cases you can rely on an existing idiom to do something to each column or each group.
+
+### Exercise 15
+
+Describe what this graphic shows.
+
+```{r}
+#| label: multiple-files-and-outputs-15
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the median life expectancy of each continent in each year from 1952 to 2007. Africa's median stopped rising after 1987, while the other continents' kept climbing.
+
+###
+
+Each point is the median of a continent's countries in one year, the value with half of the countries above it and half below. A single country's fall, such as Rwanda's to 23.6 years in 1992, barely changes a median.
 
 ## Summary
 

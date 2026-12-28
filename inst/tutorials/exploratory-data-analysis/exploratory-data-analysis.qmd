@@ -28,7 +28,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 10: Exploratory data analysis](https://r4ds.hadley.nz/EDA.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to combine **[dplyr](https://dplyr.tidyverse.org/)** and **[ggplot2](https://ggplot2.tidyverse.org/)** to explore the variation within one variable, find and handle unusual values, and explore the covariation between two variables, using the prices and sizes of nearly 54,000 diamonds.
+This tutorial covers [Chapter 10: Exploratory data analysis](https://r4ds.hadley.nz/EDA.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how to combine **[dplyr](https://dplyr.tidyverse.org/)** and **[ggplot2](https://ggplot2.tidyverse.org/)** to explore the variation within one variable, find and handle unusual values, and explore the covariation between two variables, using the prices and sizes of nearly 54,000 diamonds. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -191,7 +191,7 @@ ggplot(diamonds, aes(x = carat)) +
 ###
 
 In both bar charts and histograms, tall bars show the common values of a variable, and shorter bars show less-common values.
-The tallest bar holds 29,498 diamonds of 0.25 to 0.75 carats, while only 40 of the 53,940 diamonds weigh 3 carats or more.
+The tallest bar holds 29,498 diamonds, while only 40 weigh 3 carats or more.
 
 ### Exercise 4
 
@@ -226,7 +226,7 @@ diamonds |>
 ###
 
 Places that do not have bars reveal values that were not seen in your data.
-Spikes stand at round weights such as 0.3, 0.7, 1, 1.5, and 2 carats, and just to the left of each spike there are almost no diamonds at all.
+Spikes stand at round weights such as 1 and 2 carats, and just to the left of each spike there are almost no diamonds at all.
 
 ### Exercise 5
 
@@ -256,7 +256,7 @@ diamonds |>
 
 ###
 
-Only 23 diamonds weigh 0.99 carats, while 1,558 weigh 1 carat, and 2,242 more weigh 1.01.
+Only 23 diamonds weigh 0.99 carats, while 1,558 weigh 1 carat.
 Some of these questions can be answered with the data while some will require domain expertise about the data.
 
 ### Exercise 6
@@ -324,7 +324,7 @@ ggplot(diamonds, aes(x = y)) +
 ###
 
 ggplot2 also has `xlim()` and `ylim()` functions that work slightly differently: they throw away the data outside the limits.
-Zooming keeps every diamond, and shows three unusual widths: 7 diamonds at 0 mm, 1 near 32 mm, and 1 near 59 mm.
+Zooming keeps every diamond, and shows three unusual widths: 0, about 32, and about 59 mm.
 
 ### Exercise 8
 
@@ -356,7 +356,7 @@ diamonds |>
 ###
 
 We know that diamonds can't have a width of 0mm, so these values must be incorrect.
-We might also suspect that measurements of 32mm and 59mm are implausible: those diamonds are over an inch long, but don't cost hundreds of thousands of dollars!
+The widths near 32 and 59 mm are suspect too, since a diamond that size would cost far more than these do.
 
 ### Exercise 9
 
@@ -512,6 +512,32 @@ Your caption tells the reader that 10 diamonds are left out, and why, so the plo
 
 ### Exercise 13
 
+Describe what this graphic shows.
+
+```{r}
+#| label: variation-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the width against the length of 53,930 diamonds, with 10 impossible sizes left out. Nearly all the points lie along a straight line from about 4 to 10 mm, so a round diamond is about as wide as it is long.
+
+###
+
+If they have minimal effect on the results, and you can't figure out why they're there, it's reasonable to omit them, and move on.
+However, if they have a substantial effect on your results, you shouldn't drop them without justification.
+
+### Exercise 14
+
 Commit `analysis.qmd` with the message below, and push.
 
 ```default
@@ -521,7 +547,7 @@ Plot the width and length of diamonds
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: variation-13
+#| label: variation-14
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Plot the width and length of diamonds In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -541,7 +567,6 @@ learnr2::question(
 ###
 
 Sometimes outliers are data entry errors, sometimes they are simply values at the extremes that happened to be observed in this data collection, and other times they suggest important new discoveries.
-The depth `z` has 20 zeros of its own, which a histogram of `z` would reveal in the same way.
 
 ## Covariation
 
@@ -612,16 +637,41 @@ ggplot(diamonds, aes(x = price, y = after_stat(density))) +
 ###
 
 Instead of displaying count, we'll display the **density**, which is the count standardized so that the area under each frequency polygon is one.
-There's something rather surprising about this plot - it appears that fair diamonds (the lowest quality) have the highest average price!
+The Fair line peaks further to the right than the others, so the worst-cut diamonds seem to cost the most.
 
 ### Exercise 3
+
+In your own words, what is density?
+
+```{r}
+#| label: covariation-3
+#| echo: false
+learnr2::question(
+  "In your own words, what is density?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+Density rescales the count of each group so that the area under its line is one. It lets you compare the shapes of groups whose counts differ a lot, such as the Ideal and Fair diamonds.
+
+###
+
+Note that ggplot2 uses an ordered color scale for `cut` because it's defined as an ordered factor variable in the data.
+
+### Exercise 4
 
 Replace the frequency polygons with a box plot of price for each cut. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: covariation-3
+#| label: covariation-4
 #| echo: false
 learnr2::question(
   "Replace the frequency polygons with a box plot of price for each cut. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -635,7 +685,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: covariation-3-answer
+#| label: covariation-4-answer
 #| echo: true
 #| fig-alt: "Side-by-side box plots of price for Fair, Good, Very Good, Premium, and Ideal diamonds. Every box is skewed toward high prices, with many outliers above it. The medians are close, with Ideal's the lowest and Fair's the highest."
 ggplot(diamonds, aes(x = cut, y = price)) +
@@ -647,14 +697,14 @@ ggplot(diamonds, aes(x = cut, y = price)) +
 We see much less information about the distribution, but the boxplots are much more compact so we can more easily compare them (and fit more on one plot).
 The median Fair diamond costs \$3,282, and the median Ideal diamond only \$1,810, so the best cut is the cheapest.
 
-### Exercise 4
+### Exercise 5
 
 Replace the code in that chunk so that it counts the diamonds with each combination of color and cut. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: covariation-4
+#| label: covariation-5
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk so that it counts the diamonds with each combination of color and cut. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -666,7 +716,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: covariation-4-answer
+#| label: covariation-5-answer
 #| echo: true
 diamonds |>
   count(color, cut)
@@ -675,16 +725,16 @@ diamonds |>
 ###
 
 To visualize the covariation between categorical variables, you'll need to count the number of observations for each combination of levels of these categorical variables.
-Seven colors, from D (best) to J (worst), and five cuts make 35 combinations, and the tibble shows the first 10.
+Seven colors, from D (best) to J (worst), and five cuts make 35 combinations.
 
-### Exercise 5
+### Exercise 6
 
 Turn those counts into a plot with color on the x-axis and cut on the y-axis, with one tile for each combination, filled by its count. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: covariation-5
+#| label: covariation-6
 #| echo: false
 learnr2::question(
   "Turn those counts into a plot with color on the x-axis and cut on the y-axis, with one tile for each combination, filled by its count. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -698,7 +748,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: covariation-5-answer
+#| label: covariation-6-answer
 #| echo: true
 #| fig-alt: "Tile plot of cut, on the y-axis, against color, from D to J, on the x-axis, with each tile shaded by its count of diamonds. The Ideal row is the lightest, with its brightest tile at color G, and the Fair row is dark all the way across."
 diamonds |>
@@ -709,17 +759,16 @@ diamonds |>
 
 ###
 
-If the categorical variables are unordered, you might want to use the seriation package to simultaneously reorder the rows and columns in order to more clearly reveal interesting patterns.
 The brightest tile is the 4,884 Ideal diamonds of color G, and the darkest is the 119 Fair diamonds of color J.
 
-### Exercise 6
+### Exercise 7
 
 Replace the code in that chunk with a scatterplot of price against carat for the diamonds smaller than 3 carats. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: covariation-6
+#| label: covariation-7
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk with a scatterplot of price against carat for the diamonds smaller than 3 carats. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -733,7 +782,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: covariation-6-answer
+#| label: covariation-7-answer
 #| echo: true
 #| fig-alt: "Scatterplot of price against carat for diamonds smaller than 3 carats. Price rises steeply with carat, along a curve that bends upward, and the points pile up into a solid black mass."
 diamonds |>
@@ -747,17 +796,17 @@ diamonds |>
 For example, you can see a positive relationship between the carat size and price of a diamond: diamonds with more carats have a higher price.
 The relationship is exponential.
 
-### Exercise 7
+### Exercise 8
 
-Make the points almost transparent, with an alpha of 1/100, so that only the places where many diamonds overlap look dark. Render.
+Make the points nearly transparent, so that only the places where many diamonds overlap look dark. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: covariation-7
+#| label: covariation-8
 #| echo: false
 learnr2::question(
-  "Make the points almost transparent, with an alpha of 1/100, so that only the places where many diamonds overlap look dark. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Make the points nearly transparent, so that only the places where many diamonds overlap look dark. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -768,7 +817,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: covariation-7-answer
+#| label: covariation-8-answer
 #| echo: true
 #| fig-alt: "Scatterplot of price against carat for diamonds smaller than 3 carats, with nearly transparent points. Dark vertical stripes appear at round weights such as 1, 1.5, and 2 carats, and the darkest region is at small, cheap diamonds."
 diamonds |>
@@ -779,17 +828,17 @@ diamonds |>
 
 ###
 
-Scatterplots become less useful as the size of your dataset grows, because points begin to overplot, and pile up into areas of uniform black, making it hard to judge differences in the density of the data across the 2-dimensional space as well as making it hard to spot the trend.
+Transparency fixes overplotting, where so many points pile up that the plot turns solid black.
 The dark vertical stripes at 1, 1.5, and 2 carats are the same spikes that the histogram of `carat` showed.
 
-### Exercise 8
+### Exercise 9
 
 Replace the points with a grid of rectangular bins, each filled by the number of diamonds in it. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: covariation-8
+#| label: covariation-9
 #| echo: false
 learnr2::question(
   "Replace the points with a grid of rectangular bins, each filled by the number of diamonds in it. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -803,7 +852,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: covariation-8-answer
+#| label: covariation-9-answer
 #| echo: true
 #| fig-alt: "Binned plot of price against carat for diamonds smaller than 3 carats, with rectangular bins shaded by their count of diamonds. The lightest bins, holding the most diamonds, are at low carats and low prices."
 diamonds |>
@@ -817,14 +866,14 @@ diamonds |>
 `geom_bin2d()` and `geom_hex()` divide the coordinate plane into 2d bins and then use a fill color to display how many points fall into each bin.
 You will need to install the hexbin package to use `geom_hex()`.
 
-### Exercise 9
+### Exercise 10
 
 Replace the bins with box plots of price, one for each range of carat 0.1 carats wide. Add `#| warning: false` to the chunk, to hide the warning that ggplot2 had to guess the plot's orientation. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: covariation-9
+#| label: covariation-10
 #| echo: false
 learnr2::question(
   "Replace the bins with box plots of price, one for each range of carat 0.1 carats wide. Add #| warning: false to the chunk, to hide the warning that ggplot2 had to guess the plot's orientation. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -838,7 +887,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: covariation-9-answer
+#| label: covariation-10-answer
 #| echo: true
 #| fig-alt: "Side-by-side box plots of price, one for each range of carat 0.1 carats wide, for diamonds smaller than 3 carats. The median price climbs steadily from about 500 dollars for the smallest diamonds to about 15,000 dollars at 2 carats, then levels off."
 #| warning: false
@@ -851,16 +900,16 @@ diamonds |>
 ###
 
 `cut_width(x, width)`, as used above, divides `x` into bins of width `width`.
-The median price climbs from \$504 for the smallest diamonds to \$5,000 at 1 carat and \$15,067 at 2 carats.
+The median price climbs from \$504 for the smallest diamonds to \$15,067 at 2 carats.
 
-### Exercise 10
+### Exercise 11
 
 Replace the code in that chunk with a table of the median carat and the median price of the diamonds of each cut. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: covariation-10
+#| label: covariation-11
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk with a table of the median carat and the median price of the diamonds of each cut. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -872,7 +921,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: covariation-10-answer
+#| label: covariation-11-answer
 #| echo: true
 #| warning: false
 diamonds |>
@@ -888,17 +937,17 @@ diamonds |>
 The median Fair diamond weighs 1 carat, nearly twice the 0.54 carats of the median Ideal diamond, so Fair diamonds cost more because they are bigger.
 It's hard to understand the relationship between cut and price, because cut and carat, and carat and price are tightly related.
 
-### Exercise 11
+### Exercise 12
 
-Remove the effect of weight on price. Fit a linear model that predicts the log of price from the log of carat, for all the diamonds, and exponentiate its residuals to put them back on the scale of price. Replace the table with a scatterplot of those exponentiated residuals against carat. Render.
+Remove the effect of weight on price. Fit a model of log price on log carat for all the diamonds, and plot each diamond's residual, put back on the scale of price, against carat. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: covariation-11
+#| label: covariation-12
 #| echo: false
 learnr2::question(
-  "Remove the effect of weight on price. Fit a linear model that predicts the log of price from the log of carat, for all the diamonds, and exponentiate its residuals to put them back on the scale of price. Replace the table with a scatterplot of those exponentiated residuals against carat. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Remove the effect of weight on price. Fit a model of log price on log carat for all the diamonds, and plot each diamond's residual, put back on the scale of price, against carat. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -909,7 +958,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: covariation-11-answer
+#| label: covariation-12-answer
 #| echo: true
 #| fig-alt: "Scatterplot of the exponentiated residual, from 0 to about 4, against carat, from 0 to 5. Most points cluster at low carats with residuals near 1, and the residuals of the largest diamonds fall below 1."
 #| warning: false
@@ -924,17 +973,17 @@ diamonds |>
 The residuals give us a view of the price of the diamond, once the effect of carat has been removed.
 A value of 1 means that a diamond costs what a typical diamond of its weight costs, and a value of 2 means that it costs twice as much.
 
-### Exercise 12
+### Exercise 13
 
-Replace the scatterplot with a box plot of those exponentiated residuals for each cut. Render.
+Replace the scatterplot with a box plot of those residuals for each cut. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: covariation-12
+#| label: covariation-13
 #| echo: false
 learnr2::question(
-  "Replace the scatterplot with a box plot of those exponentiated residuals for each cut. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the scatterplot with a box plot of those residuals for each cut. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -945,7 +994,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: covariation-12-answer
+#| label: covariation-13-answer
 #| echo: true
 #| fig-alt: "Side-by-side box plots of the exponentiated residual for Fair, Good, Very Good, Premium, and Ideal diamonds. The medians rise from below 1 for Fair to just above 1 for Ideal, and every box has many outliers above it."
 #| warning: false
@@ -960,14 +1009,14 @@ diamonds |>
 Once you've removed the strong relationship between carat and price, you can see what you expect in the relationship between cut and price: relative to their size, better quality diamonds are more expensive.
 The median residual rises from 0.80 for Fair diamonds to 1.06 for Ideal ones.
 
-### Exercise 13
+### Exercise 14
 
 Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the residuals as percentages, and give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: covariation-13
+#| label: covariation-14
 #| echo: false
 learnr2::question(
   "Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the residuals as percentages, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -981,7 +1030,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: covariation-13-answer
+#| label: covariation-14-answer
 #| echo: true
 #| fig-alt: "Side-by-side box plots of price as a percentage of the typical price of a diamond of the same weight, for Fair, Good, Very Good, Premium, and Ideal diamonds. The medians rise from 80% for Fair to 106% for Ideal: for their weight, better cut diamonds cost more."
 #| warning: false
@@ -1004,6 +1053,32 @@ diamonds |>
 
 Models are a tool for extracting patterns out of data.
 Here the model shows that a Fair diamond costs 80% of the typical price for its weight and an Ideal diamond 106%, which reverses the paradox of the box plot of raw prices.
+
+### Exercise 15
+
+Describe what this graphic shows.
+
+```{r}
+#| label: covariation-15
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the price of each diamond as a percentage of the typical price for a diamond of its weight, for each cut. The medians rise from 80% for Fair to 106% for Ideal, so for their weight, better cut diamonds cost more.
+
+###
+
+If you think of variation as a phenomenon that creates uncertainty, covariation is a phenomenon that reduces it.
+If two variables covary, you can use the values of one variable to make better predictions about the values of the second.
 
 ## Summary
 

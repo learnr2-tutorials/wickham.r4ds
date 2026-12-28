@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 6: Workflow: scripts and projects](https://r4ds.hadley.nz/workflow-scripts.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn to treat `analysis.qmd` as your script, the lasting record of your work, to keep an analysis's data, code, and figures together in one project directory, and to point to files with relative paths.
+This tutorial covers [Chapter 6: Workflow: scripts and projects](https://r4ds.hadley.nz/workflow-scripts.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn to treat `analysis.qmd` as your script, the lasting record of your work, to keep an analysis's data, code, and figures together in one project directory, and to point to files with relative paths. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -160,8 +160,8 @@ not_cancelled
 
 ###
 
-`not_cancelled` has 327,346 flights, 9,430 fewer than `flights`.
-The 8,255 flights with no departure delay never left, and the other 1,175 left but have no arrival delay.
+`not_cancelled` has 9,430 fewer flights than `flights`.
+Most of those, 8,255, never left, and the others left but have no arrival delay.
 
 ### Exercise 3
 
@@ -218,7 +218,7 @@ The chunk that makes `not_cancelled` works in the R Terminal only after the chun
 
 ### Exercise 5
 
-Replace the line that prints `not_cancelled` with code that computes, from `not_cancelled`, the average departure delay on each day of 2013, in a column named `mean`. Render.
+Replace the line that prints `not_cancelled` with code that computes, from `not_cancelled`, the average departure delay on each day of 2013. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -226,7 +226,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: scripts-5
 #| echo: false
 learnr2::question(
-  "Replace the line that prints not_cancelled with code that computes, from not_cancelled, the average departure delay on each day of 2013, in a column named mean. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the line that prints not_cancelled with code that computes, from not_cancelled, the average departure delay on each day of 2013. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -281,7 +281,7 @@ not_cancelled |>
 ###
 
 March 8 was the worst day of 2013, when the flights that left were 83.6 minutes late on average.
-July 1 came next, at 56.2 minutes, and five of the top ten days fall in June or July.
+Five of the top ten days fall in June or July.
 
 ### Exercise 7
 
@@ -355,7 +355,7 @@ Neither day comes near the top of the delay table, because `not_cancelled` leave
 
 ### Exercise 9
 
-Replace the code in that chunk so that it makes one row for each day, from `flights`, with two columns: `cancelled`, the share of that day's flights that were cancelled, and `delay`, the average departure delay of the flights that left. Put the day with the highest share cancelled first. Render.
+Replace the code in that chunk so that, for each day, it computes from `flights` the share of flights that were cancelled and the average departure delay of the flights that left. Put the day with the highest share cancelled first. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -363,7 +363,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: scripts-9
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it makes one row for each day, from flights, with two columns: cancelled, the share of that day's flights that were cancelled, and delay, the average departure delay of the flights that left. Put the day with the highest share cancelled first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that, for each day, it computes from flights the share of flights that were cancelled and the average departure delay of the flights that left. Put the day with the highest share cancelled first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -386,7 +386,6 @@ flights |>
 ###
 
 The share runs as high as 0.575, on February 9, but on the median day it was 0.007, fewer than 1 flight in 100.
-Only 17 of the 365 days lost more than a tenth of their flights.
 
 ### Exercise 10
 
@@ -425,7 +424,7 @@ flights |>
 ###
 
 Days with more cancellations tend to have longer delays among the flights that did leave.
-The two points at the far right, February 8 and 9, break that pattern: the blizzard grounded flights rather than delaying them.
+The two points at the far right, February 8 and 9, break that pattern, because the blizzard grounded flights rather than delaying them.
 
 ### Exercise 11
 
@@ -477,6 +476,31 @@ Doing this regularly is a great way to ensure that you've captured all the impor
 
 ### Exercise 12
 
+Describe what this graphic shows.
+
+```{r}
+#| label: scripts-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic plots each day's average departure delay against the percentage of its flights that were cancelled. Days with more cancellations had longer delays, but the two days of the February blizzard cancelled half the flights instead.
+
+###
+
+Each point uses all of a day's flights, the cancelled ones for its share and the ones that left for its average delay.
+
+### Exercise 13
+
 Commit `analysis.qmd` with the message below, and push.
 
 ```default
@@ -486,7 +510,7 @@ Plot cancellations and delays by day
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: scripts-12
+#| label: scripts-13
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Plot cancellations and delays by day In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -752,12 +776,37 @@ You should **never** use absolute paths in your scripts, because they hinder sha
 
 ### Exercise 9
 
+In your own words, what is the difference between a relative path and an absolute path?
+
+```{r}
+#| label: projects-9
+#| echo: false
+learnr2::question(
+  "In your own words, what is the difference between a relative path and an absolute path?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A relative path, such as `data/diamonds.csv`, is relative to the working directory, the project's home. An absolute path points to the same place whatever the working directory, so it will not work on anyone else's computer.
+
+###
+
+This is why relative paths are important: they'll work regardless of where the R project folder ends up.
+
+### Exercise 10
+
 Start a new chunk that reads `data/diamonds.csv` and prints it, without the message about column types. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: projects-9
+#| label: projects-10
 #| echo: false
 learnr2::question(
   "Start a new chunk that reads data/diamonds.csv and prints it, without the message about column types. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -776,24 +825,24 @@ write_csv(diamonds, "data/diamonds.csv")
 ```
 
 ```{r}
-#| label: projects-9-answer
+#| label: projects-10-answer
 #| echo: true
 read_csv("data/diamonds.csv", show_col_types = FALSE)
 ```
 
 ###
 
-The file kept every value but not every type: `cut`, `color`, and `clarity` came back as characters, `<chr>`, not ordered factors, and `price` as a double, `<dbl>`, not an integer.
+The file kept every value but not every type, so `cut`, `color`, and `clarity` came back as characters, `<chr>`, not ordered factors.
 A CSV file stores only text, so **[readr](https://readr.tidyverse.org/)** has to guess each column's type when it reads the file back.
 
-### Exercise 10
+### Exercise 11
 
 Replace the code in that chunk with a scatterplot of price against carat, made from `data/diamonds.csv`. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: projects-10
+#| label: projects-11
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk with a scatterplot of price against carat, made from data/diamonds.csv. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -807,7 +856,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: projects-10-answer
+#| label: projects-11-answer
 #| echo: true
 #| fig-alt: "Scatterplot of price against carat for 53,940 diamonds. The points overlap into a solid black mass that rises steeply from the lower left, with a few scattered points beyond 3 carats."
 read_csv("data/diamonds.csv", show_col_types = FALSE) |>
@@ -820,14 +869,14 @@ read_csv("data/diamonds.csv", show_col_types = FALSE) |>
 With 53,940 diamonds, the points pile on top of one another, so a solid black region cannot show whether it holds ten diamonds or ten thousand.
 Price climbs steeply with carat, but the plot hides where most of the diamonds are.
 
-### Exercise 11
+### Exercise 12
 
 Replace the points with hexagons, each colored by the number of diamonds inside it. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: projects-11
+#| label: projects-12
 #| echo: false
 learnr2::question(
   "Replace the points with hexagons, each colored by the number of diamonds inside it. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -841,7 +890,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: projects-11-answer
+#| label: projects-12-answer
 #| echo: true
 #| fig-alt: "Hexagon plot of price against carat, with each hexagon colored by the number of diamonds in it, from dark blue for few to light blue for more than 5,000. The lightest hexagons sit at the lower left, below 0.5 carat and 2,000 dollars, while dark hexagons spread up to 5 carats and above 15,000 dollars."
 read_csv("data/diamonds.csv", show_col_types = FALSE) |>
@@ -854,17 +903,17 @@ read_csv("data/diamonds.csv", show_col_types = FALSE) |>
 The two lightest hexagons, with more than 5,000 diamonds each, sit near 0.3 carat and between \$500 and \$1,000.
 This is the plot the chapter's own script, `diamonds.R`, draws from `diamonds`.
 
-### Exercise 12
+### Exercise 13
 
-Improve the plot. Show the prices in dollars. Add a title, axis labels with units, a legend titled "Diamonds", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Show the prices in dollars. Add a title, axis labels with units, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: projects-12
+#| label: projects-13
 #| echo: false
 learnr2::question(
-  "Improve the plot. Show the prices in dollars. Add a title, axis labels with units, a legend titled \"Diamonds\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Show the prices in dollars. Add a title, axis labels with units, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -875,7 +924,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: projects-12-answer
+#| label: projects-13-answer
 #| echo: true
 #| fig-alt: "Hexagon plot of price, in dollars, against weight, in carats, with each hexagon colored by the number of diamonds in it. Heavier diamonds cost more, and the hexagons holding the most diamonds sit below 1 carat."
 read_csv("data/diamonds.csv", show_col_types = FALSE) |>
@@ -902,17 +951,42 @@ if (length(list.files("data")) == 0) unlink("data", recursive = TRUE)
 
 ###
 
-Of the 53,940 diamonds, 34,880 weigh less than 1 carat, and their median price is \$1,188.
-The median price of the 19,060 diamonds of 1 carat or more is \$6,844.
+The diamonds that weigh less than 1 carat have a median price of \$1,188.
+Those of 1 carat or more have a median price of \$6,844.
 
-### Exercise 13
+### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: projects-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic plots the price of each diamond against its weight in carats, with each hexagon colored by the number of diamonds in it. Heavier diamonds cost more, and most diamonds weigh less than 1 carat.
+
+###
+
+The data file, `data/diamonds.csv`, and the code that plots it now sit together in one project, your repo.
+
+### Exercise 15
 
 Add a line to the chunk that saves the plot as `diamonds.png` at the top level of the repo. Render.
 
 In the bash Terminal, run `ls`. CP/CR.
 
 ```{r}
-#| label: projects-13
+#| label: projects-15
 #| echo: false
 learnr2::question(
   "Add a line to the chunk that saves the plot as diamonds.png at the top level of the repo. Render. In the bash Terminal, run ls. CP/CR.",

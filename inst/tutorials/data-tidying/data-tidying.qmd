@@ -28,7 +28,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 5: Data tidying](https://r4ds.hadley.nz/data-tidy.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn what makes a dataset tidy, and how **[tidyr](https://tidyr.tidyverse.org/)** reshapes data by pivoting it longer, when values are stored in column names, and wider, when one observation is spread across several rows.
+This tutorial covers [Chapter 5: Data tidying](https://r4ds.hadley.nz/data-tidy.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn what makes a dataset tidy, and how **[tidyr](https://tidyr.tidyverse.org/)** reshapes data by pivoting it longer, when values are stored in column names, and wider, when one observation is spread across several rows. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -130,11 +130,7 @@ table1
 
 ![](images/fig-tidy-structure.png){width=90% fig-alt="Three copies of table1, with columns country, year, cases, and population. In the first, a vertical arrow runs down each column, labeled variables. In the second, a horizontal arrow runs across each row, labeled observations. In the third, a circle marks each cell, labeled values."}
 
-There are three interrelated rules that make a dataset tidy:
-
-1.  Each variable is a column; each column is a variable.
-2.  Each observation is a row; each row is an observation.
-3.  Each value is a cell; each cell is a single value.
+A dataset is tidy when it follows three rules: each variable is a column, each observation is a row, and each value is a cell.
 
 ### Exercise 2
 
@@ -162,7 +158,7 @@ table2
 
 ###
 
-`table2` has 12 rows, two for each country in each year: one holds the cases and the other the population, as the `type` column says.
+`table2` has two rows for each country in each year, one for the cases and one for the population.
 So one observation, a country in a year, is spread across two rows, which breaks the second rule.
 
 ### Exercise 3
@@ -196,12 +192,37 @@ These are all representations of the same underlying data, but they are not equa
 
 ### Exercise 4
 
+In your own words, what makes a dataset tidy?
+
+```{r}
+#| label: tidy-data-and-lengthening-4
+#| echo: false
+learnr2::question(
+  "In your own words, what makes a dataset tidy?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A dataset is tidy when each variable is a column, each observation is a row, and each value is a cell. Only `table1` follows all three rules.
+
+###
+
+If you have a consistent data structure, it's easier to learn the tools that work with it because they have an underlying uniformity.
+
+### Exercise 5
+
 Replace the code in that chunk with one that adds to `table1` a column of tuberculosis cases per 10,000 people. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: tidy-data-and-lengthening-4
+#| label: tidy-data-and-lengthening-5
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk with one that adds to table1 a column of tuberculosis cases per 10,000 people. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -213,7 +234,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: tidy-data-and-lengthening-4-answer
+#| label: tidy-data-and-lengthening-5-answer
 #| echo: true
 table1 |>
   mutate(rate = cases / population * 10000)
@@ -222,16 +243,16 @@ table1 |>
 ###
 
 There's a specific advantage to placing variables in columns because it allows R's vectorized nature to shine.
-Brazil's rate more than doubled, from 2.19 to 4.61 cases per 10,000 people, while China's stayed at 1.67.
+Brazil's rate more than doubled, from 2.19 to 4.61 cases per 10,000 people.
 
-### Exercise 5
+### Exercise 6
 
 Replace the code in that chunk so that it prints `billboard`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: tidy-data-and-lengthening-5
+#| label: tidy-data-and-lengthening-6
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk so that it prints billboard. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -243,7 +264,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: tidy-data-and-lengthening-5-answer
+#| label: tidy-data-and-lengthening-6-answer
 #| echo: true
 billboard
 ```
@@ -253,45 +274,9 @@ billboard
 In this dataset, each observation is a song.
 Here, the column names are one variable (the `week`) and the cell values are another (the `rank`).
 
-### Exercise 6
-
-Reshape `billboard` so that each row is one song in one week, with a `week` column for the week and a `rank` column for the song's rank. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
-
-```{r}
-#| label: tidy-data-and-lengthening-6
-#| echo: false
-learnr2::question(
-  "Reshape billboard so that each row is one song in one week, with a week column for the week and a rank column for the song's rank. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{r}
-#| label: tidy-data-and-lengthening-6-answer
-#| echo: true
-billboard |>
-  pivot_longer(
-    cols = starts_with("wk"),
-    names_to = "week",
-    values_to = "rank"
-  )
-```
-
-###
-
-![](images/fig-pivot-names.png){width=90% fig-alt="Diagram of a table with columns id, bp1, and bp2 and three rows, A, B, and C, reshaped into a table with columns id, measurement, and value and six rows. The column names bp1 and bp2, shaded in two colors, become the values of the new measurement column, each repeated once for each of A, B, and C."}
-
-The column names of pivoted columns become values in a new column.
-Here the 76 names `wk1` to `wk76` became the values of `week`, repeated for each of the 317 songs, which makes 317 × 76 = 24,092 rows.
-
 ### Exercise 7
 
-The first song, 2 Pac's "Baby Don't Cry", has no rank from week 8 on. Drop the rows that have no rank. Render.
+Reshape `billboard` so that each row holds one song's `rank` in one `week`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -299,7 +284,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: tidy-data-and-lengthening-7
 #| echo: false
 learnr2::question(
-  "The first song, 2 Pac's \"Baby Don't Cry\", has no rank from week 8 on. Drop the rows that have no rank. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Reshape billboard so that each row holds one song's rank in one week. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -314,6 +299,42 @@ billboard |>
   pivot_longer(
     cols = starts_with("wk"),
     names_to = "week",
+    values_to = "rank"
+  )
+```
+
+###
+
+![](images/fig-pivot-names.png){width=90% fig-alt="Diagram of a table with columns id, bp1, and bp2 and three rows, A, B, and C, reshaped into a table with columns id, measurement, and value and six rows. The column names bp1 and bp2, shaded in two colors, become the values of the new measurement column, each repeated once for each of A, B, and C."}
+
+The column names of pivoted columns become values in a new column.
+Here the 76 columns `wk1` to `wk76` became the values of `week`, which makes 24,092 rows.
+
+### Exercise 8
+
+The first song, 2 Pac's "Baby Don't Cry", has no rank from week 8 on. Drop the rows that have no rank. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: tidy-data-and-lengthening-8
+#| echo: false
+learnr2::question(
+  "The first song, 2 Pac's \"Baby Don't Cry\", has no rank from week 8 on. Drop the rows that have no rank. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: tidy-data-and-lengthening-8-answer
+#| echo: true
+billboard |>
+  pivot_longer(
+    cols = starts_with("wk"),
+    names_to = "week",
     values_to = "rank",
     values_drop_na = TRUE
   )
@@ -322,16 +343,16 @@ billboard |>
 ###
 
 The number of rows is now much lower, indicating that many rows with `NA`s were dropped.
-Only 5,307 of the 24,092 rows hold a rank, and "Baby Don't Cry" now has 7, one for each week it spent in the top 100.
+Only 5,307 of the 24,092 rows hold a rank.
 
-### Exercise 8
+### Exercise 9
 
 The `week` column holds text, such as `"wk1"`. Turn it into a number, such as `1`. Save the result as `billboard_longer`, and print it. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: tidy-data-and-lengthening-8
+#| label: tidy-data-and-lengthening-9
 #| echo: false
 learnr2::question(
   "The week column holds text, such as \"wk1\". Turn it into a number, such as 1. Save the result as billboard_longer, and print it. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -343,7 +364,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: tidy-data-and-lengthening-8-answer
+#| label: tidy-data-and-lengthening-9-answer
 #| echo: true
 billboard_longer <- billboard |>
   pivot_longer(
@@ -359,16 +380,16 @@ billboard_longer
 ###
 
 `parse_number()` is a handy function that will extract the first number from a string, ignoring all other text.
-Now that we have all the week numbers in one variable and all the rank values in another, we're in a good position to visualize how song ranks vary over time.
+As text, `"wk10"` sorts before `"wk2"`, but as numbers the weeks fall in order.
 
-### Exercise 9
+### Exercise 10
 
 Start a new chunk that counts the number of weeks each song spent in the top 100, with the longest first. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: tidy-data-and-lengthening-9
+#| label: tidy-data-and-lengthening-10
 #| echo: false
 learnr2::question(
   "Start a new chunk that counts the number of weeks each song spent in the top 100, with the longest first. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -380,7 +401,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: tidy-data-and-lengthening-9-answer
+#| label: tidy-data-and-lengthening-10-answer
 #| echo: true
 billboard_longer |>
   count(artist, track, name = "weeks", sort = TRUE)
@@ -389,16 +410,16 @@ billboard_longer |>
 ###
 
 The song will be included as long as it was in the top 100 at some point in 2000, and is tracked for up to 72 weeks after it appears.
-Creed's "Higher" spent the most weeks in the top 100, 57, and only 10 of the 317 songs lasted more than 33 weeks.
+Creed's "Higher" lasted longest, at 57 weeks.
 
-### Exercise 10
+### Exercise 11
 
 Replace the code in that chunk with a histogram of the number of weeks each song spent in the top 100, with one bar for each number of weeks. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: tidy-data-and-lengthening-10
+#| label: tidy-data-and-lengthening-11
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk with a histogram of the number of weeks each song spent in the top 100, with one bar for each number of weeks. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -412,7 +433,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: tidy-data-and-lengthening-10-answer
+#| label: tidy-data-and-lengthening-11-answer
 #| echo: true
 #| fig-alt: "Histogram of the number of weeks each song spent in the top 100, from 1 to 57. Every bar is 14 songs or fewer, except the bar at 20 weeks, which towers over the rest at 82 songs."
 billboard_longer |>
@@ -424,16 +445,16 @@ billboard_longer |>
 ###
 
 82 of the 317 songs, more than a quarter, left the top 100 after exactly 20 weeks.
-No other number of weeks has more than 14 songs, so something happens to songs in their 20th week.
+No other number of weeks comes close.
 
-### Exercise 11
+### Exercise 12
 
 Replace the histogram with a line plot of each song's rank against its week on the chart, with one partly transparent line for each song and rank 1 at the top. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: tidy-data-and-lengthening-11
+#| label: tidy-data-and-lengthening-12
 #| echo: false
 learnr2::question(
   "Replace the histogram with a line plot of each song's rank against its week on the chart, with one partly transparent line for each song and rank 1 at the top. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -447,7 +468,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: tidy-data-and-lengthening-11-answer
+#| label: tidy-data-and-lengthening-12-answer
 #| echo: true
 #| fig-alt: "Line plot of rank, with 1 at the top, against week, from 1 to 65, with one gray line per song. Most lines enter near the bottom, climb, and fall again. After week 20, almost no line is below rank 50."
 billboard_longer |>
@@ -459,16 +480,16 @@ billboard_longer |>
 ###
 
 We can see that very few songs stay in the top 100 for more than 20 weeks.
-Our lines group by artist and track together, because Donell Jones and Shade Sheist each have a song called "Where I Wanna Be", and grouping by track alone would join them into one line.
+Our lines group by artist and track together, because two artists each have a song called "Where I Wanna Be".
 
-### Exercise 12
+### Exercise 13
 
 Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Mark week 20 with a dashed vertical line, and give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: tidy-data-and-lengthening-12
+#| label: tidy-data-and-lengthening-13
 #| echo: false
 learnr2::question(
   "Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Mark week 20 with a dashed vertical line, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -482,7 +503,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: tidy-data-and-lengthening-12-answer
+#| label: tidy-data-and-lengthening-13-answer
 #| echo: true
 #| fig-alt: "Line plot of the weekly rank of each Billboard top 100 song of 2000, with rank 1 at the top, against weeks on the chart, with a dashed vertical line at week 20. To the right of the line, almost every song ranks better than 50: songs ranked below 50 leave the chart after 20 weeks."
 billboard_longer |>
@@ -503,9 +524,33 @@ billboard_longer |>
 ###
 
 The pattern is Billboard's rule for "recurrent" songs, which removes a song from the Hot 100 once it has spent 20 weeks on the chart and ranks below 50.
-After week 20, only 17 of the 577 weekly ranks are below 50, so the songs that stay are the ones still near the top.
 
-### Exercise 13
+### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: tidy-data-and-lengthening-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the weekly rank of each Billboard top 100 song of 2000 against its weeks on the chart. Most songs climb and then fall, and songs ranked below 50 leave the chart after 20 weeks.
+
+###
+
+The songs that stay on the chart past week 20 are the ones still near the top, and only 17 of their weekly ranks are below 50.
+
+### Exercise 15
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -516,7 +561,7 @@ Tidy the Billboard chart and plot its ranks
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: tidy-data-and-lengthening-13
+#| label: tidy-data-and-lengthening-15
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Tidy the Billboard chart and plot its ranks In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -536,12 +581,12 @@ a17f3d9 Create analysis.qmd
 ###
 
 Data is often organized to facilitate some goal other than analysis.
-A chart with one column for each week is easy to read by eye, one song per row, but the tidy version, with one row for each song in each week, is what made the counts and the plot easy.
+A chart with one column for each week is easy to read by eye, but the tidy version, with one row for each song in each week, made the counts and the plot easy.
 
 ## Many variables and widening
 
 A more challenging situation occurs when you have multiple pieces of information crammed into the column names, and you would like to store these in separate new variables.
-This topic tidies the World Health Organization's tuberculosis counts, widens a summary of them into a table that a person can read, and finds out why the recorded cases jump in 1995.
+This topic tidies the World Health Organization's tuberculosis counts and finds out why the recorded cases jump in 1995.
 
 ### Exercise 1
 
@@ -616,11 +661,11 @@ Description:
 ###
 
 Each column name is made up of three pieces separated by `_`.
-The first piece, `sp`/`rel`/`ep`, describes the method used for the diagnosis, the second piece, `m`/`f` is the `gender` (coded as a binary variable in this dataset), and the third piece, `014`/`1524`/`2534`/`3544`/`4554`/`5564`/`65` is the `age` range (`014` represents 0-14, for example).
+The pieces are the method of diagnosis, the gender, and the age range, so `sp_m_014` counts positive pulmonary smears in males aged 0 to 14.
 
 ### Exercise 3
 
-Replace the code in that chunk so that it reshapes `who2` with one row for each count, a `group` column holding the name of the column the count came from, such as `sp_m_014`, and a `count` column. Render.
+Reshape `who2` so that each row holds one `count`, with the name of the column it came from, such as `sp_m_014`, in a `group` column. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -628,7 +673,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: many-variables-and-widening-3
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it reshapes who2 with one row for each count, a group column holding the name of the column the count came from, such as sp_m_014, and a count column. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Reshape who2 so that each row holds one count, with the name of the column it came from, such as sp_m_014, in a group column. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -723,8 +768,8 @@ who2_longer
 
 ###
 
-So in this case we have six pieces of information recorded in `who2`: the country and the year (already columns); the method of diagnosis, the gender category, and the age range category (contained in the other column names); and the count of patients in that category (cell values).
-Only 76,046 of the 405,440 rows, about 19%, hold a count, and Afghanistan's first is in 1997.
+Only 76,046 of the 405,440 rows hold a count.
+Each row now has six pieces of information, one in each column: a country, a year, a method of diagnosis, a gender, an age range, and a count.
 
 ### Exercise 6
 
@@ -823,8 +868,8 @@ who2_longer |>
 
 ###
 
-The number of countries jumps from 4 in 1994 to 134 in 1995, and passes 200 in 2010.
-Before 1995, the only countries with counts are Canada, the Cook Islands, Fiji, and Mongolia.
+The number of countries jumps from 4 to 134 in 1995.
+Before then, the only countries with counts are Canada, the Cook Islands, Fiji, and Mongolia.
 
 ### Exercise 9
 
@@ -855,8 +900,8 @@ who2_longer |>
 
 ###
 
-The table has 47 rows, not 19 years times 4 methods, 76, because a year has a row only for the methods it recorded.
-From 1995 to 1998 only `sp` appears, and `sn` and `ep` join in 1999 with a few hundred cases each.
+The table has 47 rows, not 76, because a year has a row only for the methods it recorded.
+In the first four years, only `sp` appears.
 
 ### Exercise 10
 
@@ -890,7 +935,7 @@ who2_longer |>
 ###
 
 By default, the rows in the output are determined by all the variables that aren't going into the new names or values.
-Here that is `year`, and the `NA`s show the gaps: `sn` and `ep` jump to hundreds of thousands of cases in 2006, and in 2013 only `rel` has any.
+Here that is `year`, and each `NA` marks a method that a year did not record.
 
 ### Exercise 11
 
@@ -926,11 +971,10 @@ who2_longer |>
 ###
 
 The plot needs the longer table, with one column of methods to map to the fill, while the wider table was easier for a person to read.
-The bars grow nearly fourfold from 1999 to 2007, from about 1 million cases to 3.8 million, while the number of countries reporting grew only from 158 to 189.
 
 ### Exercise 12
 
-Improve the plot. Add a title, axis labels, a legend titled "Method of diagnosis" with the methods' names from the help page, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the case counts with commas, and give the plot a minimal theme. Render.
+Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Spell out the methods of diagnosis in the legend, and give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -938,7 +982,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: many-variables-and-widening-12
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels, a legend titled \"Method of diagnosis\" with the methods' names from the help page, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the case counts with commas, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Spell out the methods of diagnosis in the legend, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -980,6 +1024,30 @@ who2_longer |>
 ###
 
 A rise in recorded cases can come from more tuberculosis, from more countries reporting, or from counting more methods of diagnosis, and this plot cannot tell them apart.
+
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: many-variables-and-widening-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the new tuberculosis cases the WHO recorded each year from 1995 to 2013, stacked by method of diagnosis. Each method is counted in different years: positive pulmonary smear almost alone until 2005, and relapse alone in 2013.
+
+###
+
 The 2013 bar, 3,220,572 cases all recorded as relapse, shows how much a change in what is counted can change a total.
 
 ## Summary
@@ -1045,7 +1113,6 @@ https://your-github-username.github.io/data-tidying/
 
 ###
 
-So if you're stuck figuring out how to do some computation, consider switching up the organisation of your data; don't be afraid to untidy, transform, and re-tidy as needed!
 In this tutorial, the WHO counts went longer to be summarized and plotted, and wider to be read.
 
 ## Your Answers

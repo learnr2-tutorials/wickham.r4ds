@@ -28,7 +28,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 16: Factors](https://r4ds.hadley.nz/factors.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[forcats](https://forcats.tidyverse.org/)** changes the order and the values of a factor's levels, using the General Social Survey to compare TV watching across religions and party affiliation across years.
+This tutorial covers [Chapter 16: Factors](https://r4ds.hadley.nz/factors.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[forcats](https://forcats.tidyverse.org/)** changes the order and the values of a factor's levels, using the General Social Survey to compare TV watching across religions and party affiliation across years. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -172,7 +172,7 @@ Format:
 ###
 
 The survey has thousands of questions, so in `gss_cat` Hadley selected a handful that will illustrate some common challenges you'll encounter when working with factors.
-Six of its nine columns are factors, marked `<fct>` when the tibble prints, and only `year`, `age`, and `tvhours` are numbers.
+Six of its nine columns are factors, marked `<fct>` when the tibble prints.
 
 ### Exercise 3
 
@@ -332,7 +332,7 @@ gss_cat |>
 
 ###
 
-Protestants, the largest group with 10,846 respondents, watch 3.15 hours of TV a day on average, and Catholics watch 2.96.
+Protestants watch 3.15 hours of TV a day on average.
 The 15 respondents who answered "Don't know" about their religion average 4.62 hours, more than any other group.
 
 ### Exercise 8
@@ -441,7 +441,7 @@ gss_cat |>
 
 ###
 
-Only 8 of these 15 respondents answered the TV question, and one of them says 24 hours a day.
+Only 8 of these respondents answered the TV question, and one of them says 24 hours a day.
 Without that one answer, the group's average would be 1.86 hours, near the bottom of the plot instead of at the top.
 
 ### Exercise 11
@@ -514,12 +514,12 @@ gss_cat |>
 
 ###
 
-5,650 Protestants answered the TV question, but only 12 followers of Other eastern religions and 8 who answered "Don't know", the two ends of the plot.
+5,650 Protestants answered the TV question, but only 8 who answered "Don't know" did.
 An average of a few people can land far from the rest by chance, as one 24-hour answer did.
 
 ### Exercise 13
 
-Improve the plot. Add a title, axis labels with units, a legend titled "Respondents", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Add a title, axis labels with units, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -527,7 +527,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: factor-order-13
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels with units, a legend titled \"Respondents\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, axis labels with units, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -565,9 +565,34 @@ gss_cat |>
 ###
 
 Every religion with more than 100 answers, from Jewish (2.52 hours) to Protestant (3.15), falls within about two-thirds of an hour of the others.
-The ends of the plot are the groups with the fewest answers, such as Hinduism with 37 and Other eastern with 12.
 
 ### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: factor-order-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the average hours of TV a day watched by the members of each religion, with the size of each point showing how many answered. The highest and lowest averages come from the smallest groups, while the large groups all watch between about 2.5 and 3.2 hours a day.
+
+###
+
+Sometimes you just want to lump together the small groups to make a plot or table simpler.
+That's the job of the `fct_lump_*()` family of functions.
+
+### Exercise 15
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -578,7 +603,7 @@ Plot TV hours by religion
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: factor-order-14
+#| label: factor-order-15
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Plot TV hours by religion In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -638,7 +663,7 @@ The largest of the ten levels, "Independent", has 4,119 respondents, and "Don't 
 
 ### Exercise 2
 
-Rename the six levels for Republicans, Democrats, and leaning independents so that each gives the group first and then the strength, such as "Republican, strong", "Republican, weak", and "Independent, near rep". Count again. Render.
+Rename the six levels for Republicans, Democrats, and leaning independents so that each names the group first and then the strength, such as "Republican, strong". Count again. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -646,7 +671,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: factor-levels-2
 #| echo: false
 learnr2::question(
-  "Rename the six levels for Republicans, Democrats, and leaning independents so that each gives the group first and then the strength, such as \"Republican, strong\", \"Republican, weak\", and \"Independent, near rep\". Count again. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Rename the six levels for Republicans, Democrats, and leaning independents so that each names the group first and then the strength, such as \"Republican, strong\". Count again. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -717,16 +742,41 @@ gss_cat |>
 ###
 
 Use this technique with care: if you group together categories that are truly different, you will end up with misleading results.
-The new "Other" level holds 548 respondents: 154 who gave no answer, 1 who didn't know, and 393 who named another party.
+The new "Other" level holds 548 respondents, 393 of whom named another party.
 
 ### Exercise 4
+
+In your own words, what is the danger in combining the levels of a factor?
+
+```{r}
+#| label: factor-levels-4
+#| echo: false
+learnr2::question(
+  "In your own words, what is the danger in combining the levels of a factor?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+Combining categories that are really different gives misleading results. Combine only levels that belong together.
+
+###
+
+The three levels you combined, "No answer", "Don't know", and "Other party", are the smallest of the ten levels of `partyid`.
+
+### Exercise 5
 
 Replace the code in that chunk so that, starting from the original levels, it lumps the smallest party levels into "Other" automatically, and then counts the respondents of each level. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: factor-levels-4
+#| label: factor-levels-5
 #| echo: false
 learnr2::question(
   "Replace the code in that chunk so that, starting from the original levels, it lumps the smallest party levels into \"Other\" automatically, and then counts the respondents of each level. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -738,7 +788,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: factor-levels-4-answer
+#| label: factor-levels-5-answer
 #| echo: true
 gss_cat |>
   mutate(partyid = fct_lump_lowfreq(partyid)) |>
@@ -750,47 +800,9 @@ gss_cat |>
 `fct_lump_lowfreq()` is a simple starting point that progressively lumps the smallest group categories into "Other", always keeping "Other" as the smallest category.
 It chose the same three levels you combined by hand, so "Other" again holds 548 respondents.
 
-### Exercise 5
-
-Replace the code in that chunk so that it collapses the party levels into four groups, `rep` (Republicans of either strength), `ind` (the three independent levels), `dem` (Democrats of either strength), and `other` (everything else), and then counts the respondents in each group. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
-
-```{r}
-#| label: factor-levels-5
-#| echo: false
-learnr2::question(
-  "Replace the code in that chunk so that it collapses the party levels into four groups, rep (Republicans of either strength), ind (the three independent levels), dem (Democrats of either strength), and other (everything else), and then counts the respondents in each group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{r}
-#| label: factor-levels-5-answer
-#| echo: true
-gss_cat |>
-  mutate(
-    partyid = fct_collapse(partyid,
-      "other" = c("No answer", "Don't know", "Other party"),
-      "rep" = c("Strong republican", "Not str republican"),
-      "ind" = c("Ind,near rep", "Independent", "Ind,near dem"),
-      "dem" = c("Not str democrat", "Strong democrat")
-    )
-  ) |>
-  count(partyid)
-```
-
-###
-
-If you want to collapse a lot of levels, `fct_collapse()` is a useful variant of `fct_recode()`.
-Independents, at 8,409, outnumber both Democrats (7,180) and Republicans (5,346).
-
 ### Exercise 6
 
-Count the respondents in each group in each year of the survey, instead of over all the years together. Render.
+Replace the code in that chunk so that it collapses the party levels into four groups, `rep`, `ind`, `dem`, and `other`, and counts the respondents in each. Independents include those who lean toward a party. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -798,7 +810,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: factor-levels-6
 #| echo: false
 learnr2::question(
-  "Count the respondents in each group in each year of the survey, instead of over all the years together. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it collapses the party levels into four groups, rep, ind, dem, and other, and counts the respondents in each. Independents include those who lean toward a party. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -818,22 +830,59 @@ gss_cat |>
       "dem" = c("Not str democrat", "Strong democrat")
     )
   ) |>
+  count(partyid)
+```
+
+###
+
+If you want to collapse a lot of levels, `fct_collapse()` is a useful variant of `fct_recode()`.
+Independents, at 8,409, outnumber both Democrats (7,180) and Republicans (5,346).
+
+### Exercise 7
+
+Count the respondents in each group in each year of the survey, instead of over all the years together. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: factor-levels-7
+#| echo: false
+learnr2::question(
+  "Count the respondents in each group in each year of the survey, instead of over all the years together. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: factor-levels-7-answer
+#| echo: true
+gss_cat |>
+  mutate(
+    partyid = fct_collapse(partyid,
+      "other" = c("No answer", "Don't know", "Other party"),
+      "rep" = c("Strong republican", "Not str republican"),
+      "ind" = c("Ind,near rep", "Independent", "Ind,near dem"),
+      "dem" = c("Not str democrat", "Strong democrat")
+    )
+  ) |>
   count(year, partyid)
 ```
 
 ###
 
-The table has 32 rows, one for each of the four groups in each of the eight survey years, 2000 to 2014.
-In 2000, 1,152 respondents were independents, 921 were Democrats, and 684 were Republicans.
+The table has 32 rows, one for each of the four groups in each of the eight survey years.
 
-### Exercise 7
+### Exercise 8
 
 Plot the counts, with year on the x-axis, the number of respondents on the y-axis, and one line, in its own color, for each group. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: factor-levels-7
+#| label: factor-levels-8
 #| echo: false
 learnr2::question(
   "Plot the counts, with year on the x-axis, the number of respondents on the y-axis, and one line, in its own color, for each group. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -847,7 +896,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: factor-levels-7-answer
+#| label: factor-levels-8-answer
 #| echo: true
 #| fig-alt: "Line plot of the number of respondents in each party group by year, from 2000 to 2014, with lines for other, rep, ind, and dem. The rep, ind, and dem lines all jump up in 2006 and fall back in 2008."
 gss_cat |>
@@ -866,17 +915,17 @@ gss_cat |>
 
 ###
 
-Every line jumps in 2006 because the survey asked 4,510 people that year, against 1,974 to 2,817 in every other year.
+Every line jumps in 2006 because the survey asked 4,510 people that year, far more than in any other year.
 A count mixes the size of a party with the size of the sample, so comparing years needs each group's share of its year.
 
-### Exercise 8
+### Exercise 9
 
 Replace the plot with a table that adds, to each count, the proportion of that year's respondents in the group. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: factor-levels-8
+#| label: factor-levels-9
 #| echo: false
 learnr2::question(
   "Replace the plot with a table that adds, to each count, the proportion of that year's respondents in the group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -888,7 +937,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: factor-levels-8-answer
+#| label: factor-levels-9-answer
 #| echo: true
 gss_cat |>
   mutate(
@@ -906,16 +955,16 @@ gss_cat |>
 ###
 
 The four proportions in each year add up to 1.
-In 2000, 40.9% of respondents were independents, 32.7% Democrats, and 24.3% Republicans.
+In 2000, 40.9% of respondents were independents and 24.3% Republicans.
 
-### Exercise 9
+### Exercise 10
 
 Plot the proportions, with year on the x-axis and one line, in its own color, for each group. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: factor-levels-9
+#| label: factor-levels-10
 #| echo: false
 learnr2::question(
   "Plot the proportions, with year on the x-axis and one line, in its own color, for each group. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -929,7 +978,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: factor-levels-9-answer
+#| label: factor-levels-10-answer
 #| echo: true
 #| fig-alt: "Line plot of the proportion of respondents in each party group by year, from 2000 to 2014. The ind line is highest, near 0.4, dem is next, near 0.33, rep falls from about 0.29 in 2004 to about 0.21 in 2014, and other stays near 0.03. The legend lists other, rep, ind, dem, which is not the order of the lines."
 gss_cat |>
@@ -949,17 +998,17 @@ gss_cat |>
 
 ###
 
-The 2006 jump is gone, and the Republican line falls from 29.2% in 2004 to 21.2% in 2014.
+The 2006 jump is gone.
 The legend lists the groups in the order of their levels, other, rep, ind, dem, while at the right edge the lines run ind, dem, rep, other from top to bottom.
 
-### Exercise 10
+### Exercise 11
 
 Reorder the groups so that the legend lists them in the same order as the lines at the right edge of the plot. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: factor-levels-10
+#| label: factor-levels-11
 #| echo: false
 learnr2::question(
   "Reorder the groups so that the legend lists them in the same order as the lines at the right edge of the plot. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -973,7 +1022,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: factor-levels-10-answer
+#| label: factor-levels-11-answer
 #| echo: true
 #| fig-alt: "The same line plot of party group proportions by year, now with the legend in the order ind, dem, rep, other, which matches the order of the lines at the right edge of the plot."
 gss_cat |>
@@ -997,14 +1046,14 @@ gss_cat |>
 `fct_reorder2(.f, .x, .y)` reorders the factor `.f` by the `.y` values associated with the largest `.x` values.
 This makes the plot easier to read because the colors of the line on the far right of the plot will match the legend.
 
-### Exercise 11
+### Exercise 12
 
 Give the four groups names that a reader would understand: Republican, Independent, Democrat, and Other. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: factor-levels-11
+#| label: factor-levels-12
 #| echo: false
 learnr2::question(
   "Give the four groups names that a reader would understand: Republican, Independent, Democrat, and Other. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -1018,7 +1067,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: factor-levels-11-answer
+#| label: factor-levels-12-answer
 #| echo: true
 #| fig-alt: "The same line plot of party group proportions by year, with the legend now reading Independent, Democrat, Republican, and Other."
 gss_cat |>
@@ -1042,17 +1091,17 @@ gss_cat |>
 The new names are new values for the same levels, so the lines and their order do not change.
 The default colors, though, make Independents red, Democrats green, and Republicans teal, which fights the colors Americans expect.
 
-### Exercise 12
+### Exercise 13
 
-Improve the plot. Color Republicans red, Democrats blue, and the other two groups in neutral colors. Add a title, axis labels, a legend titled "Party", and a caption naming the source. Show the proportions as percentages. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Color Republicans red and Democrats blue, and show the proportions as percentages. Add a title, axis labels, a legend title, a caption naming the source, and a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: factor-levels-12
+#| label: factor-levels-13
 #| echo: false
 learnr2::question(
-  "Improve the plot. Color Republicans red, Democrats blue, and the other two groups in neutral colors. Add a title, axis labels, a legend titled \"Party\", and a caption naming the source. Show the proportions as percentages. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Color Republicans red and Democrats blue, and show the proportions as percentages. Add a title, axis labels, a legend title, a caption naming the source, and a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1063,7 +1112,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: factor-levels-12-answer
+#| label: factor-levels-13-answer
 #| echo: true
 #| fig-alt: "Line plot of the percentage of respondents who are Independent, Democrat, Republican, or Other, by year, from 2000 to 2014. Independents are the largest group every year, at about 35% to 43%, Democrats hold near 33%, and Republicans fall from 29% in 2004 to 21% in 2014."
 gss_cat |>
@@ -1102,8 +1151,34 @@ gss_cat |>
 
 ###
 
-Independents were the largest group in every survey year, from 35.2% in 2004 to 42.9% in 2014, while Democrats stayed between 31.8% and 35.6%.
-The Independent line includes the independents who lean toward a party, such as "Ind,near rep", which grew from 8.5% of respondents in 2004 to 9.8% in 2014.
+Independents were the largest group in every survey year, from 35.2% in 2004 to 42.9% in 2014.
+The Independent line includes the independents who lean toward a party, such as "Ind,near rep".
+
+### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: factor-levels-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the share of respondents who were Independent, Democrat, Republican, or Other in each survey year from 2000 to 2014. Independents are the largest group every year, and Republicans fell from 29% in 2004 to 21%.
+
+###
+
+The legend follows the order of the factor's levels, not the alphabet.
+Sorting alphabetically is slightly risky because not every computer will sort strings in the same way.
 
 ## Summary
 

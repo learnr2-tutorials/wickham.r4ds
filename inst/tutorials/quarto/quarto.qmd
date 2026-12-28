@@ -33,7 +33,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 28: Quarto](https://r4ds.hadley.nz/quarto.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You already write and render Quarto documents. You will learn what the chapter adds: chunk labels and options, inline code, figure captions, cross-references and sizes, formatted tables, parameters, and self-contained pages.
+This tutorial covers [Chapter 28: Quarto](https://r4ds.hadley.nz/quarto.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You already write and render Quarto documents. You will learn what the chapter adds: chunk labels and options, inline code, figure captions, cross-references and sizes, formatted tables, parameters, and self-contained pages. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -104,7 +104,7 @@ That will hide the code by default, so only showing the chunks you deliberately 
 
 ## Chunks and figures
 
-This topic rebuilds the chapter's example report on the sizes of diamonds, with a label for each chunk, an option that hides a chunk entirely, and numbers written into the text by code. It then looks closely at how the diamonds' weights are recorded, and turns what it finds into a captioned, cross-referenced, well-sized figure.
+This topic rebuilds the chapter's example report on the sizes of diamonds, and then turns a close look at how their weights are recorded into a captioned, cross-referenced figure.
 
 ### Exercise 1
 
@@ -340,7 +340,7 @@ diamonds |>
 
 ###
 
-The `round()` matters: a computer stores 0.29 as a binary number a hair below it, so for 4,855 of the diamonds, `carat * 100` is not exactly a whole number, and the last digit of 0.29 would come out as 8.999… instead of 9.
+The `round()` matters: a computer stores 0.29 as a binary number a hair below it, so without rounding, the last digit of 0.29 would come out as 8.999… instead of 9.
 With it, 13,353 weights end in 0 and 11,806 in 1, but only 1,871 end in 9.
 
 ### Exercise 8
@@ -601,9 +601,35 @@ diamonds |>
 ###
 
 The biggest challenge of graphics in Quarto is getting your figures the right size and shape.
-Image sizing is challenging because there are two sizes (the size of the figure created by R and the size at which it is inserted in the output document), and multiple ways of specifying the size (i.e. height, width, and aspect ratio: pick two of three).
+`fig-asp` sets the plot's shape when R draws it, and `out-width` sets the size at which the page shows it.
 
 ### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: chunks-and-figures-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the share of diamonds whose weight ends in each digit from 0 to 9, in hundredths of a carat. The shares fall like a staircase, from 25% for 0 and 22% for 1 down to 3% for 9, so weights pile up at and just above each tenth of a carat.
+
+###
+
+The figures in a Quarto document can be embedded (e.g., a PNG or JPEG file) or generated as a result of a code chunk.
+Yours is generated, so it is redrawn from the data on every render.
+
+### Exercise 15
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -614,7 +640,7 @@ Add the diamond weight figure
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: chunks-and-figures-14
+#| label: chunks-and-figures-15
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Add the diamond weight figure In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -639,7 +665,7 @@ You can learn more about figure sizing in the [taking control of plot scaling bl
 
 ## Tables and parameters
 
-This topic turns the chapter's fuel economy example into a parameterized report: a table and a plot of one class of cars from `mpg`, where the class is set in the YAML header or when you render. Along the way, it breaks a render on purpose and makes the page a single self-contained file.
+This topic turns the chapter's fuel economy example into a parameterized report on one class of cars from `mpg`, set in the YAML header or when you render.
 
 ### Exercise 1
 
@@ -873,12 +899,38 @@ The table has not changed, because `params$my_class` is `"suv"`, but the chunk n
 
 ### Exercise 8
 
+In your own words, explain what a parameter in a Quarto document is.
+
+```{r}
+#| label: tables-and-parameters-8
+#| echo: false
+learnr2::question(
+  "In your own words, explain what a parameter in a Quarto document is.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A parameter is a value, set in the YAML header or when you render, that the code reads from a list called `params`. It lets you render the same report again with a different value, such as another class of cars.
+
+###
+
+The value in the YAML header is only a default.
+A render can replace it without any change to `analysis.qmd`.
+
+### Exercise 9
+
 Above the table's chunk, add a heading that reads "Fuel economy for suvs", with the class written by inline R code from the parameter. Render.
 
 In the R Terminal, run `show_file("analysis.qmd", pattern = "my_class")`. CP/CR.
 
 ```{r}
-#| label: tables-and-parameters-8
+#| label: tables-and-parameters-9
 #| echo: false
 learnr2::question(
   "Above the table's chunk, add a heading that reads \"Fuel economy for suvs\", with the class written by inline R code from the parameter. Render. In the R Terminal, run show_file(\"analysis.qmd\", pattern = \"my_class\"). CP/CR.",
@@ -900,7 +952,7 @@ learnr2::question(
 You can write atomic vectors directly into the YAML header.
 You can also run arbitrary R expressions by prefacing the parameter value with `!expr`.
 
-### Exercise 9
+### Exercise 10
 
 Render the report for pickups instead of SUVs, without changing `analysis.qmd`. In the bash Terminal, run:
 
@@ -911,7 +963,7 @@ quarto render analysis.qmd -P my_class:pickup
 Take a screenshot of the heading and the table in your rendered page and paste it below.
 
 ```{r}
-#| label: tables-and-parameters-9
+#| label: tables-and-parameters-10
 #| echo: false
 learnr2::question(
   "Render the report for pickups instead of SUVs, without changing analysis.qmd. In the bash Terminal, run: quarto render analysis.qmd -P my_class:pickup Take a screenshot of the heading and the table in your rendered page and paste it below.",
@@ -925,7 +977,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: tables-and-parameters-9-answer
+#| label: tables-and-parameters-10-answer
 #| echo: false
 mpg |>
   filter(class == "pickup") |>
@@ -939,14 +991,14 @@ mpg |>
 Quarto is a command line interface tool, not an R package.
 Its `-P` option set `my_class` to `"pickup"` for this one render, so the heading reads "Fuel economy for pickups", and Toyota's seven pickups lead with a median of 20 mpg.
 
-### Exercise 10
+### Exercise 11
 
 Start a new chunk with a scatterplot of highway mileage against engine displacement for the cars of the parameter's class, with a smooth curve through the points and no confidence band around the curve. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: tables-and-parameters-10
+#| label: tables-and-parameters-11
 #| echo: false
 learnr2::question(
   "Start a new chunk with a scatterplot of highway mileage against engine displacement for the cars of the parameter's class, with a smooth curve through the points and no confidence band around the curve. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -960,7 +1012,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: tables-and-parameters-10-answer
+#| label: tables-and-parameters-11-answer
 #| echo: true
 #| fig-alt: "Scatterplot of hwy against displ for the 62 SUVs, with a smooth curve. The curve falls steeply from about 24 mpg at 2.5 liters to about 18 mpg at 4 liters and then levels off, and the highest points, at 23 to 27 mpg, are all at 2.5 liters."
 mpg |>
@@ -975,14 +1027,14 @@ mpg |>
 Your page shows SUVs again, because a plain render uses the value of `my_class` in the YAML header.
 The six points at 2.5 liters, the smallest engines of any SUV, are Subaru's six SUVs, at 23 to 27 mpg, and every other SUV gets 22 mpg or less on the highway.
 
-### Exercise 11
+### Exercise 12
 
 Under your plot is a message about the method used for the curve. Add the chunk option that hides messages. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: tables-and-parameters-11
+#| label: tables-and-parameters-12
 #| echo: false
 learnr2::question(
   "Under your plot is a message about the method used for the curve. Add the chunk option that hides messages. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
@@ -1007,14 +1059,14 @@ mpg |>
 `message: false` or `warning: false` prevents messages or warnings from appearing in the finished file.
 The message said that the curve is a loess smooth, which follows the points piece by piece instead of forcing one straight line through them.
 
-### Exercise 12
+### Exercise 13
 
 Improve the plot. Add a title that names the class, computed from the parameter so that it stays right when you render for another class. Add axis labels with units and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: tables-and-parameters-12
+#| label: tables-and-parameters-13
 #| echo: false
 learnr2::question(
   "Improve the plot. Add a title that names the class, computed from the parameter so that it stays right when you render for another class. Add axis labels with units and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -1028,7 +1080,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: tables-and-parameters-12-answer
+#| label: tables-and-parameters-13-answer
 #| echo: true
 #| message: false
 #| fig-alt: "Scatterplot of highway mileage, in miles per gallon, against engine displacement, in liters, for 62 SUVs, with a smooth curve that falls as engines grow. The six SUVs with 2.5-liter engines, all Subarus, get the best mileage."
@@ -1051,6 +1103,31 @@ mpg |>
 
 The title takes the class from `params$my_class`, like your heading, so a render with `-P my_class:pickup` titles the pickups' plot correctly.
 The subtitle is your reading of the SUVs, and a judgment like that has to be written again for each class.
+
+### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: tables-and-parameters-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows highway mileage against engine size for the 62 SUVs in `mpg`, with a smooth curve that falls as engines grow. The six SUVs with 2.5-liter engines, all Subarus, get the best mileage, 23 to 27 mpg.
+
+###
+
+`mpg` holds only models of 1999 and 2008, so the plot describes the SUVs of those years, not the SUVs sold today.
 
 ## Summary
 

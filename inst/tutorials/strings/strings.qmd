@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 14: Strings](https://r4ds.hadley.nz/strings.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[stringr](https://stringr.tidyverse.org/)** builds new strings from the values in a data frame, how **[tidyr](https://tidyr.tidyverse.org/)** separates a string into rows or columns, and how to work with the letters inside a string, including letters from languages other than English.
+This tutorial covers [Chapter 14: Strings](https://r4ds.hadley.nz/strings.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how **[stringr](https://stringr.tidyverse.org/)** builds new strings from the values in a data frame, how **[tidyr](https://tidyr.tidyverse.org/)** separates a string into rows or columns, and how to work with the letters inside a string, including letters from languages other than English. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -101,7 +101,7 @@ We'll also use the babynames data since it provides some fun strings to manipula
 
 ## Combining and separating strings
 
-This topic finds the most popular baby name in the US for each sex in each year, builds new strings from those names, and then takes the strings apart again. It ends with a plot of how long each name stayed at number one.
+This section builds new strings from the most popular baby name in the US for each sex in each year, and then takes those strings apart again.
 
 ### Exercise 1
 
@@ -129,7 +129,7 @@ babynames
 
 ###
 
-`babynames` has 1,924,665 rows, one for each name given to babies of one sex in one year, from 1880 to 2017. The `n` column counts those babies: 7,065 girls named Mary were born in 1880.
+`babynames` has one row for each name given to babies of one sex in one year, from 1880 to 2017. The `n` column counts those babies.
 
 ### Exercise 2
 
@@ -185,7 +185,7 @@ babynames |>
 
 ###
 
-The 276 rows are 138 years times two sexes, so no year had a tie for first place. In 1880, Mary led the girls, with 7,065 babies, and John led the boys, with 9,655.
+The 276 rows are 138 years times two sexes, so no year had a tie for first place.
 
 ### Exercise 4
 
@@ -215,7 +215,7 @@ babynames |>
 
 ###
 
-Mary was the top girls' name for 76 of the 138 years, and John and Michael were the top boys' name for 44 years each. In all, only 18 names have ever been number one: 10 for girls and 8 for boys.
+Mary was the top girls' name for 76 years, and John and Michael were the top boys' name for 44 years each. Only 18 names have ever been number one.
 
 ### Exercise 5
 
@@ -311,7 +311,7 @@ babynames |>
 ###
 
 `str_c()` and `str_glue()` work well with `mutate()` because their output is the same length as their inputs.
-`str_flatten()` works with `summarize()` instead, collapsing a whole column into one string, so the girls' 10 names became the single string `"Mary, Jennifer, Emily, Jessica, Lisa, Linda, Emma, Sophia, Ashley, Isabella"`, which the printed tibble cuts short.
+`str_flatten()` works with `summarize()` instead, collapsing a whole column into one string.
 
 ### Exercise 8
 
@@ -420,11 +420,11 @@ babynames |>
 ###
 
 When you use the debug mode, you get three extra columns added to the output: `a_ok`, `a_pieces`, and `a_remainder` (if you separate a variable with a different name, you'll get a different prefix).
-Here `names_pieces` shows 10 and 8 pieces where we asked for 3, and `names_remainder` holds the names that did not fit.
+Here `names_pieces` shows 10 and 8 pieces where we asked for 3.
 
 ### Exercise 11
 
-Replace the code in that chunk with a plot of the most popular names. Put the year on the x-axis and the name on the y-axis, with a point for each year at that year's most popular name, and one panel for each sex. Render.
+Replace the code with a plot that puts the year on the x-axis and the name on the y-axis, with a point at each year's most popular name and one panel for each sex. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -432,7 +432,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: combining-and-separating-strings-11
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk with a plot of the most popular names. Put the year on the x-axis and the name on the y-axis, with a point for each year at that year's most popular name, and one panel for each sex. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with a plot that puts the year on the x-axis and the name on the y-axis, with a point at each year's most popular name and one panel for each sex. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -455,12 +455,12 @@ babynames |>
 
 ###
 
-The points for each year run together into lines, so Mary's reign from 1880 to 1961 shows as one long bar, broken only by Linda from 1947 to 1952.
-The names sit in alphabetical order, from the bottom up, which hides the order in which they reigned.
+The points for each year run together into lines, so Mary's reign shows as one long bar, broken only by Linda.
+The names sit in alphabetical order, which hides the order in which they reigned.
 
 ### Exercise 12
 
-Label each name on the y-axis with its number of years at number one, as in `Mary (76)`, and order the names by the year each first reached number one, with the earliest at the top. Title the panels "Girls" and "Boys". Render.
+Label each name on the y-axis with its number of years at number one, as in your table, and order the names by the year each first reached number one, earliest at the top. Name the panels for girls and boys. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -468,7 +468,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: combining-and-separating-strings-12
 #| echo: false
 learnr2::question(
-  "Label each name on the y-axis with its number of years at number one, as in Mary (76), and order the names by the year each first reached number one, with the earliest at the top. Title the panels \"Girls\" and \"Boys\". Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Label each name on the y-axis with its number of years at number one, as in your table, and order the names by the year each first reached number one, earliest at the top. Name the panels for girls and boys. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -498,11 +498,11 @@ babynames |>
 ###
 
 The labels come from `str_glue()`, as in your table, and the new order reads like a timeline.
-After Mary's 76 years, no girls' name has led for more than 15, Jennifer's run from 1970 to 1984.
+After Mary's 76 years, no girls' name has led for more than 15, Jennifer's run.
 
 ### Exercise 13
 
-Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render.
+Improve the plot. Add a title, a subtitle that states the main thing you learn from it, axis labels, and a caption naming the source. Give it a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -510,7 +510,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: combining-and-separating-strings-13
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, a subtitle that states the main thing you learn from it, axis labels, and a caption naming the source. Give it a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -547,10 +547,35 @@ babynames |>
 
 ###
 
-Michael's 44 years were interrupted only once, by David in 1960, and Robert's 17 include a lone return to the top in 1953.
-Among boys, Jacob had the longest recent run, 14 straight years from 1999 to 2012.
+Michael's 44 years were interrupted only once, by David in 1960.
+Among boys, Jacob had the longest recent run, 14 straight years.
 
 ### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: combining-and-separating-strings-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The plot shows the most popular US baby name in each year from 1880 to 2017, with one panel for boys and one for girls. Mary led the girls' names for 76 years, and John and Michael led the boys' names for 44 years each.
+
+###
+
+It's very common for multiple variables to be crammed together into a single string.
+
+### Exercise 15
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -561,7 +586,7 @@ Plot the most popular baby names
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: combining-and-separating-strings-14
+#| label: combining-and-separating-strings-15
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Plot the most popular baby names In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -585,7 +610,7 @@ Our strings held 10 and 8 names, not a fixed 3, which is why the split into thre
 
 ## Letters
 
-This topic works with the letters inside each name: how many there are, which come first and last, and which ones the data can hold at all. It ends with a plot of how often names end in the letter n.
+This section works with the letters inside each name: how many there are, which come first and last, and which ones the data can hold at all.
 
 ### Exercise 1
 
@@ -614,8 +639,8 @@ babynames |>
 
 ###
 
-Names run from 2 to 15 letters, and 6 letters is the most common length, with 546,519 rows.
-Each row is one name for one sex in one year, so this counts rows, not babies: a 6-letter name given to 5 babies and a 6-letter name given to 90,000 count the same.
+Names run from 2 to 15 letters.
+Each row is one name for one sex in one year, so this counts rows, not babies, and a rare name counts the same as a very popular one.
 
 ### Exercise 2
 
@@ -644,8 +669,8 @@ babynames |>
 
 ###
 
-Weighting each row by `n` counts babies: 90,749,404 babies have 6-letter names, still the most common length.
-After that peak the counts fall, except at 11 letters, where 2,135,827 babies outnumber the 1,306,159 with 10-letter names.
+Weighting each row by `n` counts babies, and 6 letters is still the most common length.
+After that peak the counts fall, except at 11 letters, where there are more babies than at 10.
 
 ### Exercise 3
 
@@ -675,7 +700,7 @@ babynames |>
 
 ###
 
-Christopher alone accounts for 2,031,626 of the 2,135,827 babies with 11-letter names, about 95%.
+Christopher alone accounts for about 95% of the babies with 11-letter names.
 One very popular name is enough to put a bump in a distribution of nearly 350 million babies.
 
 ### Exercise 4
@@ -772,7 +797,7 @@ babynames |>
 ###
 
 Firstly, the English alphabet is relatively simple: there are just 26 letters.
-The 26 rows show that `babynames` uses those letters and nothing else, with no accents, spaces, or hyphens, so the Spanish name José can appear only as Jose, a name given to 564,845 babies.
+The 26 rows show that `babynames` uses those letters and nothing else, so the Spanish name José can appear only as Jose.
 
 ### Exercise 7
 
@@ -830,44 +855,37 @@ c("José", "José") |>
 
 ###
 
-Working in languages with accents poses a significant challenge when determining the position of letters (e.g., with `str_length()` and `str_sub()`) as accented letters might be encoded as a single individual character (e.g., ü) or as two characters by combining an unaccented letter (e.g., u) with a diacritic mark (e.g., ¨).
+An accented letter can be stored as one character, or as a plain letter followed by a combining accent mark.
 `==` calls these two strings different, while stringr's `str_equal()` calls them equal, because they look the same.
 
 ### Exercise 9
 
-Replace the code with the 10 most popular girls' names of 2017, sorted alphabetically. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, how can two strings that both display as José have different lengths?
 
 ```{r}
 #| label: letters-9
 #| echo: false
 learnr2::question(
-  "Replace the code with the 10 most popular girls' names of 2017, sorted alphabetically. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, how can two strings that both display as José have different lengths?",
   type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
   show_text = FALSE
 )
 ```
 
 ###
 
-```{r}
-#| label: letters-9-answer
-#| echo: true
-babynames |>
-  filter(year == 2017, sex == "F") |>
-  slice_max(n, n = 10) |>
-  arrange(name)
-```
+The é can be stored as one character, or as a plain e followed by a combining accent mark. The second way adds a character, so one string has length 4 and the other 5.
 
 ###
 
-Fortunately, there are only two sets of functions where the locale really matters: changing case and sorting.
-A locale is a language, with an optional region, such as `"en"` for English, and alphabetical order here is English order, with Charlotte fourth, between Ava and Emma.
+UTF-8 can encode just about every character used by humans today and many extra symbols like emojis.
 
 ### Exercise 10
 
-Sort the same names the way a Czech speaker would, using the Czech locale, `"cs"`. Render.
+Replace the code with the 10 most popular girls' names of 2017, sorted alphabetically. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -875,7 +893,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: letters-10
 #| echo: false
 learnr2::question(
-  "Sort the same names the way a Czech speaker would, using the Czech locale, \"cs\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the 10 most popular girls' names of 2017, sorted alphabetically. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -889,17 +907,17 @@ learnr2::question(
 babynames |>
   filter(year == 2017, sex == "F") |>
   slice_max(n, n = 10) |>
-  arrange(name, .locale = "cs")
+  arrange(name)
 ```
 
 ###
 
-Here's an example: in Czech, "ch" is a compound letter that appears after `h` in the alphabet.
-So Charlotte moves from fourth place to sixth, after Evelyn and before Isabella.
+Fortunately, there are only two sets of functions where the locale really matters: changing case and sorting.
+A locale is a language, such as `"en"` for English, and this order is English order, with Charlotte fourth.
 
 ### Exercise 11
 
-Replace the code with a count of the boys born with names ending in each letter, from the most common last letter to the least. Render.
+Sort the same names the way a Czech speaker would, using the Czech locale, `"cs"`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -907,7 +925,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: letters-11
 #| echo: false
 learnr2::question(
-  "Replace the code with a count of the boys born with names ending in each letter, from the most common last letter to the least. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Sort the same names the way a Czech speaker would, using the Czech locale, \"cs\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -919,18 +937,19 @@ learnr2::question(
 #| label: letters-11-answer
 #| echo: true
 babynames |>
-  filter(sex == "M") |>
-  count(last = str_sub(name, -1, -1), wt = n, sort = TRUE)
+  filter(year == 2017, sex == "F") |>
+  slice_max(n, n = 10) |>
+  arrange(name, .locale = "cs")
 ```
 
 ###
 
-The letter n ends the names of 38,688,095 boys, more than twice as many as y, the next most common last letter, with 18,662,207.
-For girls, the same count puts a first, e second, and n fourth.
+Here's an example: in Czech, "ch" is a compound letter that appears after `h` in the alphabet.
+So Charlotte moves from fourth place to sixth, after Evelyn and before Isabella.
 
 ### Exercise 12
 
-Replace the code with the share of babies whose names end in n, for each sex in each year. Render.
+Replace the code with a count of the boys born with names ending in each letter, from the most common last letter to the least. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -938,7 +957,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: letters-12
 #| echo: false
 learnr2::question(
-  "Replace the code with the share of babies whose names end in n, for each sex in each year. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with a count of the boys born with names ending in each letter, from the most common last letter to the least. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -950,6 +969,37 @@ learnr2::question(
 #| label: letters-12-answer
 #| echo: true
 babynames |>
+  filter(sex == "M") |>
+  count(last = str_sub(name, -1, -1), wt = n, sort = TRUE)
+```
+
+###
+
+The letter n ends the names of more than twice as many boys as y, the next most common last letter.
+For girls, the same count puts a first, e second, and n fourth.
+
+### Exercise 13
+
+Replace the code with the share of babies whose names end in n, for each sex in each year. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: letters-13
+#| echo: false
+learnr2::question(
+  "Replace the code with the share of babies whose names end in n, for each sex in each year. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: letters-13-answer
+#| echo: true
+babynames |>
   mutate(last = str_sub(name, -1, -1)) |>
   summarize(share = sum(n[last == "n"]) / sum(n), .by = c(year, sex))
 ```
@@ -957,16 +1007,16 @@ babynames |>
 ###
 
 In 1880, 15.3% of boys and 3.3% of girls had names ending in n.
-The 276 rows hold one share for each sex in each year, too many to read as a table.
+The table has one share for each sex in each year, too many to read.
 
-### Exercise 13
+### Exercise 14
 
 Plot the share against the year, with one line for each sex. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: letters-13
+#| label: letters-14
 #| echo: false
 learnr2::question(
   "Plot the share against the year, with one line for each sex. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -980,7 +1030,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: letters-13-answer
+#| label: letters-14-answer
 #| echo: true
 #| fig-alt: "Line chart of share against year, from 1880 to 2017, with one line for F and one for M. The M line stays near 0.14 until about 1960, then climbs to about 0.36 around 2010. The F line rises from about 0.03 to about 0.15 in the 1940s, then stays between about 0.09 and 0.15."
 babynames |>
@@ -992,20 +1042,20 @@ babynames |>
 
 ###
 
-The boys' line stays between 13% and 15% from 1880 until about 1960, then climbs to a peak of 36% in 2011.
-The girls' line rises until the 1940s but never passes 15%.
+The boys' line stays near 14% until about 1960, then climbs to a peak of 36% in 2011.
+The girls' line never passes 15%.
 
-### Exercise 14
+### Exercise 15
 
-Improve the plot. Add a title, axis labels, a legend titled "Sex" that reads "Girls" and "Boys", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the shares as percentages, and give the plot a minimal theme. Render.
+Improve the plot. Add a title, a subtitle that states the main thing you learn from it, axis labels, a legend that names girls and boys, and a caption naming the source. Show the shares as percentages, and give it a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: letters-14
+#| label: letters-15
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels, a legend titled \"Sex\" that reads \"Girls\" and \"Boys\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Show the shares as percentages, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, a subtitle that states the main thing you learn from it, axis labels, a legend that names girls and boys, and a caption naming the source. Show the shares as percentages, and give it a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1016,7 +1066,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: letters-14-answer
+#| label: letters-15-answer
 #| echo: true
 #| fig-alt: "Line chart of the percentage of US babies whose names end in n, from 1880 to 2017, with one line for boys and one for girls. Boys' names ending in n rose from about 14% of babies before 1960 to 36% in 2011, while girls' names stayed below 15%."
 babynames |>
@@ -1041,6 +1091,31 @@ babynames |>
 
 In 2011, four of the ten most popular boys' names ended in n: Mason, Jayden, Ethan, and Aiden.
 Even so, the most popular boys' name that year, Jacob, ended in b.
+
+### Exercise 16
+
+Describe what this graphic shows.
+
+```{r}
+#| label: letters-16
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The plot shows the share of US babies whose names end in n, from 1880 to 2017, with one line for boys and one for girls. Boys' names ending in n rose from about 14% of babies before 1960 to 36% in 2011, while girls' names stayed below 15%.
+
+###
+
+Pulling the last letter out of each name turned a column of strings into a new variable, which you could then count, summarize, and plot like any other.
 
 ## Summary
 

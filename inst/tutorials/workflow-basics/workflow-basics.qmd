@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 2: Workflow: basics](https://r4ds.hadley.nz/workflow-basics.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how R does arithmetic, stores values in objects, and applies arithmetic to whole vectors, how to write comments that explain why, how R treats object names, and how to call a function with and without the names of its arguments.
+This tutorial covers [Chapter 2: Workflow: basics](https://r4ds.hadley.nz/workflow-basics.html) from [*R for Data Science*](https://r4ds.hadley.nz) (2nd edition) by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund. You will learn how R does arithmetic, stores values in objects, and applies arithmetic to whole vectors, how to write comments that explain why, how R treats object names, and how to call a function with and without the names of its arguments. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -132,7 +132,7 @@ sin(pi / 2)
 
 ###
 
-The `[1]` before each answer marks the first element of the result, and `pi` is a number R already knows. Without the parentheses, R would divide only the 2 by 3, since it divides before it adds, and the answer would be 132.6667, not 44.66667.
+The `[1]` before each answer marks the first element of the result. Without the parentheses, R would divide only the 2 by 3, since it divides before it adds.
 
 ### Exercise 2
 
@@ -354,7 +354,7 @@ ggplot(penguins, aes(x = bill_length_mm / bill_depth_mm)) +
 
 ###
 
-A ratio of 2 means a bill twice as long as it is deep, and a ratio of 3 a bill three times as long. The histogram has three humps, a tall one near 2.2, a small one near 2.6, and another tall one near 3.2, so the penguins seem to come in three bill shapes.
+A ratio of 2 means a bill twice as long as it is deep. The histogram has three humps, so the penguins seem to come in three bill shapes.
 
 ### Exercise 9
 
@@ -392,12 +392,37 @@ The *what* and *how* of your code are always possible to figure out, even if it 
 
 ### Exercise 10
 
+In your own words, what should a comment in your code explain?
+
+```{r}
+#| label: coding-basics-10
+#| echo: false
+learnr2::question(
+  "In your own words, what should a comment in your code explain?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A comment should explain why the code does what it does, not how or what. Anyone can work out the what and the how by reading the code carefully.
+
+###
+
+Figuring out *why* something was done is much more difficult, if not impossible.
+
+### Exercise 11
+
 Fill the bars by species. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: coding-basics-10
+#| label: coding-basics-11
 #| echo: false
 learnr2::question(
   "Fill the bars by species. Render. Take a screenshot of the plot in your rendered page and paste it below.",
@@ -411,7 +436,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: coding-basics-10-answer
+#| label: coding-basics-11-answer
 #| echo: true
 #| fig-alt: "Histogram of bill_length_mm / bill_depth_mm with bins 0.05 wide, with the bars filled by species. Adelie penguins make up the hump near 2.2, Chinstrap penguins the small hump near 2.6, and Gentoo penguins the hump near 3.2."
 #| warning: false
@@ -423,19 +448,19 @@ ggplot(penguins, aes(x = bill_length_mm / bill_depth_mm, fill = species)) +
 
 ###
 
-Each hump is a species. Every Adelie penguin has a ratio below 2.5 and every Gentoo penguin a ratio above 2.5, while the Chinstrap penguins, from 2.35 to 3.26, overlap both.
+Each hump is a species. Every Adelie penguin has a ratio below 2.5 and every Gentoo penguin a ratio above 2.5, while the Chinstrap penguins overlap both.
 
-### Exercise 11
+### Exercise 12
 
-Improve the plot. Add a title, an x-axis label that says what the ratio is, a y-axis label, a legend titled "Species", and a caption naming the source and the number of penguins shown. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, and give the plot a minimal theme. Render.
+Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source and the number of penguins shown. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, and give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: coding-basics-11
+#| label: coding-basics-12
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, an x-axis label that says what the ratio is, a y-axis label, a legend titled \"Species\", and a caption naming the source and the number of penguins shown. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, axis labels, a legend title, and a caption naming the source and the number of penguins shown. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -446,7 +471,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: coding-basics-11-answer
+#| label: coding-basics-12-answer
 #| echo: true
 #| fig-alt: "Histogram of bill length divided by bill depth, with the bars filled by species. Gentoo bills are about three times as long as they are deep, and Adelie bills about twice, with Chinstrap bills in between."
 #| warning: false
@@ -468,9 +493,34 @@ ggplot(penguins, aes(x = bill_length_mm / bill_depth_mm, fill = species)) +
 
 ###
 
-The median ratio is 3.17 for Gentoo penguins, 2.66 for Chinstrap penguins, and 2.14 for Adelie penguins. The caption counts 342 penguins, not 344, because the two with no bill measurements have no ratio.
+The caption counts 342 penguins, not 344, because the two with no bill measurements have no ratio.
 
-### Exercise 12
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: coding-basics-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic is a histogram of bill length divided by bill depth, with the bars filled by species. Gentoo bills are about three times as long as they are deep, Adelie bills about twice, and Chinstrap bills fall in between.
+
+###
+
+Bill length divided by bill depth has no units, since the millimeters cancel. That is why the x-axis label names no unit.
+
+### Exercise 14
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -481,7 +531,7 @@ Plot bill shape by species
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: coding-basics-12
+#| label: coding-basics-14
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Plot bill shape by species In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -605,7 +655,7 @@ r_rock
 
 ###
 
-With `#| error: true`, Quarto shows the error in the page and goes on rendering, while without it the render stops and Live Server keeps showing the last page that rendered. Use it to look at an error, then take it out, so that a real mistake cannot hide in a finished page.
+With `#| error: true`, Quarto shows the error in the page and goes on rendering. Use it to look at an error, then take it out, so that a real mistake cannot hide in a finished page.
 
 ### Exercise 4
 
@@ -897,7 +947,7 @@ ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm)) +
 
 ###
 
-The curve rose, fell between bill lengths of about 38 and 46 mm, and rose again. The argument `method = "lm"` replaces it with a straight line, which slopes down: across all the penguins, a bill 10 mm longer is about 0.85 mm shallower.
+The argument `method = "lm"` replaces the curve with a straight line. Across all the penguins, the line slopes down, so a bill 10 mm longer is about 0.85 mm shallower.
 
 ### Exercise 13
 
@@ -932,11 +982,11 @@ ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm, color = species)) +
 
 ###
 
-All three lines slope up: within each species, a bill 10 mm longer is about 2 mm deeper. The single line sloped down only because it mixed the species, and the Gentoo penguins, with the longest, thinnest bills, pulled its right end down.
+All three lines slope up, so within each species a bill 10 mm longer is about 2 mm deeper. The single line sloped down only because it mixed the species, and the Gentoo penguins, with the longest, thinnest bills, pulled its right end down.
 
 ### Exercise 14
 
-Improve the plot. Add a title, axis labels with units, a legend titled "Species", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, and give the plot a minimal theme. Render.
+Improve the plot. Add a title, axis labels with units, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, and give the plot a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -944,7 +994,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: names-and-functions-14
 #| echo: false
 learnr2::question(
-  "Improve the plot. Add a title, axis labels with units, a legend titled \"Species\", and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add a title, axis labels with units, a legend title, and a caption naming the source. Add a subtitle which states the main thing you learn from the plot. Use a colorblind-safe palette, and give the plot a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -978,6 +1028,32 @@ ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm, color = species)) +
 ###
 
 Across all the penguins, longer bills looked shallower, but within every species they are deeper. A trend that reverses when the data are split into groups is known as **Simpson's paradox**.
+
+### Exercise 15
+
+Describe what this graphic shows.
+
+```{r}
+#| label: names-and-functions-15
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic plots bill depth against bill length, with one color and one straight line for each species. Within each species, penguins with longer bills have deeper bills.
+
+###
+
+You want your object names to be descriptive, so you'll need to adopt a convention for multiple words.
+The columns in this plot, such as `bill_length_mm`, follow snake_case and include their units.
 
 ## Summary
 
